@@ -1,33 +1,38 @@
-"""Print-ready investor charts (PNG @ 200 dpi) — NORCO Vestwoods plan V7 (Vestwoods only)."""
+"""Print-ready investor charts (PNG @ 200 dpi) — NORCO Vestwoods / Haier Energy plan v12 (v11 economics)."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, MultipleLocator
 import matplotlib.font_manager as fm
 import model as M
-import os
+import os, glob
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "assets")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 os.makedirs(OUT, exist_ok=True)
+for f in glob.glob(os.path.join(OUT, "*.png")):
+    os.remove(f)                                    # clear stale charts from the old plan
 for f in ["/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
           "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"]:
     try: fm.fontManager.addfont(f)
     except Exception: pass
+B = M.BRAND
 plt.rcParams.update({
     "font.family": "Liberation Sans", "font.size": 11,
-    "axes.edgecolor": M.BRAND["muted"], "axes.linewidth": 0.8,
-    "text.color": M.BRAND["ink"], "axes.labelcolor": M.BRAND["ink"],
-    "xtick.color": M.BRAND["muted"], "ytick.color": M.BRAND["muted"],
+    "axes.edgecolor": B["muted"], "axes.linewidth": 0.8,
+    "text.color": B["ink"], "axes.labelcolor": B["ink"],
+    "xtick.color": B["muted"], "ytick.color": B["muted"],
     "figure.dpi": 200, "savefig.dpi": 200,
+    "text.parse_math": False,
 })
-B = M.BRAND
 YRS = ["Y1", "Y2", "Y3", "Y4", "Y5"]
 
-def style(ax, ygrid=True):
+def style(ax, ygrid=True, xgrid=False):
     for s in ("top", "right"): ax.spines[s].set_visible(False)
     ax.spines["left"].set_color(B["grid"]); ax.spines["bottom"].set_color(B["muted"])
     if ygrid:
         ax.yaxis.grid(True, color=B["grid"], linewidth=0.8, zorder=0); ax.set_axisbelow(True)
+    if xgrid:
+        ax.xaxis.grid(True, color=B["grid"], linewidth=0.8, zorder=0); ax.set_axisbelow(True)
     ax.tick_params(length=0)
 
 def save(fig, name):
@@ -35,154 +40,130 @@ def save(fig, name):
     plt.close(fig); print("wrote", name)
 
 def m(v): return f"${v/1e6:.1f}M" if abs(v) >= 950_000 else f"${v/1000:.0f}K"
+musd = FuncFormatter(lambda v, _: f"${v/1e6:.0f}M" if v else "0")
 
-# 1. Revenue by market (hero)
-def chart_revenue_market():
-    fig, ax = plt.subplots(figsize=(7.4, 4.1))
-    x = range(5); bottom = [0]*5
-    for name, col in [("Egypt", B["blue"]), ("Sudan", B["aqua"]),
-                      ("Algeria", B["yellow"]), ("Libya", B["orange"])]:
-        vals = M.VW_MARKET_REV[name]
-        ax.bar(x, vals, 0.62, bottom=bottom, label=name, color=col, zorder=3,
+def title(ax, t, sub):
+    ax.set_title(t, loc="left", fontsize=14, fontweight="bold", color=B["navy"], pad=26)
+    ax.text(0, 1.03, sub, transform=ax.transAxes, fontsize=10, color=B["muted"])
+
+# 1. Revenue by channel (hero) ------------------------------------------------
+def chart_revenue_channel():
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    series = [("Cash clients", M.REV_CASH, B["navy"]),
+              ("Retail, installed", M.REV_RETAIL, B["gold"]),
+              ("Wholesale", M.REV_WHOLESALE, B["teal"])]
+    bottom = [0] * 5
+    for name, vals, col in series:
+        ax.bar(YRS, vals, bottom=bottom, color=col, width=0.62, label=name, zorder=3,
                edgecolor="white", linewidth=1.2)
-        bottom = [b+v for b, v in zip(bottom, vals)]
-    for i in x:
-        ax.text(i, bottom[i]+2.2e5, m(bottom[i]), ha="center", va="bottom",
-                fontweight="bold", fontsize=11, color=B["navy"])
-    style(ax); ax.set_xticks(list(x)); ax.set_xticklabels(YRS)
-    ax.set_ylim(0, 15.6e6)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.0f}M"))
-    ax.set_title("Vestwoods revenue by market", fontsize=13, fontweight="bold",
-                 color=B["navy"], loc="left", pad=12)
-    ax.legend(frameon=False, loc="upper left", fontsize=9.5, ncol=2)
-    save(fig, "revenue_by_market.png")
+        bottom = [bottom[i] + vals[i] for i in range(5)]
+    for i, t in enumerate(M.REV):
+        ax.text(i, t + 250_000, m(t), ha="center", va="bottom", fontsize=11, fontweight="bold", color=B["ink"])
+    style(ax); ax.yaxis.set_major_formatter(musd); ax.set_ylim(0, max(M.REV) * 1.15); ax.yaxis.set_major_locator(MultipleLocator(4_000_000))
+    title(ax, "Net revenue grows to $15.7M by Year 5",
+          f"USD, ex-VAT · orders a year {' → '.join(map(str, M.ORDERS))} · 1,116 units an order")
+    ax.legend(loc="upper left", frameon=False, ncol=3, fontsize=10)
+    save(fig, "revenue_by_channel.png")
 
-# 2. GP vs NP
-def chart_profit_trend():
-    fig, ax = plt.subplots(figsize=(7.4, 4.0))
-    x = range(5)
-    ax.bar([i-0.21 for i in x], M.GP, 0.4, label="Gross profit", color=B["teal"], zorder=3)
-    ax.bar([i+0.21 for i in x], M.NP, 0.4, label="Net profit", color=B["gold"], zorder=3)
-    for i in x:
-        ax.text(i-0.21, M.GP[i]+8e4, m(M.GP[i]), ha="center", va="bottom", fontsize=8.6, color=B["teal"], fontweight="bold")
-        ax.text(i+0.21, M.NP[i]+8e4, m(M.NP[i]), ha="center", va="bottom", fontsize=8.6, color=B["gold"], fontweight="bold")
-    style(ax); ax.set_xticks(list(x)); ax.set_xticklabels(YRS)
-    ax.set_ylim(0, 6.1e6)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M"))
-    ax.set_title("Gross profit and net profit", fontsize=13, fontweight="bold", color=B["navy"], loc="left", pad=12)
-    ax.legend(frameon=False, loc="upper left", fontsize=9.5)
+# 2. Profit trend ------------------------------------------------------------
+def chart_profit():
+    fig, ax = plt.subplots(figsize=(9, 4.6))
+    ax.bar(YRS, M.EGYPT_NP, color=B["navy"], width=0.62, label="NORCO Egypt net profit", zorder=3,
+           edgecolor="white", linewidth=1.2)
+    ax.bar(YRS, M.UAE_NP, bottom=M.EGYPT_NP, color=B["gold"], width=0.62, label="NOR CO UAE net profit",
+           zorder=3, edgecolor="white", linewidth=1.2)
+    for i, g in enumerate(M.GROUP_NP):
+        ax.text(i, g + 60_000, m(g), ha="center", va="bottom", fontsize=11, fontweight="bold")
+    style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M" if v else "0"))
+    ax.set_ylim(0, max(M.GROUP_NP) * 1.18); ax.yaxis.set_major_locator(MultipleLocator(1_000_000))
+    title(ax, "Group net profit after tax: $12.1M over five years",
+          "USD · Egypt after 22.5% corporate tax · UAE after running costs and 9% tax")
+    ax.legend(loc="upper left", frameon=False, ncol=2, fontsize=10)
     save(fig, "profit_trend.png")
 
-# 3. Cumulative NP vs raise
-def chart_cumulative():
-    fig, ax = plt.subplots(figsize=(7.4, 3.6))
-    x = range(5); cum, s = [], 0
-    for n in M.NP: s += n; cum.append(s)
-    ax.fill_between(x, cum, color=B["blue"], alpha=0.14, zorder=2)
-    ax.plot(x, cum, color=B["blue"], linewidth=2.6, marker="o", markersize=7,
-            markerfacecolor=B["blue"], markeredgecolor="white", markeredgewidth=1.5, zorder=4)
-    ax.axhline(M.RAISE, color=B["orange"], linewidth=1.8, linestyle="--", zorder=3)
-    ax.text(0.05, M.RAISE+2.0e5, "Capital raised  $1.0M", ha="left", color=B["orange"], fontsize=9.5, fontweight="bold")
+# 3. Per-order waterfall -------------------------------------------------------
+def chart_waterfall():
+    O = M.ORD
+    steps = [("Net revenue", O["net_revenue"], "total"),
+             ("Landed cost", -O["landed_cogs"], "neg"),
+             ("Install &\ndelivery", -(O["installation"] + O["delivery"]), "neg"),
+             ("After-sales", -O["aftersales"], "neg"),
+             ("Opex", -O["egypt_opex_2mo"], "neg"),
+             ("Egypt profit\nbefore tax", O["egypt_np_pretax"], "total")]
+    fig, ax = plt.subplots(figsize=(9, 4.6))
+    run = 0
+    for i, (lab, v, kind) in enumerate(steps):
+        if kind == "total":
+            ax.bar(i, v, color=B["navy"] if i == 0 else B["teal"], width=0.6, zorder=3); run = v
+            ax.text(i, v + 25_000, f"${v/1e6:.2f}M" if v > 950_000 else m(v), ha="center", va="bottom", fontsize=10.5, fontweight="bold")
+        else:
+            ax.bar(i, -v, bottom=run + v, color=B["gold"], width=0.6, zorder=3)
+            ax.text(i, run + 25_000, "−" + (f"${-v/1e6:.2f}M" if -v > 950_000 else m(-v)), ha="center", va="bottom", fontsize=10, color=B["muted"])
+            run = run + v
+    ax.set_xticks(range(len(steps))); ax.set_xticklabels([s[0] for s in steps], fontsize=10)
+    style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M" if v else "0"))
+    ax.set_ylim(0, O["net_revenue"] * 1.12); ax.yaxis.set_major_locator(MultipleLocator(500_000))
+    title(ax, "One order: $1.75M of sales, $362K of Egypt profit",
+          "USD per 1,116-unit order (3 containers) · ties to the founder's v11 Annual Plan · 20.8% before tax")
+    save(fig, "order_waterfall.png")
+
+# 4. Investor options: cash back on $1.35M ------------------------------------
+def chart_options():
+    amt = 1350000
+    eq = M.equity_return(amt)
+    eq_cum, c = [], 0
+    for v in eq["cf"][1:]:
+        c += v; eq_cum.append(c)
+    tf_cum = [amt * M.TF_RATE_12MO * (i + 1) for i in range(5)]        # profit only, capital returned
+    fig, ax = plt.subplots(figsize=(9, 4.6))
+    x = list(range(5)); w = 0.36
+    ax.bar([i - w/2 for i in x], tf_cum, width=w, color=B["teal"], label="Option B — trade finance (profit, 20%/yr, rolled)", zorder=3)
+    ax.bar([i + w/2 for i in x], eq_cum, width=w, color=B["navy"], label="Option A — equity (dividends + Year-5 exit)", zorder=3)
     for i in x:
-        ax.text(i, cum[i]+2.6e5, m(cum[i]), ha="center", va="bottom", fontsize=9.5, fontweight="bold", color=B["navy"])
-    style(ax); ax.set_xticks(list(x)); ax.set_xticklabels(YRS)
-    ax.set_ylim(0, 10.6e6)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.0f}M"))
-    ax.set_title("Cumulative net profit vs. capital invested — raise earned back inside Year 1",
-                 fontsize=12.2, fontweight="bold", color=B["navy"], loc="left", pad=12)
-    save(fig, "cumulative_profit.png")
+        ax.text(i - w/2, tf_cum[i] + 40_000, m(tf_cum[i]), ha="center", fontsize=9.5, color=B["teal"], fontweight="bold")
+        ax.text(i + w/2, eq_cum[i] + 40_000, m(eq_cum[i]), ha="center", fontsize=9.5, color=B["navy"], fontweight="bold")
+    ax.axhline(amt, color=B["gold"], linewidth=1.2, linestyle="--", zorder=2)
+    ax.text(-0.45, amt + 50_000, "Capital invested $1.35M", color=B["gold"], fontsize=9.5)
+    ax.set_xticks(x); ax.set_xticklabels(YRS)
+    style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M" if v else "0"))
+    ax.set_ylim(0, max(eq_cum) * 1.15); ax.yaxis.set_major_locator(MultipleLocator(500_000))
+    title(ax, "Two ways in: steady 20% a year, or ownership upside",
+          "Cumulative cash back on USD 1.35M · Option B also returns the capital itself · Option A illustrative at $10.5M post-money")
+    ax.legend(loc="upper left", frameon=False, fontsize=9.5)
+    save(fig, "investor_options.png")
 
-# 4. Use of funds
-def chart_use_of_funds():
-    fig, ax = plt.subplots(figsize=(5.2, 4.2))
-    labels = ["Vestwoods container\nprepayments", "Setup & showroom\nfit-out", "Opex runway &\nbuffer"]
-    vals = [650, 150, 200]
-    cols = [B["blue"], B["gold"], B["teal"]]
-    w = ax.pie(vals, colors=cols, startangle=90, counterclock=False,
-               wedgeprops=dict(width=0.42, edgecolor="white", linewidth=2))[0]
-    ax.text(0, 0.08, "$1.0M", ha="center", va="center", fontsize=20, fontweight="bold", color=B["navy"])
-    ax.text(0, -0.16, "core raise", ha="center", va="center", fontsize=10, color=B["muted"])
-    leg = [f"{l.replace(chr(10),' ')}  —  ${v}K ({v/10:.0f}%)" for l, v in zip(labels, vals)]
-    ax.legend(w, leg, frameon=False, loc="center", bbox_to_anchor=(0.5, -0.12), fontsize=8.8)
-    ax.set_title("Use of funds", fontsize=13, fontweight="bold", color=B["navy"], pad=6)
-    save(fig, "use_of_funds.png")
-
-# 5. Containers per year (by market, stacked)
-def chart_containers():
-    fig, ax = plt.subplots(figsize=(7.4, 3.6))
-    x = range(5); bottom = [0]*5
-    for name, col in [("Egypt", B["blue"]), ("Sudan", B["aqua"]),
-                      ("Algeria", B["yellow"]), ("Libya", B["orange"])]:
-        vals = M.VW_CONT[name]
-        ax.bar(x, vals, 0.6, bottom=bottom, label=name, color=col, zorder=3, edgecolor="white", linewidth=1)
-        bottom = [b+v for b, v in zip(bottom, vals)]
-    for i in x:
-        ax.text(i, bottom[i]+0.6, str(bottom[i]), ha="center", va="bottom", fontsize=10.5, fontweight="bold", color=B["navy"])
-    style(ax); ax.set_xticks(list(x)); ax.set_xticklabels(YRS)
-    ax.set_ylim(0, 46)
-    ax.set_title("40ft containers shipped per year (4 markets)", fontsize=12.5, fontweight="bold",
-                 color=B["navy"], loc="left", pad=12)
-    ax.legend(frameon=False, loc="upper left", fontsize=9.5, ncol=2)
-    save(fig, "containers.png")
-
-# 6. Investor cash flow
-def chart_returns():
-    fig, ax = plt.subplots(figsize=(7.4, 3.8))
-    labels = ["Y0\ninvest", "Y1", "Y2", "Y3", "Y4", "Y5 + exit\nvalue"]
-    vals = M.INV_CF
-    cols = [B["orange"]] + [B["teal"]]*4 + [B["gold"]]
-    x = range(6)
-    ax.bar(x, vals, 0.58, color=cols, zorder=3)
+# 5. Ownership ---------------------------------------------------------------
+def chart_ownership():
+    fig, ax = plt.subplots(figsize=(9, 3.4))
+    names = [p[0].split(" —")[0].replace(" / founding partner", " (founding)") for p in M.PARTNERS][::-1]
+    vals = [p[1] for p in M.PARTNERS][::-1]
+    cols = [B["navy"] if v >= 0.5 else (B["gold"] if "OjO" in n else B["teal"]) for n, v in zip(names, vals)]
+    ax.barh(names, vals, color=cols, height=0.55, zorder=3)
     for i, v in enumerate(vals):
-        off = 1.5e5 if v >= 0 else -1.5e5; va = "bottom" if v >= 0 else "top"
-        ax.text(i, v+off, m(v), ha="center", va=va, fontsize=9.5, fontweight="bold", color=B["navy"])
-    ax.axhline(0, color=B["muted"], linewidth=1)
-    style(ax); ax.set_xticks(list(x)); ax.set_xticklabels(labels, fontsize=9)
-    ax.set_ylim(-1.4e6, 8.6e6)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.0f}M"))
-    ax.set_title(f"Investor cash flow — 50% of NORCO Egypt for $1.0M  ·  IRR {M.INV_IRR*100:.0f}% (divs-only {M.INV_IRR_DIV*100:.0f}%)  ·  MOIC {M.INV_MOIC:.1f}x",
-                 fontsize=11, fontweight="bold", color=B["navy"], loc="left", pad=12)
-    save(fig, "returns.png")
+        ax.text(v + 0.01, i, f"{v*100:.0f}%", va="center", fontsize=11, fontweight="bold")
+    style(ax, ygrid=False, xgrid=True)
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v*100:.0f}%"))
+    ax.set_xlim(0, 0.75)
+    title(ax, "NORCO Egypt partners — OjOMoney at 15%",
+          "Share of Egypt net profit, before any new equity · OjOMoney runs all sales")
+    save(fig, "ownership.png")
 
-# 7. Year 1 monthly cash position
-def chart_y1_cash():
-    fig, ax = plt.subplots(figsize=(7.4, 3.6))
-    x = range(12)
-    ax.fill_between(x, M.M_CUM, color=B["teal"], alpha=0.15, zorder=2)
-    ax.plot(x, M.M_CUM, color=B["teal"], linewidth=2.4, marker="o", markersize=6,
-            markerfacecolor=B["teal"], markeredgecolor="white", markeredgewidth=1.3, zorder=4)
-    imin = M.M_CUM.index(min(M.M_CUM))
-    ax.annotate(f"min {m(min(M.M_CUM))}", (imin, min(M.M_CUM)),
-                xytext=(imin+0.3, min(M.M_CUM)+3.0e5), fontsize=9, fontweight="bold",
-                color=B["orange"], arrowprops=dict(arrowstyle="-", color=B["orange"], lw=1))
-    ax.text(11, M.M_CUM[-1]+7e4, m(M.M_CUM[-1]), ha="right", fontsize=10, fontweight="bold", color=B["navy"])
-    style(ax); ax.set_xticks(list(x)); ax.set_xticklabels([mo.split("-")[0] for mo in M.MONTHS], fontsize=8.5)
-    ax.set_ylim(0, 2.25e6)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M"))
-    ax.set_title("Year 1 cash position with the $1.0M raise (monthly)", fontsize=12.5,
-                 fontweight="bold", color=B["navy"], loc="left", pad=12)
-    save(fig, "y1_cash.png")
-
-# 8. Battery price comparison
-def chart_battery_prices():
-    fig, ax = plt.subplots(figsize=(7.4, 3.9))
-    rows = sorted(M.BATTERY_COMPETITORS, key=lambda r: r[2]/r[3])
-    names = [r[0] for r in rows]; perkwh = [r[2]/r[3] for r in rows]
-    cols = [B["gold"] if "NORCO" in n else ("#b9c2c9" if "Grey" not in n else "#8a9298") for n in names]
-    y = range(len(rows))
-    ax.barh(y, perkwh, 0.6, color=cols, zorder=3)
+# 6. Competitor price per kWh -------------------------------------------------
+def chart_prices():
+    rows = sorted(M.BATTERY_COMPETITORS, key=lambda r: r[2] / r[3])
+    names = [r[0] for r in rows]; perkwh = [r[2] / r[3] for r in rows]
+    cols = [B["gold"] if "NORCO" in n else B["grid"] if "Grey" in n else B["teal"] for n in names]
+    fig, ax = plt.subplots(figsize=(9, 4.0))
+    ax.barh(names, perkwh, color=cols, height=0.55, zorder=3)
     for i, v in enumerate(perkwh):
-        ax.text(v+6, i, f"${v:.0f}/kWh", va="center", fontsize=9.5, fontweight="bold", color=B["navy"])
-    ax.set_yticks(list(y)); ax.set_yticklabels(names, fontsize=9.5); ax.invert_yaxis()
-    style(ax); ax.xaxis.grid(True, color=B["grid"], linewidth=0.8, zorder=0); ax.yaxis.grid(False)
-    ax.set_xlim(0, 560)
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:.0f}"))
-    ax.set_title("Egypt retail price per kWh — 5 kWh-class lithium batteries (survey Jun-2026)",
-                 fontsize=11.8, fontweight="bold", color=B["navy"], loc="left", pad=12)
+        ax.text(v + 6, i, f"${v:,.0f}", va="center", fontsize=10.5, fontweight="bold" if "NORCO" in names[i] else "normal")
+    style(ax, ygrid=False, xgrid=True)
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:,.0f}"))
+    ax.set_xlim(0, max(perkwh) * 1.18)
+    title(ax, "Priced inside the tier-1 band — and the only one installed",
+          "USD per kWh, ~5 kWh home battery · NORCO = cash-client price incl. VAT, installation & delivery")
     save(fig, "battery_prices.png")
 
 if __name__ == "__main__":
-    chart_revenue_market(); chart_profit_trend(); chart_cumulative()
-    chart_use_of_funds(); chart_containers(); chart_returns()
-    chart_y1_cash(); chart_battery_prices()
-    print("All charts generated.")
+    chart_revenue_channel(); chart_profit(); chart_waterfall()
+    chart_options(); chart_ownership(); chart_prices()

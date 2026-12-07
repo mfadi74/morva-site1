@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Generate the NORCO Vestwoods investor brief: standalone HTML + artifact fragment (Vestwoods only)."""
+"""Generate the NORCO Vestwoods investor brief: standalone HTML + artifact fragment v8, built on the v11 pricing model."""
 import base64, os
 import model as M
 
@@ -10,9 +10,206 @@ def data_uri(name):
     with open(os.path.join(ASSETS, name), "rb") as f:
         return "data:image/png;base64," + base64.b64encode(f.read()).decode()
 
+
 CH = {n: data_uri(n) for n in [
-    "revenue_by_market.png", "profit_trend.png", "cumulative_profit.png",
-    "use_of_funds.png", "containers.png", "returns.png", "y1_cash.png", "battery_prices.png"]}
+    "revenue_by_channel.png", "profit_trend.png", "order_waterfall.png",
+    "investor_options.png", "ownership.png", "battery_prices.png"]}
+
+EXTRA_CSS = """
+<style>
+  .why.two{grid-template-columns:1fr 1fr;}
+  .why.two > *, .figrid > *{min-width:0;}
+  .offer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--shadow);
+    border-top:5px solid var(--gold);}
+  .offer.b{border-top-color:var(--teal);}
+  .offer h3{font-size:22px;margin:4px 0 6px;color:var(--ink);}
+  .offer .big{font-family:Georgia,serif;font-size:30px;font-weight:700;color:var(--ink);line-height:1.1;margin:8px 0;}
+  .offer p{color:var(--muted);font-size:14.5px;margin:0 0 10px;}
+  .offer ul{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14.5px;}
+  .offer li{margin-bottom:4px;}
+  table.t{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px;font-variant-numeric:tabular-nums;}
+  table.t th{background:var(--navy);color:#fff;text-align:right;padding:8px 10px;font-weight:600;}
+  table.t th:first-child,table.t td:first-child{text-align:left;}
+  table.t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;color:var(--ink);}
+  table.t tr.tot td{font-weight:700;background:rgba(200,137,42,.10);}
+  .tscroll{overflow-x:auto;}
+  .note{font-size:13px;color:var(--muted);margin-top:10px;}
+  @media(max-width:760px){ .why.two{grid-template-columns:1fr;} }
+  @media print{ .offer{box-shadow:none;break-inside:avoid;} .tscroll{overflow:visible;} table.t{font-size:10.5px;} table.t th,table.t td{padding:5px 5px;} }
+</style>
+"""
+
+def k(v): return f"{v:,.0f}"
+EQ = M.equity_return(1350000)
+pl_rows = "".join(
+    "<tr" + (' class="tot"' if tot else '') + f"><td>{lab}</td>" + "".join(f"<td>{k(v)}</td>" for v in vals) + "</tr>"
+    for lab, vals, tot in [
+        ("Orders placed", M.ORDERS, False),
+        ("Net revenue", M.REV, False),
+        ("Gross contribution", M.GROSS_CONTRIB, False),
+        ("Egypt net profit (after 22.5% tax)", M.EGYPT_NP, False),
+        ("NOR CO UAE net profit", M.UAE_NP, False),
+        ("Group net profit after tax", M.GROUP_NP, True),
+    ])
+eq_rows = "".join(
+    f"<tr><td>${k(a)}</td><td>{M.equity_return(a)['pct']*100:.1f}%</td><td>{k(sum(M.equity_return(a)['div']))}</td>"
+    f"<td>{k(M.equity_return(a)['terminal'])}</td><td>{M.equity_return(a)['irr']*100:.1f}%</td><td>{M.equity_return(a)['moic']:.2f}x</td></tr>"
+    for a in M.EQUITY_TICKETS)
+tf_rows = "".join(
+    f"<tr><td>${k(a)}</td><td>{k(a*M.TF_RATE_6MO)}</td><td>{k(a*M.TF_RATE_12MO)}</td></tr>" for a in M.TF_TICKETS)
+
+BODY = f"""
+<div class="brief">
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="brand">NORCO<small>EGYPT &nbsp;&middot;&nbsp; UAE</small></div>
+      <div class="tag" style="margin-top:22px">
+        <span>Vestwoods (Haier Energy) battery storage</span>
+        <span>Installed &amp; delivered in Egypt</span>
+        <span>First order already paid</span>
+      </div>
+      <h1>Battery storage for Egypt,<br>installed and paid for in cash.</h1>
+      <p class="lede">NORCO sells Vestwoods lithium batteries and inverters in Egypt through multi-branch
+      cash clients, wholesale dealers and its own showrooms. The plan grows sales from
+      <b style="color:#fff">${M.REV[0]/1e6:.1f}M to ${M.REV[4]/1e6:.1f}M a year</b> and earns
+      <b style="color:#fff">${M.GROUP_5YR/1e6:.1f}M of profit after tax</b> over five years.
+      The first order, about USD 400,000, has already been paid for.</p>
+      <div class="askbox">
+        <div>
+          <div class="lbl">Option A &middot; Equity</div>
+          <div class="big num">{EQ['irr']*100:.0f}%<span style="font-size:20px;color:var(--hero-mute)"> IRR &middot; {EQ['moic']:.1f}x</span></div>
+          <div class="sub">a share of the company sized to the amount invested</div>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <div class="lbl">Option B &middot; Trade finance</div>
+          <div class="big num">10% <span style="font-size:20px;color:var(--hero-mute)">/ 6 months</span></div>
+          <div class="sub">or 20% after one year &middot; money returned each cycle</div>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <div class="lbl">Funding needed</div>
+          <div class="big num">${M.PEAK_CAPITAL_SS/1e6:.2f}M</div>
+          <div class="sub">peak stock funding, 3 orders in progress at once</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v num">${M.REV_5YR/1e6:.1f}M</div><div class="l">5-yr net revenue</div></div>
+    <div class="kpi"><div class="v num">${M.GROUP_5YR/1e6:.1f}M</div><div class="l">5-yr net profit</div></div>
+    <div class="kpi"><div class="v num">{M.GROSS_CONTRIB[1]/M.REV[1]*100:.1f}%</div><div class="l">contribution margin</div></div>
+    <div class="kpi"><div class="v num">65%</div><div class="l">of units sold for cash</div></div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="eyebrow">Why invest</div>
+      <h2 class="sec">A simple business that makes money on every order</h2>
+      <p class="sec-lead">Each order is three containers of 1,116 units. It brings in $1.75M of sales and
+      $362K of Egypt profit before tax, after the goods, installation, delivery, warranty cover and the
+      10% return to the investor who funds the stock.</p>
+      <div class="why">
+        <div class="item"><div class="h"><b>Already</b> under way</div>
+          <p>The first order (PO NORCO-IC-2026-001, about USD 400,000) was paid for with NORCO's own money
+          before any outside investment.</p></div>
+        <div class="item"><div class="h"><b>Mostly</b> cash sales</div>
+          <p>Cash clients with up to 250 branches take 65% of units and pay on delivery, so most of the
+          money comes back within weeks.</p></div>
+        <div class="item"><div class="h"><b>Sales run by</b> a partner</div>
+          <p>OjOMoney runs all sales in return for a share of the profit (12&ndash;15%, shown at 15%),
+          not a commission, so it earns only when NORCO does.</p></div>
+      </div>
+      <div class="figrid" style="margin-top:22px">
+        <figure class="chart full"><img alt="Profit on one order" src="{CH['order_waterfall.png']}">
+          <figcaption>Figures for one regular order. They match the founder's v11 pricing and cost model exactly.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="eyebrow">The offer</div>
+      <h2 class="sec">Two ways to invest</h2>
+      <p class="sec-lead">Choose either option, or combine them.</p>
+      <div class="why two">
+        <div class="offer">
+          <div class="eyebrow">Option A</div><h3>Equity</h3>
+          <div class="big num">{EQ['pct']*100:.1f}% for $1.35M</div>
+          <p>Buy a share of NORCO Egypt. The share depends on the amount invested, at a suggested company value
+          of ${M.VALUATION_POST/1e6:.1f}M after the investment (about 5&times; Year-2 profit).</p>
+          <ul><li>A share of every year's profit after tax</li>
+          <li>Sale of the stake from Year 5 (5&times; that year's profit)</li>
+          <li>{EQ['irr']*100:.0f}% a year (IRR), {EQ['moic']:.1f}&times; your money over 5 years</li></ul>
+          <div class="tscroll"><table class="t"><tr><th>Amount</th><th>Share</th><th>Profit share</th><th>Sale of stake</th><th>IRR</th><th>Multiple</th></tr>{eq_rows}</table></div>
+        </div>
+        <div class="offer b">
+          <div class="eyebrow" style="color:var(--teal)">Option B</div><h3>Trade finance</h3>
+          <div class="big num">10% in 6 months &middot; 20% in a year</div>
+          <p>Pay for import orders and get your money back plus 10% after six months, or 20% if you leave it in
+          for a year. This is the same arrangement NORCO has with Mr. Rashed Al Yafi.</p>
+          <ul><li>The 10% is already built into the price of the goods</li>
+          <li>Linked to a specific order and secured on the stock</li>
+          <li>No shares and no dilution; renew or withdraw every 6 months</li></ul>
+          <div class="tscroll"><table class="t"><tr><th>Amount invested</th><th>After 6 months</th><th>After 12 months</th></tr>{tf_rows}</table></div>
+        </div>
+      </div>
+      <div class="figrid" style="margin-top:22px">
+        <figure class="chart full"><img alt="Cash returned under each option" src="{CH['investor_options.png']}">
+          <figcaption>Cash returned on $1.35M. Option B also returns the $1.35M itself. Option A uses the
+          suggested $10.5M company value and is for discussion.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="eyebrow">The numbers</div>
+      <h2 class="sec">Five-year plan</h2>
+      <p class="sec-lead">Profit per order comes from the founder's v11 model at 65 EGP/USD. Orders grow from
+      4 in Year 1 to 6 a year at full rate (Year 2), then 7, 8 and 9. Egypt corporate tax of 22.5% is included.</p>
+      <div class="figrid">
+        <figure class="chart"><img alt="Revenue by channel" src="{CH['revenue_by_channel.png']}">
+          <figcaption>Cash clients bring in most of the revenue in every year.</figcaption></figure>
+        <figure class="chart"><img alt="Net profit after tax" src="{CH['profit_trend.png']}">
+          <figcaption>Group net profit after tax grows from ${M.GROUP_NP[0]/1e6:.1f}M to ${M.GROUP_NP[4]/1e6:.1f}M.</figcaption></figure>
+      </div>
+      <div class="tscroll"><table class="t"><tr><th>USD</th>{''.join(f'<th>{y}</th>' for y in M.YEARS)}</tr>{pl_rows}</table></div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="eyebrow">Partners &amp; market</div>
+      <h2 class="sec">Partners who are paid from profit, and a clear price position</h2>
+      <div class="figrid">
+        <figure class="chart"><img alt="Partner shares" src="{CH['ownership.png']}">
+          <figcaption>NORCO Egypt partners before any new investor joins. An equity investor reduces each share
+          in proportion; a trade-finance investor takes no shares.</figcaption></figure>
+        <figure class="chart"><img alt="Price per kWh comparison" src="{CH['battery_prices.png']}">
+          <figcaption>NORCO's price includes VAT, installation and delivery. Competitor prices are indicative,
+          for the box only.</figcaption></figure>
+      </div>
+      <p class="note">Points still to confirm: the company value and partner shares need a signed shareholders'
+      agreement; rent for the 5th Settlement site is estimated; the 4&ndash;6&ndash;7&ndash;8&ndash;9 order path is this plan's assumption.</p>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap">
+      <div class="eyebrow" style="color:var(--gold2)">Next step</div>
+      <h2 class="serif">Fund the next order, or own part of the company</h2>
+      <p>The next three-container order is ready to place. Choose Option A, Option B or both, and NORCO
+      will issue a term sheet. The full business plan and financial workbook are available on request.</p>
+      <p class="contact">Fadi Jannan &middot; Chairman &amp; CEO, NOR CO General Trading &nbsp;&middot;&nbsp; www.norcotrading.com</p>
+    </div>
+  </section>
+
+  <div class="foot">NORCO &middot; Haier Energy / Vestwoods Investment Proposal &middot; Version 8.0, December 2026 &middot; Strictly Private &amp; Confidential</div>
+</div>
+"""
 
 STYLE = """
 <style>
@@ -115,187 +312,16 @@ STYLE = """
 </style>
 """
 
-def money(v): return f"${v/1e6:.1f}M"
 
-BODY = f"""
-<div class="brief">
-
-  <header class="hero">
-    <div class="wrap">
-      <div class="brand">NORCO<small>EGYPT &nbsp;&middot;&nbsp; GENERAL TRADING</small></div>
-      <div class="tag" style="margin-top:22px">
-        <span>Exclusive Vestwoods (Haier Energy) agency</span>
-        <span>Lithium battery energy storage</span>
-        <span>Egypt &middot; Sudan &middot; Algeria &middot; Libya</span>
-      </div>
-      <h1>Energy storage Egypt<br>can't do without.</h1>
-      <p class="lede">Invest in NORCO Egypt, the exclusive distributor of Vestwoods lithium battery
-      storage across four North &amp; East African markets &mdash; targeting
-      <b style="color:#fff">${M.REV_5YR/1e6:.1f}M revenue</b> and
-      <b style="color:#fff">${M.NP_5YR/1e6:.1f}M net profit</b> over five years, with every dollar of
-      profit distributed and Year-1 profit alone nearly repaying the raise.</p>
-      <div class="askbox">
-        <div>
-          <div class="lbl">Investment sought</div>
-          <div class="big num">$1.0M</div>
-          <div class="sub">for 50% of NORCO Egypt &middot; optional $0.5M accelerator</div>
-        </div>
-        <div class="divider"></div>
-        <div>
-          <div class="lbl">Investor return</div>
-          <div class="big num">{M.INV_IRR*100:.0f}%<span style="font-size:20px;color:var(--hero-mute)"> IRR &middot; {M.INV_MOIC:.1f}x</span></div>
-          <div class="sub">{M.INV_MOIC_DIV:.1f}x from dividends alone + terminal value</div>
-        </div>
-        <div class="divider"></div>
-        <div>
-          <div class="lbl">Break-even</div>
-          <div class="big num">Month 6</div>
-          <div class="sub">operating &amp; cumulative break-even</div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <div class="kpis">
-    <div class="kpi"><div class="v num">${M.REV_5YR/1e6:.1f}M</div><div class="l">5-yr revenue</div></div>
-    <div class="kpi"><div class="v num">${M.NP_5YR/1e6:.1f}M</div><div class="l">5-yr net profit</div></div>
-    <div class="kpi"><div class="v num">41</div><div class="l">containers / yr by Y5</div></div>
-    <div class="kpi"><div class="v num">100%</div><div class="l">profit distributed yearly</div></div>
-  </div>
-
-  <section class="band">
-    <div class="wrap">
-      <div class="eyebrow">The opportunity</div>
-      <h2 class="sec">Why Vestwoods, why now</h2>
-      <p class="sec-lead">Egypt's grid has run structural summer deficits since 2023. Storage is no
-      longer a luxury &mdash; it's a purchase of necessity, and NORCO holds the exclusive agency for
-      a Haier-backed brand priced to win.</p>
-      <div class="why">
-        <div class="item"><div class="h"><b>Purchase of</b> necessity</div>
-          <p>Load-shedding, diesel escalation and net-metering under Law 87/2015 drive villas, clinics,
-          telecom towers and light industry to lithium storage across all four markets.</p></div>
-        <div class="item"><div class="h"><b>Priced to win</b> in batteries</div>
-          <p>Vestwoods retails 15&ndash;26% below tier-1 brands per kWh with Haier pedigree, a 5-year
-          warranty and a Cairo service bench the grey market cannot match.</p></div>
-        <div class="item"><div class="h"><b>Exclusive agency</b> + credit</div>
-          <p>Price control across Egypt, plus Sinosure-backed supplier credit (10% down + 90% at
-          3-month credit) that keeps the working-capital need to ~$0.9M.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band alt">
-    <div class="wrap">
-      <div class="eyebrow">The markets</div>
-      <h2 class="sec">Four corridors, one agency</h2>
-      <div class="mkts">
-        <div class="mkt e"><h3>Egypt</h3><p>Core market. Retail + wholesale through two showrooms and a
-          dealer network. 50/50 retail-wholesale mix at $433,281/container.</p>
-          <div class="n num">6 &rarr; 15</div><div class="c">containers Y1 &rarr; Y5</div></div>
-        <div class="mkt s"><h3>Sudan</h3><p>Committed buyer; orders on arrival of first containers.
-          50% advance + 50% on delivery &mdash; working-capital positive.</p>
-          <div class="n num">4 &rarr; 10</div><div class="c">containers Y1 &rarr; Y5</div></div>
-        <div class="mkt a"><h3>Algeria</h3><p>Agency in advanced negotiation; first orders Month 8 on
-          100% LC before shipment, FOB Jebel Ali. Zero in-country exposure.</p>
-          <div class="n num">3 &rarr; 8</div><div class="c">containers Y1 &rarr; Y5</div></div>
-        <div class="mkt l"><h3>Libya</h3><p>Dual-hub distributors (Tripoli + Benghazi) from Year 2 on
-          advance / confirmed LC. Chronic-outage residential &amp; telecom demand.</p>
-          <div class="n num">0 &rarr; 8</div><div class="c">containers Y2 &rarr; Y5</div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band">
-    <div class="wrap">
-      <div class="eyebrow">Market study</div>
-      <h2 class="sec">Priced under every warrantied rival</h2>
-      <p class="sec-lead">NORCO's June-2026 Cairo market survey: Vestwoods undercuts every warrantied
-      competitor per kWh, and only the no-warranty grey market is cheaper.</p>
-      <div class="figrid">
-        <figure class="chart full"><img alt="Battery price per kWh comparison" src="{CH['battery_prices.png']}">
-          <figcaption>Vestwoods at $266/kWh vs. $303&ndash;$460 for warrantied competitors (Deye,
-          Growatt, Pylontech, Huawei). The exclusive agency lets NORCO hold price while winning the
-          warranty-sensitive installer, telecom and C&amp;I buyer.</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="band alt">
-    <div class="wrap">
-      <div class="eyebrow">The numbers</div>
-      <h2 class="sec">Financial trajectory</h2>
-      <p class="sec-lead">Every figure ties to the companion workbook. Egypt product cost 79% of
-      revenue; export sales at wholesale per the founder's supply pricing. Year 1 is modelled monthly.</p>
-      <div class="figrid">
-        <figure class="chart full"><img alt="Vestwoods revenue by market" src="{CH['revenue_by_market.png']}">
-          <figcaption>Revenue scales from ${M.REV[0]/1e6:.1f}M to ${M.REV[4]/1e6:.1f}M across four markets.</figcaption></figure>
-        <figure class="chart"><img alt="Gross and net profit" src="{CH['profit_trend.png']}">
-          <figcaption>Profitable from Year 1; net profit reaches ${M.NP[4]/1e6:.2f}M by Year 5.</figcaption></figure>
-        <figure class="chart"><img alt="Containers per year" src="{CH['containers.png']}">
-          <figcaption>13 &rarr; 41 containers/yr across the four corridors.</figcaption></figure>
-        <figure class="chart full"><img alt="Year 1 monthly cash position" src="{CH['y1_cash.png']}">
-          <figcaption>Year-1 cash never drops below ${M.MIN_CASH_WITH_RAISE/1e3:,.0f}K with the raise;
-          ends at ${M.Y1_END_CASH/1e6:.2f}M.</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="band">
-    <div class="wrap">
-      <div class="eyebrow">The return</div>
-      <h2 class="sec">What the investor earns</h2>
-      <p class="sec-lead">$1.0M buys 50% of NORCO Egypt. 100% of net profit is distributed annually in
-      arrears &mdash; ${(sum(M.INV_DIV))/1e6:.1f}M to the investor in dividends alone
-      ({M.INV_MOIC_DIV:.1f}x, {M.INV_IRR_DIV*100:.0f}% IRR) &mdash; and NORCO UAE (20% shareholder)
-      anchors the exclusive Vestwoods agency.</p>
-      <div class="figrid">
-        <figure class="chart"><img alt="Investor cash flow" src="{CH['returns.png']}">
-          <figcaption>Dividends build to ${M.INV_DIV[4]/1e6:.2f}M/yr; terminal value of
-          ${M.INV_TERMINAL/1e6:.1f}M at 5&times; Year-5 profit.</figcaption></figure>
-        <figure class="chart"><img alt="Cumulative net profit vs capital" src="{CH['cumulative_profit.png']}">
-          <figcaption>Cumulative net profit clears the full $1.0M investment inside Year 2.</figcaption></figure>
-        <figure class="chart full"><img alt="Use of funds" src="{CH['use_of_funds.png']}">
-          <figcaption>Two milestone-gated tranches of $500K (close / Month 4) plus an optional $500K
-          accelerator. Peak funding need: ${abs(M.PEAK_DEFICIT)/1e6:.2f}M in Jan-27.</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="band alt">
-    <div class="wrap">
-      <div class="eyebrow">The plan</div>
-      <h2 class="sec">Execution roadmap</h2>
-      <div class="timeline">
-        <div class="phase"><div class="p">M1&ndash;M3</div><div class="t">Launch</div><p>T1 drawn; first Vestwoods POs under Sinosure credit; New Cairo showroom opens; Sudan first order.</p></div>
-        <div class="phase"><div class="p">M4&ndash;M6</div><div class="t">Prove</div><p>T2 on milestones; operating &amp; cumulative break-even (M6); dealers signed; first Cairo exhibition.</p></div>
-        <div class="phase"><div class="p">M7&ndash;M12</div><div class="t">Convert</div><p>Algeria first LC orders ship (M8); telecom &amp; C&amp;I pipeline; Libya distributor due diligence.</p></div>
-        <div class="phase"><div class="p">M13&ndash;M18</div><div class="t">Compound</div><p>Credit terms on all POs; Libya launches; full dividend distributions begin.</p></div>
-        <div class="phase"><div class="p">Y3&ndash;Y5</div><div class="t">Scale</div><p>41 containers/yr across four markets; Alexandria branch; B2G desk; closing cash ${M.CF_CLOSE[4]/1e6:.1f}M.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="cta">
-    <div class="wrap">
-      <div class="eyebrow" style="color:var(--gold2)">The ask</div>
-      <h2 class="serif">$1.0M for half of a business<br>that is already built</h2>
-      <p>An exclusive energy-storage agency priced under every warrantied competitor, four markets in
-      motion, a committed Sudan buyer, and a founder already invested and operational.</p>
-      <p class="contact">Fadi Jannan &middot; Managing Director &nbsp;&middot;&nbsp; f.jannan@norcotrading.com &nbsp;&middot;&nbsp; +971 58 509 3383</p>
-    </div>
-  </section>
-
-  <div class="foot">NORCO Egypt &middot; Vestwoods Business Plan &amp; Investment Proposal &middot; Version 7.0 &middot; Strictly Private &amp; Confidential</div>
-</div>
-"""
-
+STYLE = STYLE + EXTRA_CSS
 frag = STYLE + BODY
 with open(os.path.join(HERE, "..", "NORCO_Vestwoods_Investor_Brief.fragment.html"), "w") as f:
     f.write(frag)
 standalone = ("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
               "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-              "<title>NORCO — Vestwoods Investment Proposal</title>"
+              "<title>NORCO Investment Proposal</title>"
               "<style>body{margin:0}</style>" + STYLE + "</head><body>" + BODY + "</body></html>")
 with open(os.path.join(HERE, "..", "NORCO_Vestwoods_Investor_Brief.html"), "w") as f:
     f.write(standalone)
 print("Wrote NORCO_Vestwoods_Investor_Brief.html and .fragment.html")
+
