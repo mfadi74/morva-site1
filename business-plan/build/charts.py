@@ -60,8 +60,8 @@ def chart_revenue_channel():
     for i, t in enumerate(M.REV):
         ax.text(i, t + 250_000, m(t), ha="center", va="bottom", fontsize=11, fontweight="bold", color=B["ink"])
     style(ax); ax.yaxis.set_major_formatter(musd); ax.set_ylim(0, max(M.REV) * 1.15); ax.yaxis.set_major_locator(MultipleLocator(4_000_000))
-    title(ax, "Net revenue grows to $15.7M by Year 5",
-          f"USD, ex-VAT · orders a year {' → '.join(map(str, M.ORDERS))} · 1,116 units an order")
+    title(ax, f"Net revenue grows to {m(M.REV[4])} by Year 5",
+          f"USD, ex-VAT, counted when sold · containers ordered a year {' → '.join(str(int(c)) for c in M.CONT_ORDERED)}")
     ax.legend(loc="upper left", frameon=False, ncol=3, fontsize=10)
     save(fig, "revenue_by_channel.png")
 
@@ -76,8 +76,8 @@ def chart_profit():
         ax.text(i, g + 60_000, m(g), ha="center", va="bottom", fontsize=11, fontweight="bold")
     style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M" if v else "0"))
     ax.set_ylim(0, max(M.GROUP_NP) * 1.18); ax.yaxis.set_major_locator(MultipleLocator(1_000_000))
-    title(ax, "Group net profit after tax: $12.1M over five years",
-          "USD · Egypt after 22.5% corporate tax · UAE after running costs and 9% tax")
+    title(ax, f"Group net profit after tax: {m(M.GROUP_5YR)} over five years",
+          "USD · Egypt after 22.5% corporate tax · UAE after paying the investor 20% a year and 9% tax")
     ax.legend(loc="upper left", frameon=False, ncol=2, fontsize=10)
     save(fig, "profit_trend.png")
 
@@ -107,9 +107,9 @@ def chart_waterfall():
           "USD per 1,116-unit order (3 containers) · ties to the founder's v11 Annual Plan · 20.8% before tax")
     save(fig, "order_waterfall.png")
 
-# 4. Investor options: cash back on $1.35M ------------------------------------
+# 4. Investor options: cash back on $1.0M -------------------------------------
 def chart_options():
-    amt = 1350000
+    amt = M.RAISE
     eq = M.equity_return(amt)
     eq_cum, c = [], 0
     for v in eq["cf"][1:]:
@@ -123,12 +123,12 @@ def chart_options():
         ax.text(i - w/2, tf_cum[i] + 40_000, m(tf_cum[i]), ha="center", fontsize=9.5, color=B["teal"], fontweight="bold")
         ax.text(i + w/2, eq_cum[i] + 40_000, m(eq_cum[i]), ha="center", fontsize=9.5, color=B["navy"], fontweight="bold")
     ax.axhline(amt, color=B["gold"], linewidth=1.2, linestyle="--", zorder=2)
-    ax.text(-0.45, amt + 50_000, "Capital invested $1.35M", color=B["gold"], fontsize=9.5)
+    ax.text(-0.45, amt + 50_000, f"Capital invested {m(amt)}", color=B["gold"], fontsize=9.5)
     ax.set_xticks(x); ax.set_xticklabels(YRS)
     style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M" if v else "0"))
     ax.set_ylim(0, max(eq_cum) * 1.15); ax.yaxis.set_major_locator(MultipleLocator(500_000))
     title(ax, "Two ways in: steady 20% a year, or ownership upside",
-          "Cumulative cash back on USD 1.35M · Option B also returns the capital itself · Option A illustrative at $10.5M post-money")
+          f"Cumulative cash back on USD 1.0M · Option B also returns the capital itself · Option A illustrative at {m(M.VALUATION_POST)} post-money")
     ax.legend(loc="upper left", frameon=False, fontsize=9.5)
     save(fig, "investor_options.png")
 
@@ -164,6 +164,28 @@ def chart_prices():
           "USD per kWh, ~5 kWh home battery · NORCO = cash-client price incl. VAT, installation & delivery")
     save(fig, "battery_prices.png")
 
+# 7. Month-by-month cash: why USD 1.0M is enough ------------------------------
+def chart_cash():
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    months = list(range(1, 19))
+    with_raise = M.CASH_M[:18]
+    raw, c = [], 0.0
+    for v in M._flow0[:18]:
+        c += v; raw.append(c)
+    ax.axhline(0, color=B["muted"], linewidth=0.8)
+    ax.fill_between(months, raw, 0, where=[v < 0 for v in raw], color=B["orange"], alpha=0.15, zorder=1)
+    ax.plot(months, raw, color=B["orange"], linewidth=2, label="Without outside money", zorder=3)
+    ax.plot(months, with_raise, color=B["teal"], linewidth=2.4, label="With USD 1.0M (0.75M now + 0.25M at month 6), after profit payouts", zorder=4)
+    lo = min(raw); lom = raw.index(lo) + 1
+    ax.annotate(f"Lowest point −{m(-lo)} (month {lom})", xy=(lom, lo), xytext=(lom + 1.2, lo - 230_000),
+                fontsize=9.5, color=B["orange"], arrowprops=dict(arrowstyle="-", color=B["orange"], lw=0.8))
+    style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: ("−" if v < 0 else "") + f"${abs(v)/1e6:.1f}M" if v else "0"))
+    ax.set_xlabel("Month"); ax.set_xlim(1, 18); ax.set_ylim(-1_000_000, max(with_raise) * 1.25); ax.yaxis.set_major_locator(MultipleLocator(500_000))
+    title(ax, "Outside money needed: under USD 1M, not USD 3.5M",
+          "Group cash by month, first 18 months · sales money is reused for the next order · first order already paid")
+    ax.legend(loc="upper left", frameon=False, fontsize=9.5)
+    save(fig, "cash_curve.png")
+
 if __name__ == "__main__":
     chart_revenue_channel(); chart_profit(); chart_waterfall()
-    chart_options(); chart_ownership(); chart_prices()
+    chart_options(); chart_ownership(); chart_prices(); chart_cash()

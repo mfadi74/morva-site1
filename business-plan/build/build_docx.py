@@ -145,7 +145,7 @@ def P(v): return f"{v*100:.1f}%"
 def P0(v): return f"{v*100:.0f}%"
 def KM(v): return f"${v/1e6:.1f}M"
 
-EQ = M.equity_return(1350000)
+EQ = M.equity_return(M.RAISE)
 EQ_PCT = EQ["pct"]
 SS = 1  # index of the run-rate year (Year 2)
 
@@ -199,12 +199,13 @@ para("NORCO imports Vestwoods (Haier Energy) lithium battery storage systems —
      "to the market.", space_after=8)
 para("The business is already moving. NORCO has placed and paid for its first order (about USD 400,000, "
      "purchase order NORCO-IC-2026-001) with its own money, and OjOMoney has offered to join as a partner "
-     "and run the sales. What limits growth now is cash to buy stock: each regular order is three "
-     f"containers, 1,116 units and about {MM(M.LANDED_PER_ORDER)} landed. With an order every two months, "
-     f"about {MM(M.PEAK_CAPITAL_SS)} is tied up in stock at any one time.", space_after=8)
+     "and run the sales. To grow from one container an order to three, NORCO needs a modest amount of "
+     f"outside money: USD 1.0M in total, USD 750,000 at signing and USD 250,000 at month 6. A month-by-month "
+     f"cash plan shows the business needs about {MM(M.FUNDING_NEED_BASE)} at its lowest point, because money from "
+     "each sale pays for the next order. The rest of the USD 1.0M is a safety cushion.", space_after=8)
 
 kpi_band([(KM(M.REV_5YR), "5-YEAR NET REVENUE"), (KM(M.GROUP_5YR), "5-YEAR NET PROFIT (GROUP)"),
-          (P(M.GROSS_CONTRIB[SS] / M.REV[SS]), "CONTRIBUTION MARGIN"), ("20% / yr", "TRADE-FINANCE RETURN")])
+          ("$1.0M", "OUTSIDE MONEY NEEDED"), ("20% / yr", "TRADE-FINANCE RETURN")])
 
 h2("Why invest in NORCO")
 bullet([("A first order is already paid for. ", True), ("NORCO has put its own money into stock "
@@ -213,20 +214,21 @@ bullet([("Healthy profit on every unit. ", True), (f"Each order of 1,116 units b
         f"of sales and {K(M.ORD['egypt_np_pretax'])} USD of Egypt profit before tax — "
         f"{P(M.ORD['egypt_np_pretax']/M.ORD['net_revenue'])} of sales. That is after delivery, installation, "
         "warranty cover and the 10% return to the people funding the stock.", False)])
+bullet([("A small, safe funding need. ", True), (f"USD 1.0M covers the plan with about USD {K(M.CASH_LOW)} left "
+        f"at the lowest point, and it still covers a slow-sales case (need about {MM(M.FUNDING_NEED_STRESS)}). "
+        f"NORCO could repay it from its own cash from Year {M.TF_REPAY_FROM}.", False)])
 bullet([("Most sales are paid in cash. ", True), ("Cash clients take 65% of units and pay when the goods arrive, "
         "so most of the money comes back quickly and bad debt is low.", False)])
 bullet([("A strong product partner. ", True), ("Vestwoods is part of the Haier Energy group. NORCO adds what "
         "imported batteries usually lack in Egypt: installation, local stock and after-sales service.", False)])
 bullet([("Sales are run by a partner who shares the profit. ", True), ("OjOMoney runs all sales in return for a "
         "share of the profit (12–15%, shown here at 15%), not a commission, so it only earns when NORCO does.", False)])
-bullet([("A choice of how to invest. ", True), ("Fund the stock for a fixed 10% every six months, or buy a share of "
-        "the company and take part in its growth.", False)])
 
 h2("The two offers at a glance")
 table(["", "Option A — Equity", "Option B — Trade finance"], [
     ["What you get", "Ownership of NORCO Egypt, sized to the amount", "10% after 6 months, or 20% after 12 months"],
-    ["Example: USD 1.35M", f"{P(EQ_PCT)} of the company · {EQ['irr']*100:.0f}% a year (IRR) · {EQ['moic']:.1f}x over 5 years",
-     "USD 135,000 after 6 months, or USD 270,000 after 12 months"],
+    ["Example: USD 1.0M", f"{P(EQ_PCT)} of the company · {EQ['irr']*100:.0f}% a year (IRR) · {EQ['moic']:.1f}x over 5 years",
+     "USD 100,000 after 6 months, or USD 200,000 after 12 months"],
     ["Your money back", "Yearly profit share, plus the sale of the stake (Year 5)", "All of it, at the end of each cycle"],
     ["Risk", "Shares in the company's results", "Tied to a specific order; secured on the goods"],
     ["Suits", "Long-term partners who want a share of the growth", "Investors who want a fixed, short-term return"],
@@ -344,19 +346,19 @@ para(f"In Year 2, cash clients bring in {P0(rr)} of revenue, retail {P0(M.REV_RE
 # =====================================================================
 h1("7", "Operations & Supply Chain")
 table(["Step", "What happens", "Timing"], [
-    ["1. Order", "NOR CO UAE orders 3 containers (1,116 units) from Vestwoods; the stock investor pays for the order", "Month 0"],
+    ["1. Order", "NOR CO UAE orders from Vestwoods (1 container at first, building to 3: 1,116 units) and pays for the goods", "Month 0"],
     ["2. Shipping", "Shipped from China to Alexandria; freight and insurance USD 9,300 per container", "Months 0–2"],
     ["3. Customs", "Duty 8.77%, advance income tax 1%, importer's commission 2.5%, handling EGP 100,000 per container", "Month 2"],
     ["4. Sale", "Installed and delivered to cash clients, wholesale buyers and retail customers", "Months 2–6"],
-    ["5. Repayment", "Investor receives their money back plus 10%; a new order goes out every two months", "Month 6"],
+    ["5. Reuse", "Money from sales pays for the next order; a new order goes out every two months", "Months 2–6"],
 ], widths=[1.1, 4.3, 1.2], align_right_from=9, font_size=9)
 h2("How the landed cost is built up")
 para("Vestwoods price (FOB) + shipping and insurance = shipped cost (CIF) → NOR CO UAE price = CIF × 1.15 (mark-up), "
      "plus 10% to the stock investor, 2.5% UAE running costs and 5% UAE VAT → Egypt customs duty, advance tax and "
      f"importer's commission → handling. Result: about USD {K(M.LANDED_PER_ORDER)} per order, or USD "
      f"{K(M.LANDED_PER_ORDER/M.UNITS_PER_ORDER)} per unit.", space_after=6)
-para("Because the 10% investor return is already part of the landed cost, all profit figures in this plan are "
-     "after paying the people who fund the stock.", 9.5, True, TEAL)
+para(f"Only about USD {K(M.CASH_OUT_PER_ORDER)} of each order's landed cost actually leaves NORCO: the payment to Vestwoods "
+     "and freight, and the Egypt import costs. The rest moves between the two NORCO companies.", 9.5, True, TEAL)
 
 # =====================================================================
 # 8. UNIT ECONOMICS
@@ -382,12 +384,14 @@ doc.add_page_break()
 # 9. FIVE-YEAR FINANCIAL PLAN
 # =====================================================================
 h1("9", "Five-Year Financial Plan")
-para("The v11 model shows one steady year of six orders. To build a five-year plan, the profit per order from v11 "
-     "stays the same (at 65 EGP/USD, no price inflation) and the number of orders grows: 4 in Year 1 while the "
-     "cash-client agreements and the second showroom start up, 6 in Year 2, then 7, 8 and 9 as NORCO adds "
-     "products, more client branches and new areas.", space_after=6)
+para("The v11 model shows one steady year of six orders. For five years, the profit per container from v11 stays the "
+     "same (at 65 EGP/USD, no price inflation) and orders grow. Year 1 starts with the single container already "
+     "paid for and builds to three containers an order (12 containers ordered). Then 18, 21, 24 and 27 containers a "
+     "year. Revenue is counted when units are sold, over months 2–5 after each order, so Year 1 shows only the "
+     "7.5 containers sold by month 12.", space_after=6)
 pl = [
-    ["Orders / units", *[f"{o} / {K(u)}" for o, u in zip(M.ORDERS, M.UNITS)]],
+    ["Containers ordered / sold", *[f"{int(o)} / {s:g}" for o, s in zip(M.CONT_ORDERED, M.CONT_SOLD)]],
+    ["Units sold", *[K(u) for u in M.UNITS]],
     ["Net revenue", *[K(v) for v in M.REV]],
     ["Landed cost of goods", *[f"({K(v)})" for v in M.COGS]],
     ["Installation, delivery, after-sales", *[f"({K(M.INSTALL[i]+M.DELIVERY[i]+M.AFTERSALES[i])})" for i in range(5)]],
@@ -401,13 +405,15 @@ pl = [
 ]
 table(["USD", *M.YEARS], pl, widths=[2.1, 0.92, 0.92, 0.92, 0.92, 0.92], total_row=True, font_size=9)
 doc.add_page_break()
-add_chart("revenue_by_channel.png", 6.0)
-add_chart("profit_trend.png", 6.0)
+add_chart("revenue_by_channel.png", 5.5)
+add_chart("profit_trend.png", 5.5)
 h2("Key assumptions")
 bullet("Exchange rate 65 EGP/USD (banks were at about 54 in November 2026, so this leaves room for the pound to weaken).")
 bullet("Egypt corporate tax of 22.5% is included here; the v11 sheet shows Egypt profit before this tax.")
-bullet("UAE profit = NOR CO UAE's 15% mark-up minus its running costs (USD 260,588 a year), taxed at 9% to be safe "
-       "(income in the Meydan Free Zone may qualify for 0%). NOR CO UAE's other business (Al Reem, Borouge, commission deals) is not included.")
+bullet("UAE profit = NOR CO UAE's 15% mark-up plus the 10% investor allowance in its price, minus the 20% a year paid "
+       "to the trade-finance investor on USD 1.0M, taxed at 9% to be safe (Meydan Free Zone income may qualify for 0%). "
+       "The Haier line carries only its 2.5% share of UAE running costs, which its price recovers in full. "
+       "NOR CO UAE's other business (Al Reem, Borouge, commission deals) is not included.")
 bullet(f"Egypt running costs rise from USD {K(M.EGYPT_OPEX[0])} to USD {K(M.EGYPT_OPEX[4])} a year as NORCO grows.")
 doc.add_page_break()
 
@@ -415,17 +421,24 @@ doc.add_page_break()
 # 10. FUNDING NEED
 # =====================================================================
 h1("10", "How Much Funding Is Needed")
-para("NORCO's funding need is money to buy stock. Each order needs about "
-     f"{MM(M.LANDED_PER_ORDER)} up front and pays it back about six months later. With a new order every two months, "
-     f"three orders are in progress at once, so the most money tied up at any time is about {MM(M.PEAK_CAPITAL_SS)}.", space_after=6)
-table(["USD", *M.YEARS], [
-    ["Orders placed", *[str(o) for o in M.ORDERS]],
-    ["Money cycled through orders", *[K(M.LANDED_PER_ORDER*o) for o in M.ORDERS]],
-    ["Most money tied up at once", *[K(v) for v in M.PEAK_CAPITAL_BY_YEAR]],
-], widths=[2.1, 0.92, 0.92, 0.92, 0.92, 0.92], font_size=9)
-para("Each order is funded separately and pays itself back. An investor can fund part of one order, or all of "
-     "it, and can either take the money back or put it into the next order at the end of each cycle. Money "
-     "from an equity investor (Option A) goes into the same stock fund and the fit-out of the 5th Settlement site.", space_after=6)
+para("The earlier estimate of USD 3.55M assumed three full orders held at landed value with no money coming back in. "
+     "That overstated the need. A month-by-month cash plan gives a much smaller figure, for three reasons:", space_after=6)
+bullet([("Sales money is reused. ", True), ("Each container sells over months 2–5, and cash clients (65% of units) pay on "
+        "delivery, so money from one order pays for the next.", False)])
+bullet([("Only the real cash cost counts. ", True), (f"About USD {K(M.CASH_OUT_PER_ORDER)} of each USD {K(M.LANDED_PER_ORDER)} "
+        "order leaves NORCO. The rest moves between the two NORCO companies.", False)])
+bullet([("Orders start small. ", True), ("The first container is already paid for; orders build from one container to three during Year 1.", False)])
+add_chart("cash_curve.png", 6.3, "Group cash by month. Orange: with no outside money. Teal: with USD 1.0M, after paying the "
+          "investor 10% every 6 months, taxes and profit payouts to the owners.")
+table(["Funding need", "USD"], [
+    ["Lowest cash with no outside money — base case", K(M.FUNDING_NEED_BASE)],
+    ["Lowest cash with no outside money — slow sales (6 months to sell, 90-day cheques, smaller Year-1 orders)", K(M.FUNDING_NEED_STRESS)],
+    ["Outside money raised: USD 750,000 at signing + USD 250,000 at month 6", K(M.RAISE)],
+    [f"Lowest cash after the raise, base case (month {M.CASH_LOW_MONTH})", K(M.CASH_LOW)],
+], widths=[5.2, 1.4], font_size=9)
+para(f"Cash at the end of each year after paying the investor, taxes and profit to the owners: "
+     + ", ".join(f"Year {i+1} USD {K(v)}" for i, v in enumerate(M.CASH_YEAR_END)) + ". "
+     f"From Year {M.TF_REPAY_FROM}, NORCO could repay the USD 1.0M from its own cash if it chose to.", space_after=6)
 
 doc.add_page_break()
 # =====================================================================
@@ -435,7 +448,7 @@ h1("11", "The Investment Offer")
 para("The new investor can choose either option, or combine them.", space_after=6)
 h2("Option A — Equity")
 para(f"The investor buys a share of NORCO Egypt. The share depends on the amount invested, at a suggested "
-     f"company value of {KM(M.VALUATION_POST)} after the investment. This is about 5 times Year-2 group net profit "
+     f"company value of {KM(M.VALUATION_POST)} after the investment. This is about 5 times NORCO Egypt's Year-2 net profit "
      f"after tax ({MM(M.GROUP_NP_SS)}). The investor receives their share of each year's profit, and the plan "
      f"assumes they sell the stake at the end of Year 5 for 5 times that year's profit.", space_after=6)
 eq_rows = []
@@ -445,27 +458,29 @@ for amt in M.EQUITY_TICKETS:
                     f"{r_['irr']*100:.1f}%", f"{r_['moic']:.2f}x"])
 table(["Amount", "Share", "5-yr profit share", "Sale of stake (Yr 5)", "IRR", "Multiple"], eq_rows,
       widths=[1.2, 0.8, 1.3, 1.4, 0.8, 0.8], font_size=9)
-para("How the company value changes the share for USD 1.35M: at 4× profit (USD 8.4M) the investor gets 16.1%; "
-     "at 5× (USD 10.5M) 12.9%; at 6× (USD 12.6M) 10.7%. These figures are for discussion and depend on the "
-     "final shareholders' agreement.", 9, False, MUTED, italic=True)
+para("How the company value changes the share for USD 1.0M: "
+     + "; ".join(f"at {mlt}× profit (USD {round(mlt*M.GROUP_NP_SS,-5)/1e6:.1f}M) the investor gets {M.RAISE/round(mlt*M.GROUP_NP_SS,-5)*100:.1f}%" for mlt in M.VAL_MULTIPLES)
+     + ". These figures are for discussion and depend on the final shareholders' agreement.", 9, False, MUTED, italic=True)
 h2("Option B — Trade finance (as with Mr. Rashed Al Yafi)")
 para("The investor pays for import orders. After 6 months they receive their money back plus 10%. If they "
      "leave the money in for a second cycle, they earn 20% over the year. This is the same arrangement NORCO "
      "has with Mr. Rashed Al Yafi.", space_after=6)
 table(["Amount invested", "Profit after 6 months (10%)", "Profit after 12 months (20%)", "What it pays for"],
       [[f"USD {K(a)}", K(a*M.TF_RATE_6MO), K(a*M.TF_RATE_12MO), w] for a, w in zip(M.TF_TICKETS,
-       ["About 40% of one order", "About 85% of one order", "About 1.3 orders", "The full amount needed (3 orders at once)"])],
+       ["Part of tranche 1", "Two-thirds of tranche 1", "Tranche 1, at signing", "Both tranches (the full raise)"])],
       widths=[1.3, 1.6, 1.6, 2.1], font_size=9)
-bullet([("The return is already built into the price. ", True), ("The 10% is part of the landed cost of each order, "
-        "so it does not depend on NORCO making a profit.", False)])
+bullet([("The return is already built into the price. ", True), ("Every order's price carries a 10% investor allowance "
+        "(about USD 80,000 an order), far more than the USD 200,000 a year owed on USD 1.0M, so the return does "
+        "not depend on NORCO's profit.", False)])
 bullet([("It is backed by real goods. ", True), ("Each investment is linked to a specific Vestwoods order and is "
         "secured on the stock and on money owed by customers. Cash clients (65% of units) pay on delivery.", False)])
 bullet([("No shares and no dilution. ", True), ("The investor can renew or withdraw at the end of each 6-month cycle.", False)])
-add_chart("investor_options.png", 6.3, "Cash returned on USD 1.35M under each option. Option B also gives back the "
-          "USD 1.35M itself. Option A is based on the suggested USD 10.5M company value.")
+add_chart("investor_options.png", 6.3, "Cash returned on USD 1.0M under each option. Option B also gives back the "
+          f"USD 1.0M itself. Option A is based on the suggested USD {M.VALUATION_POST/1e6:.1f}M company value.")
 h2("Main terms proposed")
 table(["Term", "Option A — Equity", "Option B — Trade finance"], [
     ["Company invested in", "NORCO Egypt (Haier Energy business)", "Order funding through NOR CO UAE"],
+    ["Amount", "Up to USD 1.0M (0.75M at signing, 0.25M at month 6)", "Up to USD 1.0M (0.75M at signing, 0.25M at month 6)"],
     ["Price", f"Suggested company value {KM(M.VALUATION_POST)} after investment", "10% per 6-month cycle (20% a year)"],
     ["Investor rights", "Board seat over ~10%; approval needed for major decisions", "Reports on each order; security on the goods"],
     ["Profit paid out", "Share of each year's net profit after tax", "At the end of each cycle, with the money invested"],
@@ -479,7 +494,7 @@ doc.add_page_break()
 h1("12", "Risks and How They Are Managed")
 table(["Risk", "Impact", "How it is managed"], [
     ["The Egyptian pound weakens", "High", "Plan uses 65 EGP/USD, against about 54 at the banks; prices are reviewed with each order"],
-    ["Cash-client agreements are slow to sign", "Medium", "Year 1 plans for only 4 orders; wholesale and retail sales continue meanwhile"],
+    ["Cash-client agreements are slow to sign", "Medium", "Orders start at one container; if stock sells slowly, the next order is kept small. Slow-sales case still fits within USD 1.0M"],
     ["Late payment on wholesale cheques", "Medium", "Wholesale is only 10% of units; cheques must clear within 60 days"],
     ["Supply or quality problems from Vestwoods", "Medium", "Haier Energy group supplier; warranty claims go back to Vestwoods; 1.5% after-sales provision"],
     ["Changes to customs or tax rules", "Medium", "Duty rate checked for each product code; customs handled by a licensed importer"],
@@ -494,17 +509,19 @@ h1("13", "Next Steps")
 table(["Step", "Timing"], [
     ["Investor chooses Option A, Option B or both; term sheet signed", "Month 0"],
     ["OjOMoney partnership signed at 12–15%; shareholders' agreement updated", "Month 0–1"],
-    ["Second order (3 containers) funded and placed", "Month 1"],
+    ["First tranche (USD 750,000) received; second order placed", "Month 0–1"],
     ["5th Settlement showroom and warehouse lease signed; first cash-client agreements", "Months 1–3"],
-    ["First order cycle completes; Option B investors receive money + 10%", "Month 6"],
-    ["Full rate of 6 orders a year", "Year 2"],
+    ["Second tranche (USD 250,000); first 10% paid to Option B investors", "Month 6"],
+    ["Full rate of 3 containers every two months", "Year 2"],
 ], widths=[5.0, 1.6], align_right_from=9, font_size=9.5)
 h2("Points still to confirm")
 for n in [
     "The suggested company value and the partner shares are for discussion and need a signed shareholders' agreement. "
     "OjOMoney is shown at 15%, the top of its 12–15% range.",
     "Rent for the 5th Settlement showroom and warehouse (EGP 70,000 a month) is an estimate.",
-    "The five-year order numbers (4–6–7–8–9) are this plan's assumption; v11 covers one year of 6 orders.",
+    "The order plan (12, 18, 21, 24, 27 containers a year) and the 4-month sell-through are this plan's assumptions; v11 covers one year of 6 orders.",
+    "v11 charges the 10% investor allowance on every order. With only USD 1.0M of outside money, most of it becomes NOR CO UAE profit; "
+    "NORCO may instead choose to lower prices by up to that amount.",
     "Competitor prices in Section 5 are indicative and should be checked before use.",
     "The first order (about USD 400,000) was priced at the earlier supplier rates; later orders use the Vestwoods price list of 16 Nov 2026.",
 ]:

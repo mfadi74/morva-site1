@@ -12,27 +12,34 @@ Rebuilt on the founder's **v11 pricing & cost model** (`NORCO_Egypt_HaierEnergy_
 
 | File | What it is |
 |------|------------|
-| **NORCO_Vestwoods_Business_Plan.docx** | The written plan: 13 sections, 16 pages, including the investment case, partners & ownership, the five-year plan and both investor options. |
-| **NORCO_Vestwoods_Investor_Model.xlsx** | 10-sheet financial model: ReadMe, Key Assumptions, Price List, Unit Economics, 5-Year P&L (formula-driven), Working Capital, Investor A – Equity (live IRR), Investor B – Trade Finance, Ownership, Dashboard. |
+| **NORCO_Vestwoods_Business_Plan.docx** | The written plan: 13 sections, 15 pages, including the investment case, partners & ownership, the five-year plan and both investor options. |
+| **NORCO_Vestwoods_Investor_Model.xlsx** | 10-sheet financial model: ReadMe, Key Assumptions, Price List, Unit Economics, 5-Year P&L (formula-driven), Working Capital (monthly cash & funding need), Investor A – Equity (live IRR), Investor B – Trade Finance, Ownership, Dashboard. |
 | **NORCO_Vestwoods_Investor_Brief.html / .pdf** | Short visual investor brief (browser, light/dark, phone-friendly; 4-page A4 PDF). |
-| **assets/** | The six charts as PNGs. |
+| **assets/** | The seven charts as PNGs. |
 
 ## Headline numbers
 
-- **Per order** (3 containers, 1,116 units, one every 2 months): sales **$1.75M**, landed cost **$1.18M**,
-  Egypt profit before tax **$362K (20.8%)**: ties 1:1 to the v11 Annual Plan.
-- **Orders a year** 4 → 6 → 7 → 8 → 9 · net revenue **$7.0M → $15.7M** (**$59.3M** over 5 years).
-- **Group net profit after tax** (Egypt after 22.5% tax + NOR CO UAE): **$1.3M → $3.3M**, **$12.1M** over 5 years.
-- **Peak stock funding need**: **$3.55M** (3 orders in progress at once).
-- **First order already paid**: about USD 400,000 (PO NORCO-IC-2026-001).
+- **Per order** (3 containers, 1,116 units): sales **$1.75M**, landed cost **$1.18M**, Egypt profit before tax
+  **$362K (20.8%)**: ties 1:1 to the v11 Annual Plan. Only **$963K** of the landed cost is cash leaving the group
+  (Vestwoods + freight $784K; Egypt duty & import costs $178K); the rest moves between NORCO companies.
+- **Order plan**: one order every 2 months, building from 1 container (the first, already paid) to 3 in Year 1;
+  containers ordered 12 → 18 → 21 → 24 → 27 a year. Revenue counted when units sell (months 2–5 after ordering).
+- **Net revenue** $4.4M → $15.1M a year (**$55.3M** over 5 years). **Group net profit after tax** $1.0M → $3.8M (**$13.7M**).
 
-## Investor options
+## Funding need (month-by-month cash model)
 
-- **Option A, Equity**: a share of NORCO Egypt sized to the amount invested, at an illustrative
-  **$10.5M post-money** value (~5× Year-2 group profit). USD 1.35M → 12.9%, **~20% IRR / 2.1×** over 5 years
-  (100% profit payout + sale of the stake at 5× Year-5 profit).
-- **Option B, Trade finance** (as with Mr. Rashed Al Yafi): fund import orders, **10% after 6 months or
-  20% after 12 months**, money returned each cycle. The 10% is already inside the landed cost.
+- Lowest cash with no outside money: **~$676K** (base) / **~$784K** (slow sales, 90-day cheques, smaller Year-1 orders).
+- **Raise: USD 1.0M**: $750K at signing + $250K at month 6. Lowest cash after the raise ~$223K.
+- The previous $3.55M figure (3 full orders at landed value, no reuse of sales money) overstated the need.
+- The trade-finance investor is paid 20%/yr only on money used ($200K/yr). v11 prices carry a 10% investor
+  allowance on every order (~$80K/order); the surplus stays with NOR CO UAE (or could fund lower prices).
+
+## Investor options (USD 1.0M)
+
+- **Option A, Equity**: 11.9% of NORCO Egypt at an illustrative **$8.4M post-money** (~5× Egypt Year-2 profit);
+  **~24% IRR / 2.5×** over 5 years (100% profit payout + sale of the stake at 5× Year-5 profit).
+- **Option B, Trade finance** (as with Mr. Rashed Al Yafi): **$100K after 6 months, $200K a year**, capital returned
+  each cycle. NORCO could repay from its own cash from Year 2.
 
 ## Partners (share of NORCO Egypt profit)
 
@@ -44,7 +51,7 @@ Mohamad Higazi 10% · Nour Al Agha / founding partner 65%. A new equity investor
 - Valuation and equity split are illustrative, subject to the shareholders' agreement.
 - Egypt corporate tax (22.5%) and UAE tax (9%, conservative) are added here; v11 shows Egypt profit before tax.
 - 5th Settlement rents are placeholders in v11; Egypt overhead is lean.
-- The 4–6–7–8–9 order path is this plan's assumption; v11 models one steady year of 6 orders.
+- The order plan and 4-month sell-through are this plan's assumptions; v11 models one steady year of 6 orders.
 - Competitor $/kWh prices are indicative.
 
 ## Rebuilding

@@ -13,7 +13,7 @@ def data_uri(name):
 
 CH = {n: data_uri(n) for n in [
     "revenue_by_channel.png", "profit_trend.png", "order_waterfall.png",
-    "investor_options.png", "ownership.png", "battery_prices.png"]}
+    "investor_options.png", "ownership.png", "battery_prices.png", "cash_curve.png"]}
 
 EXTRA_CSS = """
 <style>
@@ -40,11 +40,11 @@ EXTRA_CSS = """
 """
 
 def k(v): return f"{v:,.0f}"
-EQ = M.equity_return(1350000)
+EQ = M.equity_return(M.RAISE)
 pl_rows = "".join(
     "<tr" + (' class="tot"' if tot else '') + f"><td>{lab}</td>" + "".join(f"<td>{k(v)}</td>" for v in vals) + "</tr>"
     for lab, vals, tot in [
-        ("Orders placed", M.ORDERS, False),
+        ("Containers ordered", M.CONT_ORDERED, False),
         ("Net revenue", M.REV, False),
         ("Gross contribution", M.GROSS_CONTRIB, False),
         ("Egypt net profit (after 22.5% tax)", M.EGYPT_NP, False),
@@ -89,9 +89,9 @@ BODY = f"""
         </div>
         <div class="divider"></div>
         <div>
-          <div class="lbl">Funding needed</div>
-          <div class="big num">${M.PEAK_CAPITAL_SS/1e6:.2f}M</div>
-          <div class="sub">peak stock funding, 3 orders in progress at once</div>
+          <div class="lbl">Amount sought</div>
+          <div class="big num">$1.0M</div>
+          <div class="sub">$750K at signing + $250K at month 6</div>
         </div>
       </div>
     </div>
@@ -129,17 +129,32 @@ BODY = f"""
     </div>
   </section>
 
+  <section class="band">
+    <div class="wrap">
+      <div class="eyebrow">Funding need</div>
+      <h2 class="sec">A modest raise, checked month by month</h2>
+      <p class="sec-lead">Sales money pays for the next order, and only the real cash cost counts (about $963K of each
+      $1.18M order leaves NORCO). The lowest cash point with no outside money is about ${M.FUNDING_NEED_BASE/1e3:,.0f}K;
+      in a slow-sales case it is about ${M.FUNDING_NEED_STRESS/1e3:,.0f}K. $1.0M covers both, with a cushion.</p>
+      <div class="figrid">
+        <figure class="chart full"><img alt="Group cash by month" src="{CH['cash_curve.png']}">
+          <figcaption>Orange: no outside money. Teal: with $1.0M, after paying the investor, taxes and profit to the owners.
+          Lowest cash with the raise: ${M.CASH_LOW/1e3:,.0f}K.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
   <section class="band alt">
     <div class="wrap">
       <div class="eyebrow">The offer</div>
       <h2 class="sec">Two ways to invest</h2>
-      <p class="sec-lead">Choose either option, or combine them.</p>
+      <p class="sec-lead">Up to $1.0M in total: $750K at signing and $250K at month 6. Choose either option, or combine them.</p>
       <div class="why two">
         <div class="offer">
           <div class="eyebrow">Option A</div><h3>Equity</h3>
-          <div class="big num">{EQ['pct']*100:.1f}% for $1.35M</div>
+          <div class="big num">{EQ['pct']*100:.1f}% for $1.0M</div>
           <p>Buy a share of NORCO Egypt. The share depends on the amount invested, at a suggested company value
-          of ${M.VALUATION_POST/1e6:.1f}M after the investment (about 5&times; Year-2 profit).</p>
+          of ${M.VALUATION_POST/1e6:.1f}M after the investment (about 5&times; NORCO Egypt's Year-2 profit).</p>
           <ul><li>A share of every year's profit after tax</li>
           <li>Sale of the stake from Year 5 (5&times; that year's profit)</li>
           <li>{EQ['irr']*100:.0f}% a year (IRR), {EQ['moic']:.1f}&times; your money over 5 years</li></ul>
@@ -150,7 +165,7 @@ BODY = f"""
           <div class="big num">10% in 6 months &middot; 20% in a year</div>
           <p>Pay for import orders and get your money back plus 10% after six months, or 20% if you leave it in
           for a year. This is the same arrangement NORCO has with Mr. Rashed Al Yafi.</p>
-          <ul><li>The 10% is already built into the price of the goods</li>
+          <ul><li>Built into every order's price; far more than the $200K a year owed on $1.0M</li>
           <li>Linked to a specific order and secured on the stock</li>
           <li>No shares and no dilution; renew or withdraw every 6 months</li></ul>
           <div class="tscroll"><table class="t"><tr><th>Amount invested</th><th>After 6 months</th><th>After 12 months</th></tr>{tf_rows}</table></div>
@@ -158,8 +173,8 @@ BODY = f"""
       </div>
       <div class="figrid" style="margin-top:22px">
         <figure class="chart full"><img alt="Cash returned under each option" src="{CH['investor_options.png']}">
-          <figcaption>Cash returned on $1.35M. Option B also returns the $1.35M itself. Option A uses the
-          suggested $10.5M company value and is for discussion.</figcaption></figure>
+          <figcaption>Cash returned on $1.0M. Option B also returns the $1.0M itself. Option A uses the
+          suggested ${M.VALUATION_POST/1e6:.1f}M company value and is for discussion.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -168,8 +183,9 @@ BODY = f"""
     <div class="wrap">
       <div class="eyebrow">The numbers</div>
       <h2 class="sec">Five-year plan</h2>
-      <p class="sec-lead">Profit per order comes from the founder's v11 model at 65 EGP/USD. Orders grow from
-      4 in Year 1 to 6 a year at full rate (Year 2), then 7, 8 and 9. Egypt corporate tax of 22.5% is included.</p>
+      <p class="sec-lead">Profit per container comes from the founder's v11 model at 65 EGP/USD. Containers ordered
+      grow 12 &rarr; 18 &rarr; 21 &rarr; 24 &rarr; 27 a year, and revenue is counted when units sell. Egypt corporate
+      tax of 22.5% is included.</p>
       <div class="figrid">
         <figure class="chart"><img alt="Revenue by channel" src="{CH['revenue_by_channel.png']}">
           <figcaption>Cash clients bring in most of the revenue in every year.</figcaption></figure>
@@ -193,7 +209,7 @@ BODY = f"""
           for the box only.</figcaption></figure>
       </div>
       <p class="note">Points still to confirm: the company value and partner shares need a signed shareholders'
-      agreement; rent for the 5th Settlement site is estimated; the 4&ndash;6&ndash;7&ndash;8&ndash;9 order path is this plan's assumption.</p>
+      agreement; rent for the 5th Settlement site is estimated; the order plan and 4-month sell-through are this plan's assumptions.</p>
     </div>
   </section>
 

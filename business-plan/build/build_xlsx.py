@@ -77,7 +77,7 @@ guide = [
     ("Price List", "Vestwoods EGP price list (incl. 14% VAT), three channels"),
     ("Unit Economics", "Per-order build (1,116 units) — ties 1:1 to the v11 Annual Plan"),
     ("5-Year P&L", "Egypt + UAE + group, after Egypt corporate tax 22.5%"),
-    ("Working Capital", "Order funding, peak capital, the 6-month self-liquidating cycle"),
+    ("Working Capital", "Month-by-month cash, funding need (base and slow-sales), the USD 1.0M raise"),
     ("Investor A - Equity", "Permanent ownership: valuation, tickets, IRR / MOIC"),
     ("Investor B - Trade Finance", "Rashed Al Yafi style: 10% at 6 months / 20% at 12 months"),
     ("Ownership", "Partner profit-shares (OjOMoney 15%) and the cap table"),
@@ -89,9 +89,10 @@ for a, b in guide:
 r += 1; cell(ws, f"A{r}", "Diligence notes", F(11, True, GOLD), L); r += 1
 notes = [
     "Egypt corporate income tax (22.5%) is applied here; the v11 sheet quotes Egypt profit before this tax.",
-    "The 10% working-capital return is already inside the landed cost (the UAE price), so Egypt net profit is after it.",
+    "The 10% investor allowance is inside the UAE price on every order; the investor is paid 20%/yr only on the USD 1.0M actually used, and the rest stays with NOR CO UAE.",
+    "Funding need comes from a month-by-month cash model: sales money is reused for the next order, and the first order is already paid.",
     "5th Settlement showroom and warehouse rents are placeholders in v11; Egypt overhead is lean and should be re-checked.",
-    "Year 1 is a ramp (4 orders); Year 2 reaches the 6-order run-rate. Per-order unit economics are held constant (real terms, FX 65).",
+    "Orders build from 1 container (Year 1) to 3 a month-pair (Year 2) and grow; revenue is counted when units sell (over months 2-5 after ordering).",
     "Valuation and equity split are illustrative, for discussion, and subject to the final shareholders' agreement.",
 ]
 for n in notes:
@@ -110,7 +111,11 @@ A = [
     ("Units per order", M.UNITS_PER_ORDER, "3 containers x 372 units, same mix", "#,##0"),
     ("FOB value per order (USD)", 756591, "Sum of qty x Vestwoods unit price", USD),
     ("Sea freight + insurance / order (USD)", 27900, "3 x USD 9,300 per container", USD),
-    ("Landed value per order (USD)", round(M.LANDED_PER_ORDER), "Capital needed per order", USD),
+    ("Landed value per order (USD)", round(M.LANDED_PER_ORDER), "Incl. UAE markup, 10% investor allowance, UAE costs", USD),
+    ("  of which cash leaving the group", M.CASH_OUT_PER_ORDER, "Vestwoods + freight 784,491; Egypt duty & import costs 178,231", USD),
+    ("Months to sell each container", M.SELL_MONTHS, "Sold over months 2-5 after ordering (v11: 100% within 6 months)", "0"),
+    ("Wholesale payment delay (months)", M.WHOLESALE_LAG, "Post-dated cheques, last within 60 days", "0"),
+    ("Outside money raised (USD)", M.RAISE, "750,000 at signing + 250,000 at month 6", USD),
     ("NOR CO UAE markup (% of CIF)", M.UAE_MARKUP, "Earned by the UAE entity", PCT0),
     ("Working-capital return (per 6 months)", M.UAE_INVESTOR_RETURN, "Inside the UAE price to Egypt", PCT0),
     ("UAE running costs (% of CIF)", 0.025, "Haier Energy's share of UAE overhead", PCT),
@@ -192,7 +197,7 @@ widths(ws, {"A": 52, "B": 17, "C": 16, "D": 16})
 # ============================================================ 5. 5-YEAR P&L
 ws = wb.create_sheet("5-Year P&L")
 title(ws, "5-Year P&L — Egypt + UAE (Haier Energy line)",
-      "USD. Orders ramp 4 -> 6 -> 7 -> 8 -> 9 a year; per-order economics from v11. Subtotals are live formulas.")
+      "USD. Revenue counted when units sell. Containers ordered 12 -> 18 -> 21 -> 24 -> 27 a year; per-container economics from v11. Subtotals are live formulas.")
 hdr(ws, 4, ["USD", *YRS, "5-yr total"])
 
 ROW = {}
@@ -208,7 +213,8 @@ def put(r, key, label, vals=None, formula=None, fmt=USD, lvl=0, total=True):
     cell(ws, f"G{r}", g, F(10, lvl > 0, fcol), R, fmt=fmt, border=True, fillc=fillc)
 
 r = 5
-put(r, "orders", "Orders placed", M.ORDERS, fmt="0"); r += 1
+put(r, "cord", "Containers ordered", M.CONT_ORDERED, fmt="0"); r += 1
+put(r, "csold", "Containers sold", M.CONT_SOLD, fmt="0.0"); r += 1
 put(r, "units", "Units sold", M.UNITS, fmt="#,##0"); r += 1
 put(r, "rc", "  Revenue — cash clients", M.REV_CASH); r += 1
 put(r, "rw", "  Revenue — wholesale", M.REV_WHOLESALE); r += 1
@@ -227,10 +233,12 @@ put(r, "np", "EGYPT NET PROFIT (after tax)", formula=lambda c: f"={c}{ROW['ebt']
 put(r, "npm", "Egypt net margin", formula=lambda c: f"={c}{ROW['np']}/{c}{ROW['rev']}", fmt=PCT, total=False); r += 1
 r += 1
 cell(ws, f"A{r}", "NOR CO UAE — Haier Energy line", F(10, True, GOLD), L); r += 1
-put(r, "um", "UAE markup earned (15% of CIF)", M.UAE_MARKUP_EARNED); r += 1
-put(r, "uo", "UAE running costs", [-x for x in M.UAE_OPEX]); r += 1
-put(r, "ut", "UAE corporate tax (9%)", formula=lambda c: f"=-ROUND(MAX({c}{ROW['um']}+{c}{ROW['uo']},0)*{M.TAX_UAE},0)"); r += 1
-put(r, "unp", "UAE net profit (after tax)", formula=lambda c: f"={c}{ROW['um']}+{c}{ROW['uo']}+{c}{ROW['ut']}", lvl=1); r += 1
+put(r, "um", "UAE markup earned (15%)", M.UAE_MARKUP_EARNED); r += 1
+put(r, "ia", "10% investor allowance collected in price", M.UAE_INV_ALLOW); r += 1
+put(r, "fc", "Paid to trade-finance investor (20%/yr on USD 1.0M)", [-x for x in M.FIN_COST]); r += 1
+put(r, "ut", "UAE corporate tax (9%)", formula=lambda c: f"=-ROUND(MAX({c}{ROW['um']}+{c}{ROW['ia']}+{c}{ROW['fc']},0)*{M.TAX_UAE},0)"); r += 1
+put(r, "unp", "UAE net profit (after tax)", formula=lambda c: f"={c}{ROW['um']}+{c}{ROW['ia']}+{c}{ROW['fc']}+{c}{ROW['ut']}", lvl=1); r += 1
+cell(ws, f"A{r}", "UAE running costs for this line (2.5% of CIF) are recovered in the price and net to zero.", F(9, False, MUTED, True), L); r += 1
 r += 1
 put(r, "gnp", "GROUP NET PROFIT (after tax)", formula=lambda c: f"={c}{ROW['np']}+{c}{ROW['unp']}", lvl=2); r += 1
 widths(ws, {"A": 40, **{c: 14 for c in "BCDEFG"}})
@@ -238,32 +246,43 @@ ws.freeze_panes = "B5"
 
 # ============================================================ 6. WORKING CAPITAL
 ws = wb.create_sheet("Working Capital")
-title(ws, "Working Capital & Order Funding",
-      "The import orders are the capital need — and the investment opportunity. Each order self-liquidates at month 6.")
-hdr(ws, 4, ["USD", *YRS, "Note"]); ws.merge_cells("G4:H4")
-def wc(r, label, vals, note="", fmt=USD):
+title(ws, "Funding Need & Cash — month by month",
+      "Only cash leaving the group counts (Vestwoods, freight, Egypt duty & import costs). Sales money is reused for the next order.")
+hdr(ws, 4, ["Funding need", "USD", "Note"]); ws.merge_cells("C4:H4")
+rows_ = [
+    ("Base case — lowest cash with no outside money", M.FUNDING_NEED_BASE, f"Month {M.FUNDING_NEED_MONTH+1}; each container sells over 4 months"),
+    ("Slow case — lowest cash with no outside money", M.FUNDING_NEED_STRESS, "6 months to sell, wholesale pays at 90 days, smaller Year-1 orders"),
+    ("Outside money raised", M.RAISE, "USD 750,000 at signing + USD 250,000 at month 6"),
+    ("Lowest cash after the raise (base case)", M.CASH_LOW, f"Month {M.CASH_LOW_MONTH}; after paying the investor 10% every 6 months"),
+    ("Previous plan's figure (for comparison)", 3550081, "3 full orders at landed value, no reuse of sales money — overstated"),
+]
+r = 5
+for a, v, n in rows_:
+    cell(ws, f"A{r}", a, F(10, a.startswith("Outside")), L, border=True, fillc=BAND if a.startswith("Outside") else None)
+    cell(ws, f"B{r}", v, F(10, True, NAVY), R, fmt=USD, border=True)
+    ws.merge_cells(f"C{r}:H{r}"); cell(ws, f"C{r}", n, F(9, False, MUTED), L, border=True)
+    r += 1
+r += 1
+hdr(ws, r, ["USD", *YRS, ""]); r += 1
+def wc(r, label, vals, fmt=USD):
     cell(ws, f"A{r}", label, F(10), L, border=True)
     for i, col in enumerate(COLS5):
-        cell(ws, f"{col}{r}", round(vals[i]), F(10), R, fmt=fmt, border=True)
-    ws.merge_cells(f"G{r}:H{r}"); cell(ws, f"G{r}", note, F(9, False, MUTED), L, border=True)
-wc(5, "Orders placed", M.ORDERS, "One every 2 months at run-rate", "0")
-wc(6, "Capital cycled through orders", [M.LANDED_PER_ORDER * o for o in M.ORDERS], "Landed value x orders")
-wc(7, "Peak capital outstanding", M.PEAK_CAPITAL_BY_YEAR, "Orders open at once (6-month payback)")
-r = 9
-cell(ws, f"A{r}", "The funding cycle — one order", F(11, True, NAVY), L); r += 1
-hdr(ws, r, ["Stage", "What happens", "", "", "", "", "USD", ""]); ws.merge_cells(f"B{r}:F{r}"); r += 1
-cyc = [
-    ("Month 0", "Investor funds the order at landed value (FOB, freight, duty, UAE costs)", round(M.LANDED_PER_ORDER)),
-    ("Months 1-2", "Goods ship from China to Egypt, clear customs at Alexandria", None),
-    ("Months 2-6", "Installed and sold through cash clients, wholesale and retail", None),
-    ("Month 6", "Capital returned + 10% working-capital return", round(M.ORD["investor_payout_6mo"])),
-]
-for st, desc, amt in cyc:
-    cell(ws, f"A{r}", st, F(10, True, TEAL), L, border=True)
-    ws.merge_cells(f"B{r}:F{r}"); cell(ws, f"B{r}", desc, F(10), L, border=True)
-    cell(ws, f"G{r}", amt, F(10, True), R, fmt=USD, border=True)
+        cell(ws, f"{col}{r}", vals[i], F(10), R, fmt=fmt, border=True)
+wc(r, "Containers ordered", M.CONT_ORDERED, "0"); r += 1
+wc(r, "Cash paid for goods & import", [-round(c * (M.CIF_PC + M.IMPORT_PC)) for c in M.CONT_ORDERED]); r += 1
+wc(r, "Paid to investor (20%/yr)", [-x for x in M.FIN_COST]); r += 1
+wc(r, "Profit paid out to owners (prior year)", [0] + [-M.DIVIDENDS_PAID[i] for i in range(4)]); r += 1
+wc(r, "Cash at year end", M.CASH_YEAR_END); r += 1
+r += 1
+cell(ws, f"A{r}", "Month-by-month group cash, first 24 months (with the raise, after taxes and payouts)", F(11, True, NAVY), L); r += 1
+hdr(ws, r, ["Month", "Cash (USD)", "Month", "Cash (USD)", "Month", "Cash (USD)", "", ""]); r += 1
+for i in range(8):
+    for j in range(3):
+        mth = i + 8 * j
+        cell(ws, f"{get_column_letter(1 + 2*j)}{r}", mth + 1, F(10), C, border=True)
+        cell(ws, f"{get_column_letter(2 + 2*j)}{r}", round(M.CASH_M[mth]), F(10), R, fmt=USD, border=True)
     r += 1
-widths(ws, {"A": 32, **{c: 14 for c in "BCDEFGH"}})
+widths(ws, {"A": 44, **{c: 13 for c in "BCDEFGH"}})
 
 # ============================================================ 7. INVESTOR A — EQUITY
 ws = wb.create_sheet("Investor A - Equity")
@@ -272,7 +291,7 @@ title(ws, "Investor Option A — Equity",
 cell(ws, "A4", "Illustrative post-money valuation", F(10, True, NAVY), L)
 cell(ws, "B4", M.VALUATION_POST, F(12, True, GOLD), R, fmt=USD0)
 ws.merge_cells("C4:H4")
-cell(ws, "C4", "~5x Year-2 (run-rate) group net profit after tax. Equity % = ticket / valuation.", F(9, False, MUTED), L)
+cell(ws, "C4", "~5x NORCO Egypt's Year-2 net profit after tax. Equity % = ticket / valuation.", F(9, False, MUTED), L)
 hdr(ws, 6, ["Ticket (USD)", "Equity %", "5-yr profit share", "Exit value (5x Yr-5)", "Total back", "5-yr IRR", "MOIC", ""])
 r = 7
 for amt in M.EQUITY_TICKETS:
@@ -286,9 +305,9 @@ for amt in M.EQUITY_TICKETS:
     cell(ws, f"G{r}", f"=E{r}/A{r}", F(10, True, TEAL), R, fmt=MULT, border=True)
     r += 1
 r += 1
-cell(ws, f"A{r}", "Cash flows — USD 1.35M ticket", F(10, True, NAVY), L); r += 1
+cell(ws, f"A{r}", "Cash flows — USD 1.0M ticket", F(10, True, NAVY), L); r += 1
 hdr(ws, r, ["", "Year 0", *YRS[:5], ""]); r += 1
-res = M.equity_return(1350000)
+res = M.equity_return(M.RAISE)
 cell(ws, f"A{r}", "Investor cash flow", F(10), L, border=True)
 for i, v in enumerate(res["cf"]):
     cell(ws, f"{get_column_letter(2+i)}{r}", v, F(10), R, fmt=USD, border=True)
@@ -297,12 +316,12 @@ cell(ws, f"A{r}", "IRR (live formula)", F(10, True, NAVY), L, border=True)
 cell(ws, f"B{r}", f"=IRR(B{cf_row}:G{cf_row})", F(10, True, TEAL), R, fmt=PCT, border=True)
 r += 2
 cell(ws, f"A{r}", "Valuation sensitivity", F(10, True, NAVY), L); r += 1
-hdr(ws, r, ["Entry multiple", "Post-money", "% for USD 1.35M", "", "", "", "", ""]); r += 1
+hdr(ws, r, ["Entry multiple", "Post-money", "% for USD 1.0M", "", "", "", "", ""]); r += 1
 for mult in M.VAL_MULTIPLES:
     val = round(mult * M.GROUP_NP_SS, -5)
     cell(ws, f"A{r}", f"{mult}x run-rate profit", F(10), L, border=True)
     cell(ws, f"B{r}", val, F(10), R, fmt=USD0, border=True)
-    cell(ws, f"C{r}", f"=1350000/B{r}", F(10), R, fmt=PCT, border=True)
+    cell(ws, f"C{r}", f"={M.RAISE}/B{r}", F(10), R, fmt=PCT, border=True)
     r += 1
 r += 1
 ws.merge_cells(f"A{r}:H{r}")
@@ -320,8 +339,8 @@ cell(ws, "A5", "Return at 12 months", F(10, True, NAVY), L); cell(ws, "B5", M.TF
 hdr(ws, 7, ["Capital (USD)", "Profit at 6 months", "Repaid at 6 months", "Profit at 12 months", "Repaid at 12 months", "Funds", "", ""])
 ws.merge_cells("F7:H7")
 r = 8
-what = {500000: "~40% of one order", 1000000: "~85% of one order", 1500000: "~1.3 orders",
-        3550081: "Full peak need — 3 orders open"}
+what = {250000: "Part of tranche 1", 500000: "Two-thirds of tranche 1", 750000: "Tranche 1 (at signing)",
+        1000000: "The full raise (both tranches)"}
 for amt in M.TF_TICKETS:
     cell(ws, f"A{r}", amt, F(10, True), R, fmt=USD0, border=True, fillc=BAND)
     cell(ws, f"B{r}", f"=A{r}*$B$4", F(10, True, TEAL), R, fmt=USD, border=True)
@@ -361,9 +380,9 @@ cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(10, True, NAVY), R, fmt=PCT0, bord
 for col in "CDEFGH":
     cell(ws, f"{col}{r}", f"=SUM({col}{first}:{col}{r-1})", F(10, True, NAVY), R, fmt=USD, border=True, fillc=BAND)
 r += 2
-cell(ws, f"A{r}", "Illustrative cap table after an Option A equity investment (USD 1.35M)", F(10, True, NAVY), L); r += 1
+cell(ws, f"A{r}", "Illustrative cap table after an Option A equity investment (USD 1.0M)", F(10, True, NAVY), L); r += 1
 hdr(ws, r, ["Holder", "Before", "After", "", "", "", "", ""]); r += 1
-pct_new = 1350000 / M.VALUATION_POST
+pct_new = M.RAISE / M.VALUATION_POST
 for name, share in M.PARTNERS:
     cell(ws, f"A{r}", name, F(10), L, border=True)
     cell(ws, f"B{r}", share, F(10), R, fmt=PCT, border=True)
@@ -381,14 +400,14 @@ widths(ws, {"A": 40, "B": 10, **{c: 13 for c in "CDEFGH"}})
 # ============================================================ 10. DASHBOARD
 ws = wb.create_sheet("Dashboard")
 title(ws, "Dashboard — Investment Committee", "Headline numbers. USD at FX 65. Detail in the other sheets.")
-eq = M.equity_return(1350000)
+eq = M.equity_return(M.RAISE)
 kpis = [
     ("5-year net revenue", f"${M.REV_5YR/1e6:,.1f}M"),
     ("Run-rate revenue (Year 2)", f"${M.REV[1]/1e6:,.1f}M"),
     ("Gross contribution margin", f"{M.GROSS_CONTRIB[1]/M.REV[1]*100:,.1f}%"),
     ("Egypt net margin (after tax)", f"{M.EGYPT_NET_MARGIN[1]*100:,.1f}%"),
     ("5-year group net profit", f"${M.GROUP_5YR/1e6:,.1f}M"),
-    ("Peak working capital need", f"${M.PEAK_CAPITAL_SS/1e6:,.2f}M"),
+    ("Outside money needed", f"${M.RAISE/1e6:,.2f}M (0.75 + 0.25)"),
     ("Option B — trade finance", "10% / 6 months · 20% / year"),
     ("Option A — equity (illustrative)", f"{eq['irr']*100:,.0f}% IRR · {eq['moic']:.1f}x"),
 ]
