@@ -60,13 +60,13 @@ pl_rows = "".join([
 ])
 val_rows = "".join([
     tr(["Cost: what founders have put in", "$" + k(M.PRE_MONEY_COST), f"{M.SHARE_COST*100:.1f}%"]),
-    tr(["Earnings: 4 × 2028 profit", "$" + k(M.PRE_MONEY_EARN), f"{M.SHARE_EARN*100:.1f}%"]),
+    tr(["Earnings: 4 × Year-2 profit", "$" + k(M.PRE_MONEY_EARN), f"{M.SHARE_EARN*100:.1f}%"]),
     tr(["Suggested: midpoint", "$" + k(M.PRE_MONEY_REC), f"{M.SHARE_REC*100:.1f}%"], "tot"),
 ])
 tf_rows = "".join(tr(["$" + k(a), k(a * 0.1), k(a * 0.2)]) for a in (250000, 500000, 750000, M.FACILITY_B))
 preop_rows = "".join([
     tr(["Spending before launch (showroom, licences, staff, branding)", k(M.PRE_OP_TOTAL)]),
-    tr([f"First shipment at UAE price (${M.FIRST_ORDER_CIF:,} factory CIF + 35%)", k(M.FIRST_ORDER_UAE_PRICE)]),
+    tr([f"First shipment at UAE price (${M.FIRST_ORDER_CIF:,} CIF Egypt + 35%)", k(M.FIRST_ORDER_UAE_PRICE)]),
     tr(["Customs & handling, first shipment", k(M.FIRST_ORDER_CUSTOMS)]),
     tr(["Founders' invested capital", k(M.FOUNDERS_INVESTED)], "tot"),
 ])
@@ -183,7 +183,7 @@ BODY = f"""
           <p>The investor funds the whole project (Egypt, three export markets, after-sales unit, marketing, set-up).
           The share depends on how the project is valued before the investment; the founders' ${M.FOUNDERS_INVESTED/1e3:,.0f}K counts.</p>
           <ul><li>{RA['irr']*100:.0f}% a year (IRR), {RA['moic']:.1f}&times; over five years</li>
-          <li>Share of profits paid each May, plus sale of the stake in 2031</li></ul>
+          <li>Share of profits paid each year, plus sale of the stake after Year 5</li></ul>
           <div class="tscroll"><table class="t"><tr><th>Valuation</th><th>Value before</th><th>Investor share</th></tr>{val_rows}</table></div>
         </div>
         <div class="offer b">
@@ -224,7 +224,7 @@ BODY = f"""
     </div>
   </section>
 
-  <div class="foot">NORCO &middot; Haier Energy / Vestwoods Investment Proposal &middot; Version 9.0, December 2026 &middot; Strictly Private &amp; Confidential</div>
+  <div class="foot">NORCO &middot; Haier Energy / Vestwoods Investment Proposal &middot; Version 9.2, December 2026 &middot; plan starts February 2027 &middot; Strictly Private &amp; Confidential</div>
 </div>
 """
 

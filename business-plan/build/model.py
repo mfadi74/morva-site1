@@ -17,8 +17,11 @@ Built on the founder's information, in this order of precedence:
   4. Founder's instructions (9 Dec 2026): staffing (CEO USD 6,000, CFO 4,000, Sales & Operations Managers
      2,500 + Egypt team); first order USD 295,920 CIF + 35%; Egypt orders every 3 months (2 -> 4 containers);
      Sudan, Libya, Algeria from Year 2 at 2 containers every 3 months each.
+  5. Founder's instructions (10 Dec 2026): receptionist EGP 18,000; 5th Settlement showroom manager
+     EGP 22,000; first order USD 259,920 CIF Egypt + 35% and USD 73,000 customs & handling; USD 5,000-8,000
+     to register the factory (GOEIC); itemised monthly running costs; the plan starts in February 2027.
 
-Month 1 = January 2027. Years are calendar 2027-2031. USD at FX 65 EGP/USD.
+Month 1 = February 2027. Plan years run February to January (Year 1 = Feb 2027 - Jan 2028). USD at FX 65 EGP/USD.
 """
 import math
 import numpy as np
@@ -27,10 +30,13 @@ import numpy as np
 FX = 65.0
 TAX_EGYPT = 0.225
 TAX_UAE = 0.09
-YEARS = ["2027", "2028", "2029", "2030", "2031"]
-YEAR_LABELS = ["Year 1 (2027)", "Year 2 (2028)", "Year 3 (2029)", "Year 4 (2030)", "Year 5 (2031)"]
-MONTHS_Y1 = ["Jan-27", "Feb-27", "Mar-27", "Apr-27", "May-27", "Jun-27",
-             "Jul-27", "Aug-27", "Sep-27", "Oct-27", "Nov-27", "Dec-27"]
+YEARS = ["Year 1", "Year 2", "Year 3", "Year 4", "Year 5"]
+YEAR_LABELS = ["Year 1 (Feb 27–Jan 28)", "Year 2 (Feb 28–Jan 29)", "Year 3 (Feb 29–Jan 30)",
+               "Year 4 (Feb 30–Jan 31)", "Year 5 (Feb 31–Jan 32)"]
+YEAR_SPANS = ["Feb 2027 – Jan 2028", "Feb 2028 – Jan 2029", "Feb 2029 – Jan 2030", "Feb 2030 – Jan 2031", "Feb 2031 – Jan 2032"]
+PLAN_START = "February 2027"
+MONTHS_Y1 = ["Feb-27", "Mar-27", "Apr-27", "May-27", "Jun-27", "Jul-27",
+             "Aug-27", "Sep-27", "Oct-27", "Nov-27", "Dec-27", "Jan-28"]
 
 CONTAINERS_PER_ORDER = 3
 UNITS_PER_ORDER = 1116
@@ -78,13 +84,13 @@ PRE_OP = [  # from Investor Model V4 'Pre-Op Investment' (already spent)
     ("Corporate website — norcotrading.com", "2025", "USD 300", 300, "Marketing"),
 ]
 PRE_OP_TOTAL = sum(r[3] for r in PRE_OP)                       # 14,517
-FIRST_ORDER_CIF = 295920                                       # factory price CIF (PO NORCO-IC-2026-001), per founder
+FIRST_ORDER_CIF = 259920                                       # factory price CIF Egypt (PO NORCO-IC-2026-001), per founder 10/12/2026
 FIRST_ORDER_UPLIFT = 0.35                                      # founder: +35% incl. UAE operating cost (v11 ≈ 1.025×1.25×1.05 UAE VAT = 34.5%)
-FIRST_ORDER_UAE_PRICE = round(FIRST_ORDER_CIF * (1 + FIRST_ORDER_UPLIFT))   # 399,492
+FIRST_ORDER_UAE_PRICE = round(FIRST_ORDER_CIF * (1 + FIRST_ORDER_UPLIFT))   # 350,892
 FIRST_ORDER_USD = FIRST_ORDER_CIF
-FIRST_ORDER_CUSTOMS = 57000                                    # customs & handling (founder)
+FIRST_ORDER_CUSTOMS = 73000                                    # customs & handling (founder 10/12/2026)
 FOUNDERS_INVESTED = PRE_OP_TOTAL + FIRST_ORDER_UAE_PRICE + FIRST_ORDER_CUSTOMS
-FIRST_CONT = round(FIRST_ORDER_CIF / CIF_PC, 2)                # ~1.13 containers at current costs
+FIRST_CONT = round(FIRST_ORDER_CIF / CIF_PC, 2)                # ~0.99 containers at current costs
 
 # ============================================================ VOLUME PLAN
 # Egypt (v11): one order every 2 months, building to 3 containers an order, then growing.
@@ -118,19 +124,20 @@ def export_months(mkt):
 SI = 0.1875                                                   # Egypt employer social insurance (v11), on EGP salaries
 # role, start, monthly salary, currency, Y1..Y5 headcount, service team?
 STAFF = [
-    ("Chief Executive Officer (CEO)", "Jan-27", 6000, "USD", [1, 1, 1, 1, 1], False),
-    ("Chief Financial Officer (CFO)", "Jan-27", 4000, "USD", [1, 1, 1, 1, 1], False),
-    ("Sales Manager (Egypt & exports)", "Jan-27", 2500, "USD", [1, 1, 1, 1, 1], False),
-    ("Operations Manager", "Jan-27", 2500, "USD", [1, 1, 1, 1, 1], False),
-    ("Admin assistant", "Jan-27", 18000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Showroom manager — 6th October", "Jan-27", 12000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Showroom manager — 5th Settlement", "Jan-27", 18000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Warehouse manager", "Jan-27", 15000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Sales executive", "Jan-27", 10000, "EGP", [2, 2, 3, 3, 4], False),
-    ("Accountant (ETA e-invoicing, VAT)", "Jan-27", 15000, "EGP", [1, 1, 1, 2, 2], False),
-    ("Office boy", "Jan-27", 6000, "EGP", [2, 2, 2, 2, 2], False),
-    ("Service technician", "Jan-27", 15000, "EGP", [1, 2, 3, 4, 5], True),
-    ("Service supervisor", "Jan-29", 25000, "EGP", [0, 0, 1, 1, 1], True),
+    ("Chief Executive Officer (CEO)", "Feb-27", 6000, "USD", [1, 1, 1, 1, 1], False),
+    ("Chief Financial Officer (CFO)", "Feb-27", 4000, "USD", [1, 1, 1, 1, 1], False),
+    ("Sales Manager (Egypt & exports)", "Feb-27", 2500, "USD", [1, 1, 1, 1, 1], False),
+    ("Operations Manager", "Feb-27", 2500, "USD", [1, 1, 1, 1, 1], False),
+    ("Admin assistant", "Feb-27", 18000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Receptionist", "Feb-27", 18000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Showroom manager — 6th October", "Feb-27", 12000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Showroom manager — 5th Settlement", "Feb-27", 22000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Warehouse manager", "Feb-27", 15000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Sales executive", "Feb-27", 10000, "EGP", [2, 2, 3, 3, 4], False),
+    ("Accountant (ETA e-invoicing, VAT)", "Feb-27", 15000, "EGP", [1, 1, 1, 2, 2], False),
+    ("Office boy", "Feb-27", 6000, "EGP", [2, 2, 2, 2, 2], False),
+    ("Service technician", "Feb-27", 15000, "EGP", [1, 2, 3, 4, 5], True),
+    ("Service supervisor", "Feb-29", 25000, "EGP", [0, 0, 1, 1, 1], True),
 ]
 def staff_cost(service, y):
     tot = 0.0
@@ -138,7 +145,27 @@ def staff_cost(service, y):
         if svc != service: continue
         tot += hc[y] * (sal * 12 if cur == "USD" else sal * (1 + SI) * 12 / FX)
     return tot
-PREMISES_EGP = [112000, 112000, 142000, 142000, 160000]      # v11 rents, utilities, insurance, admin + auditor; Alexandria from Y3
+# Monthly running costs (EGP). Checked against v11 'Opex' and Investor Model V4 'Monthly P&L Year 1'.
+# (item, EGP a month, from year index, source, V4 equivalent)
+OPEX_LINES = [
+    ("Showroom rent — 6th October City", 10000, 0, "Lease Jun 2026 – Jun 2028 (confirmed)", "EGP 10,000"),
+    ("Showroom rent — 5th Settlement", 40000, 0, "v11 (to confirm when signed)", "USD 2,500"),
+    ("Warehouse rent (300–400 sqm)", 30000, 0, "v11 (to confirm when signed)", "USD 3,000"),
+    ("Office rent — 5th Settlement (management & admin)", 35000, 0, "V4 had a 100 sqm office; New Cairo market rate", "USD 3,000"),
+    ("Electricity & water (all sites)", 12000, 0, "v11 utilities; V4 USD 700", "USD 700"),
+    ("Internet & phones", 6000, 0, "V4 communication", "USD 400"),
+    ("Insurance — stock & premises", 6000, 0, "v11", "USD 200"),
+    ("External auditor & legal", 15000, 0, "v11 auditor EGP 10,000 + legal", "USD 1,000"),
+    ("Licences, ETA e-invoicing, bank charges, government fees", 6000, 0, "v11", "USD 600"),
+    ("Car & fuel (sales visits, transfers between sites)", 20000, 0, "V4 vehicles & fuel (unit delivery is in the price)", "USD 1,500"),
+    ("Travel & business entertainment (Egypt)", 25000, 0, "V4", "USD 800"),
+    ("Security & cleaning", 8000, 0, "Assumption", "—"),
+    ("Office supplies, software & miscellaneous", 10000, 0, "V4 miscellaneous", "USD 500"),
+    ("Alexandria point of sale — rent & running", 30000, 2, "Previous plan: Alexandria from Year 3", "—"),
+    ("Second warehouse / larger space", 20000, 4, "Volume growth in Year 5", "—"),
+]
+PREMISES_EGP = [sum(v for _, v, fy, *_ in OPEX_LINES if fy <= y) for y in range(5)]
+OPEX_MONTHLY_Y1_EGP = PREMISES_EGP[0]
 EGYPT_STAFF = [round(staff_cost(False, y)) for y in range(5)]
 EGYPT_PREMISES = [round(PREMISES_EGP[y] * 12 / FX) for y in range(5)]
 EGYPT_CORE_OPEX = [EGYPT_STAFF[y] + EGYPT_PREMISES[y] for y in range(5)]
@@ -155,7 +182,10 @@ SERVICE_COST = [round(staff_cost(True, y) + VANS[y] * VAN_RUN_EGP * 12 / FX) for
 
 SETUP = [  # one-time, Year 1 (budget for work): (item, USD, month index)
     ("5th Settlement showroom & warehouse fit-out", 25000, 0),
-    ("Rent deposits (3 months, 5th Settlement)", 3300, 0),
+    ("Rent deposits (3 months: 5th Settlement showroom, warehouse, office)", round(3 * (40000 + 30000 + 35000) / FX), 0),
+    ("Factory registration in Egypt (GOEIC, Vestwoods)", 8000, 0),
+    ("Office furniture & computers", 8000, 0),
+    ("Warehouse racking, pallet truck & safety equipment", 10000, 0),
     ("IT, CRM & e-invoicing setup", 5000, 0),
     ("Display & demo systems (showrooms, exhibitions)", 10000, 1),
     ("Service van (used, light commercial)", 15000, 2),
@@ -163,6 +193,7 @@ SETUP = [  # one-time, Year 1 (budget for work): (item, USD, month index)
     ("Spare-parts starter stock", 20000, 3),
 ]
 SETUP_TOTAL = sum(s[1] for s in SETUP)
+def _svc(name): return any(w in name.lower() for w in ("van", "tools", "spare"))
 CAPEX_LATER = [0, 10000, 20000, 25000, 10000]               # IT (Y2), Alexandria point of sale (Y3), 2nd van (Y4)
 DEPR_YEARS = 5
 
@@ -359,8 +390,8 @@ CASH_A_LOW, CASH_A_LOW_M = lowest(SIM_A["cash"], 60)
 
 USE_OF_FUNDS = [
     ["Order working capital (Vestwoods, freight, Egypt duties; Year 1 prepaid)", 0],
-    ["Showrooms, warehouse, IT & display set-up", sum(s[1] for s in SETUP[:4])],
-    ["After-sales unit: van, tools, spare-parts stock", sum(s[1] for s in SETUP[4:])],
+    ["Showrooms, warehouse, office, IT, deposits & factory registration", sum(s[1] for s in SETUP if not _svc(s[0]))],
+    ["After-sales unit: van, tools, spare-parts stock", sum(s[1] for s in SETUP if _svc(s[0]))],
     ["Marketing launch & first exhibition (first 6 months)", MARKETING[0] / 2],
     ["Operating runway (first 3 months: Egypt team, export desk, service team)",
      (EGYPT_CORE_OPEX[0] + EXPORT_DESK[0] + SERVICE_COST[0]) / 4],

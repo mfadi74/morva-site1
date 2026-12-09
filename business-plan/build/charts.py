@@ -122,7 +122,7 @@ def chart_cash():
     lo = min(raw); lom = raw.index(lo) + 1
     ax.annotate(f"Lowest point −{m(-lo)} (month {lom})", xy=(lom, lo), xytext=(lom + 1.5, lo - 350_000),
                 fontsize=9.5, color=B["orange"], arrowprops=dict(arrowstyle="-", color=B["orange"], lw=0.8))
-    style(ax); ax.yaxis.set_major_formatter(neg_fmt()); ax.set_xlabel("Month (1 = Jan 2027)")
+    style(ax); ax.yaxis.set_major_formatter(neg_fmt()); ax.set_xlabel("Month (1 = Feb 2027)")
     ax.set_xlim(1, n); ax.set_ylim(-1_400_000, max(M.SIM_A["cash"][:n] + raw) * 1.25)
     ax.yaxis.set_major_locator(MultipleLocator(1_000_000))
     title(ax, f"Funding need: about {m(M.NEED_A_RAW)} at the lowest point",
