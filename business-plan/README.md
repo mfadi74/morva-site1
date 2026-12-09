@@ -1,69 +1,47 @@
-# NORCO — Haier Energy / Vestwoods Business Plan & Investor Package (v8)
+# NORCO — Haier Energy / Vestwoods Business Plan & Investor Package (v9)
 
-Five-year investor package for **NORCO**, which imports **Vestwoods (Haier Energy)** lithium battery
-storage through **NOR CO General Trading L.L.C.** (UAE, Meydan Free Zone) and sells it in Egypt,
-installed and delivered, through three channels: multi-branch **cash clients** (65% of units),
-**wholesale** (10%) and NORCO **retail showrooms** (25%).
+Five-year plan (January 2027 – December 2031) for the Haier Energy / Vestwoods project: NORCO Egypt (installed,
+delivered and serviced sales through cash clients, wholesale dealers and showrooms) and NOR CO General Trading
+L.L.C. (UAE, Meydan Free Zone), which supplies Egypt and sells wholesale to Sudan, Algeria and Libya.
 
-Rebuilt on the founder's **v11 pricing & cost model** (`NORCO_Egypt_HaierEnergy_Pricing_Cost_Model_v11.xlsx`,
-01/12/2026, FX 65 EGP/USD). The earlier v7 package (four export markets, FX 53) is preserved in git history.
+**Sources, in order of precedence:** the founder's v11 pricing & cost model (Dec 2026); the founder's Dec 2026
+instructions (OjOMoney 12–15%, first shipment, USD 57,000 customs, Scenarios A and B); the earlier V4 plan and
+models (pre-operation investment, export markets and terms, supplier credit, cash-flow layout); the founder's
+July 2026 export container counts.
 
 ## Deliverables
 
 | File | What it is |
 |------|------------|
-| **NORCO_Vestwoods_Business_Plan.docx** | The written plan: 13 sections, 15 pages, including the investment case, partners & ownership, the five-year plan and both investor options. |
-| **NORCO_Vestwoods_Investor_Model.xlsx** | 10-sheet financial model: ReadMe, Key Assumptions, Price List, Unit Economics, 5-Year P&L (formula-driven), Working Capital (monthly cash & funding need), Investor A – Equity (live IRR), Investor B – Trade Finance, Ownership, Dashboard. |
-| **NORCO_Vestwoods_Investor_Brief.html / .pdf** | Short visual investor brief (browser, light/dark, phone-friendly; 4-page A4 PDF). |
-| **assets/** | The seven charts as PNGs. |
+| **NORCO_Vestwoods_Business_Plan.docx** | 24-page plan in 15 sections: summary, ownership & readiness, pre-operation investment, markets & SWOT, Egypt market price study, products & channels, marketing plan, operations & supplier terms, after-sales service, staffing, financial plan (P&L, Year-1 monthly and 5-year cash flow, sensitivity), budget, Scenarios A & B, risks, roadmap. |
+| **NORCO_Vestwoods_Investor_Model.xlsx** | 18 formula-driven sheets, incl. Pre-Op Investment, Budget & Use of Funds, Market Prices, Export Markets, Staff Plan, 5-Year P&L, Cash Flow Year 1, 5Y Cash Flow, After-Sales Service, Scenario A, Scenario B, Sensitivity, Marketing Plan. |
+| **NORCO_Vestwoods_Investor_Brief.html / .pdf** | Short visual brief (light/dark, phone-friendly; 4-page A4 PDF). |
+| **assets/** | Eight charts. |
 
-## Headline numbers
+## Headline numbers (Scenario A)
 
-- **Per order** (3 containers, 1,116 units): sales **$1.75M**, landed cost **$1.18M**, Egypt profit before tax
-  **$362K (20.8%)**: ties 1:1 to the v11 Annual Plan. Only **$963K** of the landed cost is cash leaving the group
-  (Vestwoods + freight $784K; Egypt duty & import costs $178K); the rest moves between NORCO companies.
-- **Order plan**: one order every 2 months, building from 1 container (the first, already paid) to 3 in Year 1;
-  containers ordered 12 → 18 → 21 → 24 → 27 a year. Revenue counted when units sell (months 2–5 after ordering).
-- **Net revenue** $4.4M → $15.1M a year (**$55.3M** over 5 years). **Group net profit after tax** $1.0M → $3.8M (**$13.7M**).
+- Founders' invested capital **USD 584,017** = pre-op 14,517 + first shipment at UAE price 512,500 (USD 400,000 × 1.025 × 1.25) + customs & handling 57,000.
+- Revenue **$6.7M → $24.5M** a year (**$84.5M** over 5 years); net profit after tax **$20.4M**.
+- Funding need (lowest cash, no outside money): **USD 792,058** in month 9.
 
-## Funding need (month-by-month cash model)
+## Scenarios
 
-- Lowest cash with no outside money: **~$676K** (base) / **~$784K** (slow sales, 90-day cheques, smaller Year-1 orders).
-- **Raise: USD 1.0M**: $750K at signing + $250K at month 6. Lowest cash after the raise ~$223K.
-- The previous $3.55M figure (3 full orders at landed value, no reuse of sales money) overstated the need.
-- The trade-finance investor is paid 20%/yr only on money used ($200K/yr). v11 prices carry a 10% investor
-  allowance on every order (~$80K/order); the surplus stays with NOR CO UAE (or could fund lower prices).
+- **A — full budget USD 1,050,000 for a share of the project.** Suggested pre-money USD 7,580,000.0 (midpoint of cost basis 584,017 and 4× 2028 profit 14,580,000.0) → **12.2%**; 44% IRR, 5.1×. Includes the after-sales unit (feasible, profitable from Year 2).
+- **B — order finance USD 900,000:** 10% after 6 months, 20% after a year (USD 360,000 over 24 months), capital returned month 24; partners fund the USD 83,300 set-up.
 
-## Investor options (USD 1.0M)
+## Important finding — market prices
 
-- **Option A, Equity**: 11.9% of NORCO Egypt at an illustrative **$8.4M post-money** (~5× Egypt Year-2 profit);
-  **~24% IRR / 2.5×** over 5 years (100% profit payout + sale of the stake at 5× Year-5 profit).
-- **Option B, Trade finance** (as with Mr. Rashed Al Yafi): **$100K after 6 months, $200K a year**, capital returned
-  each cycle. NORCO could repay from its own cash from Year 2.
-
-## Partners (share of NORCO Egypt profit)
-
-OjOMoney **15%** (revised from 20% in v11; agreed range 12–15%, runs all sales) · Mahmoud Sherif 10% ·
-Mohamad Higazi 10% · Nour Al Agha / founding partner 65%. A new equity investor dilutes these pro-rata.
-
-## Points to confirm
-
-- Valuation and equity split are illustrative, subject to the shareholders' agreement.
-- Egypt corporate tax (22.5%) and UAE tax (9%, conservative) are added here; v11 shows Egypt profit before tax.
-- 5th Settlement rents are placeholders in v11; Egypt overhead is lean.
-- The order plan and 4-month sell-through are this plan's assumptions; v11 models one steady year of 6 orders.
-- Competitor $/kWh prices are indicative.
+Egypt prices collected online and on social media (Ultra Solar Egypt list 27 Nov 2026, Solar Market Egypt, Power
+Shop EG) show NORCO's v11 battery and 20 kW inverter prices at **about 1.6–2.2× comparable products** even after
+removing installation and delivery. The plan keeps v11 prices; Egypt profit reaches zero at a price cut of about
+20%. Cost and pricing actions are in Section 5.3 of the plan.
 
 ## Rebuilding
 
 ```bash
 python3 -m pip install openpyxl python-docx matplotlib numpy
 cd build
-python3 model.py         # self-check: ties to the v11 Annual Plan
-python3 charts.py        # -> assets/*.png
-python3 build_xlsx.py    # -> NORCO_Vestwoods_Investor_Model.xlsx
-python3 build_docx.py    # -> NORCO_Vestwoods_Business_Plan.docx
-python3 build_html.py    # -> NORCO_Vestwoods_Investor_Brief.html (PDF = Chromium print of this page)
+python3 model.py && python3 charts.py && python3 build_xlsx.py && python3 build_docx.py && python3 build_html.py
 ```
 
-`build/model.py` is the single source of truth for every number in all deliverables.
+`build/model.py` is the single source of truth (60-month cash engine).

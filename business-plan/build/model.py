@@ -1,266 +1,442 @@
 # -*- coding: utf-8 -*-
 """
-NORCO — Vestwoods / Haier Energy Investor Model  (v12, single source of truth)
-================================================================================
-Rebuilt on the founder's v11 pricing & cost model
-(NORCO_Egypt_HaierEnergy_Pricing_Cost_Model_v11.xlsx, FX 65, 01/12/2026).
+NORCO — Haier Energy / Vestwoods Investor Model  v9  (single source of truth)
+==============================================================================
+Built on the founder's information, in this order of precedence:
+  1. v11 pricing & cost model (01/12/2026, FX 65): Egypt prices, landed cost build,
+     channel mix, Egypt & UAE running costs, partner shares, 10% investor allowance.
+  2. Founder's instructions (Dec 2026): OjOMoney partner at 12-15% (modelled 15%);
+     first shipment purchased for ~USD 400,000; USD 57,000 customs & handling;
+     Scenario A (full budget for equity) and Scenario B (10% at 6 months / 20% at 12
+     months on the cost of orders).
+  3. Earlier founder material (Business Plan V4, Investor Model V4, 5YR Financial
+     Model V2): pre-operational investment (USD 14,517), export markets and their
+     terms (Sudan 50% advance + 50% on delivery, Libya advance/LC, Algeria 100% LC),
+     export gross margins (25% / 25% / 20%), supplier terms (Year 1 prepaid; from
+     Month 13: 10% at PO + 90% at 3-month credit), readiness facts.
+  4. Export container counts per the founder's July 2026 instruction:
+     Sudan 4/5/6/8/10, Algeria 3/4/6/7/8, Libya 0/4/5/6/8.
 
-Business: NORCO distributes Vestwoods (Haier Energy) lithium battery storage in
-Egypt through three channels — cash clients (multi-branch, cash on receipt),
-wholesale (PDCs <=60 days) and NORCO retail showrooms (installed).
-
-Two legal entities:
-  * NORCO General Trading L.L.C. (UAE, Meydan Free Zone) — imports from Vestwoods,
-    sells to NORCO Egypt at CIF x 1.15 (15% UAE markup) with a 10% working-capital
-    return and UAE running costs baked into the landed price.
-  * NORCO Egypt — sells to the three channels; residual net profit is shared by
-    the operating partners.
-
-This model is denominated in USD at the planning FX of 65 EGP/USD, and ties 1:1
-to the v11 "Annual Plan" sheet at steady state (6 orders/year).
-
-NB on the two investor offers in this document:
-  * EQUITY  (Option A): a permanent ownership share of NORCO Egypt.
-  * TRADE-FINANCE / PROFIT-SHARE (Option B, "Rashed Al Yafi" style): funds the
-    import orders and earns 10% on capital at 6 months or 20% at 12 months, with
-    capital returned each cycle. This is the model's existing working-capital
-    mechanism, offered to the investor as a lower-risk, self-liquidating path.
+Month 1 = January 2027. Years are calendar 2027-2031. USD at FX 65 EGP/USD.
 """
-
+import math
 import numpy as np
 
 # ============================================================ CORE INPUTS (v11)
-FX = 65.0                      # EGP per USD (planning rate, FX buffer)
-TAX_EGYPT = 0.225              # Egypt corporate income tax (not in v11; added here)
-TAX_UAE = 0.09                 # UAE corporate tax (conservative; Meydan FZ qualifying income may be 0%)
+FX = 65.0
+TAX_EGYPT = 0.225
+TAX_UAE = 0.09
+YEARS = ["2027", "2028", "2029", "2030", "2031"]
+YEAR_LABELS = ["Year 1 (2027)", "Year 2 (2028)", "Year 3 (2029)", "Year 4 (2030)", "Year 5 (2031)"]
+MONTHS_Y1 = ["Jan-27", "Feb-27", "Mar-27", "Apr-27", "May-27", "Jun-27",
+             "Jul-27", "Aug-27", "Sep-27", "Oct-27", "Nov-27", "Dec-27"]
 
-ORDERS_PER_YEAR_SS = 6         # steady state: one order every 2 months
-UNITS_PER_ORDER = 1116         # 3 containers x 372 units
 CONTAINERS_PER_ORDER = 3
+UNITS_PER_ORDER = 1116
+UNITS_PER_CONTAINER = 372
+UAE_MARKUP = 0.15
+UAE_INVESTOR_RETURN = 0.10
 
-UAE_MARKUP = 0.15              # NOR CO UAE markup on CIF
-UAE_INVESTOR_RETURN = 0.10     # working-capital return baked into UAE price (per 6-mo cycle)
-INVESTOR_CYCLE_MONTHS = 6
-
-# ---- steady-state per-ORDER economics, taken verbatim from v11 "Annual Plan" --
+# per-ORDER economics (3 containers), verbatim from the v11 "Annual Plan"
 ORD = {
-    "units":            1116.0,
-    "units_cash":        725.4,
-    "units_wholesale":   111.6,
-    "units_retail":      279.0,
-    "rev_cash":      1042526.32,
-    "rev_wholesale":  173539.68,
-    "rev_retail":     529058.95,
-    "net_revenue":   1745124.95,
-    "landed_cogs":   1183360.43,
-    "installation":   145384.62,
-    "delivery":        18276.92,
-    "aftersales":      26176.87,
-    "gross_contrib":  371926.11,
-    "egypt_opex_2mo":   9767.31,   # time-based (annual opex / 6)
-    "egypt_np_pretax": 362158.80,
-    "uae_markup":     120615.49,
-    "group_pretax":   482774.29,
-    "landed_value":  1183360.43,   # == investor capital deployed per order
-    "investor_payout_6mo": 1301696.47,  # capital + 10%
+    "units": 1116.0, "units_cash": 725.4, "units_wholesale": 111.6, "units_retail": 279.0,
+    "rev_cash": 1042526.32, "rev_wholesale": 173539.68, "rev_retail": 529058.95,
+    "net_revenue": 1745124.95, "landed_cogs": 1183360.43, "installation": 145384.62,
+    "delivery": 18276.92, "aftersales": 26176.87, "gross_contrib": 371926.11,
+    "egypt_opex_2mo": 9767.31, "egypt_np_pretax": 362158.80, "uae_markup": 120615.49,
+    "group_pretax": 482774.29, "landed_value": 1183360.43,
 }
-
-# annual fixed costs (USD, FX 65)
-EGYPT_OPEX_ANNUAL_SS = 3809250 / FX     # = 58,603.85  (v11 Opex sheet)
-UAE_OPEX_ANNUAL      = 957010 / 3.6725  # = 260,588 all lines (v11 UAE Opex); Haier carries 2.5% of CIF
-
-# ===================================================== CASH COMPONENTS (v11 Price Build)
-# Of each order's USD 1,183,360 landed cost, only part is cash leaving the group:
-#   CIF (Vestwoods FOB + freight)            784,491  paid when the order is placed
-#   Egypt import costs (duty 8.77%, advance tax, importer commission, handling, UAE VAT)
-#                                            178,231  paid at clearance (~month 2)
-#   Inside the group (NOR CO UAE price):     220,638  = 15% markup 120,615 + 10% investor
-#                                                       allowance 80,410 + 2.5% UAE costs 19,612
 CPO = CONTAINERS_PER_ORDER
-PC = {k: v / CPO for k, v in ORD.items()}            # per-container economics
-CIF_PC        = 784491 / CPO
-IMPORT_PC     = 178231 / CPO
-IMPORT_VAT_PC = 0.14 * (1005129 + 88180) / CPO       # 14% on customs value + duty; recovered as sold
+PC = {k: v / CPO for k, v in ORD.items()}             # per container
+
+# cash split of the landed cost (v11 Price Build): only CIF + Egypt import costs leave the group
+CIF_PC        = 784491 / CPO                          # Vestwoods FOB + freight & insurance
+IMPORT_PC     = 178231 / CPO                          # duty 8.77%, advance tax 1%, importer 2.5%, handling, UAE VAT 5%
+IMPORT_VAT_PC = 0.14 * (1005129 + 88180) / CPO        # recoverable; paid at clearance, offset as sold
 MARKUP_PC     = 120615.49 / CPO
-INV_ALLOW_PC  = 80410 / CPO                          # 10% investor allowance inside the UAE price
-UAE_RUN_PC    = 19612 / CPO                          # Haier line's share of UAE running costs
-UNITS_PER_CONTAINER = UNITS_PER_ORDER // CPO         # 372
+INV_ALLOW_PC  = 80410 / CPO                           # 10% investor allowance inside the UAE price
+UAE_RUN_PC    = 19612 / CPO                           # Haier line's 2.5% share of UAE running costs
 VAR_COST_PC   = PC["installation"] + PC["delivery"] + PC["aftersales"]
-
-# ===================================================== ORDER PLAN (containers per order)
-# One order every 2 months. Year 1 starts with the single container already paid for
-# (~USD 400k, PO NORCO-IC-2026-001) and builds to 3 containers an order; then grows.
-YEARS = ["Year 1", "Year 2", "Year 3", "Year 4", "Year 5"]
-ORDER_PLAN = [1, 1, 2, 2, 3, 3] + [3] * 6 + [3, 4] * 3 + [4] * 6 + [4, 5] * 3
-SELL_MONTHS = 4          # each container sells over months 2-5 after ordering (v11: 100% within its 6-month cycle)
-WHOLESALE_LAG = 2        # wholesale cheques clear within 60 days
-FIRST_ORDER_USD = 400000
-
-def simulate(plan=ORDER_PLAN, sell_months=SELL_MONTHS, wholesale_lag=WHOLESALE_LAG,
-             tf_capital=0.0, pay_dividends=False, months=60):
-    """Month-by-month group cash (Egypt + Haier line of NOR CO UAE)."""
-    N = months + 12
-    flow = [0.0] * N; sold = [0.0] * N; ordered = [0.0] * N
-    for i, c in enumerate(plan):
-        t = 2 * i; ordered[t] += c
-        if t > 0:                                   # first order already paid by NORCO
-            flow[t] -= c * CIF_PC
-        flow[t] -= c * UAE_RUN_PC                   # Haier line's share of UAE running costs
-        flow[t + 2] -= c * (IMPORT_PC + IMPORT_VAT_PC)
-        for k in range(sell_months):
-            s = t + 2 + k; f = c / sell_months
-            sold[s] += f
-            flow[s] += f * (PC["rev_cash"] + PC["rev_retail"] - VAR_COST_PC + IMPORT_VAT_PC)
-            flow[s + wholesale_lag] += f * PC["rev_wholesale"]
-    for m in range(months):
-        flow[m] -= EGYPT_OPEX[m // 12] / 12
-    return flow, sold, ordered
-
-EGYPT_OPEX = [52000, 59000, 72000, 86000, 100000]    # lean v11 team, growing with footprint
-
-_flow0, SOLD_M, ORDERED_M = simulate()
-CONT_SOLD    = [round(sum(SOLD_M[y*12:(y+1)*12]), 2) for y in range(5)]
-CONT_ORDERED = [sum(ORDERED_M[y*12:(y+1)*12]) for y in range(5)]
-ORDERS = [c / CPO for c in CONT_ORDERED]              # in 3-container order equivalents: 4,6,7,8,9
-UNITS  = [round(c * UNITS_PER_CONTAINER) for c in CONT_SOLD]
-
-def _ann(per_container):
-    return [round(c * per_container, 0) for c in CONT_SOLD]
-
-# ---- Egypt P&L (USD, revenue when sold) -----------------------------------
-REV_CASH      = _ann(PC["rev_cash"])
-REV_WHOLESALE = _ann(PC["rev_wholesale"])
-REV_RETAIL    = _ann(PC["rev_retail"])
-REV           = _ann(PC["net_revenue"])
-COGS          = _ann(PC["landed_cogs"])
-INSTALL       = _ann(PC["installation"])
-DELIVERY      = _ann(PC["delivery"])
-AFTERSALES    = _ann(PC["aftersales"])
-GROSS_CONTRIB = _ann(PC["gross_contrib"])
-EGYPT_EBT  = [round(GROSS_CONTRIB[i] - EGYPT_OPEX[i], 0) for i in range(5)]
-EGYPT_TAX  = [round(max(EGYPT_EBT[i], 0) * TAX_EGYPT, 0) for i in range(5)]
-EGYPT_NP   = [round(EGYPT_EBT[i] - EGYPT_TAX[i], 0) for i in range(5)]
-EGYPT_NET_MARGIN = [EGYPT_NP[i] / REV[i] for i in range(5)]
-
-# ===================================================== FUNDING NEED (from the cash curve)
-def _lowest(flow, upto=36):
-    c, lo, lom = 0.0, 0.0, 0
-    for m in range(upto):
-        c += flow[m]
-        if c < lo: lo, lom = c, m
-    return lo, lom
-
-FUNDING_NEED_BASE, FUNDING_NEED_MONTH = _lowest(_flow0)
-FUNDING_NEED_BASE = round(-FUNDING_NEED_BASE, -3)                      # ~617k
-STRESS_PLAN = [1, 1, 1, 2, 2, 2] + ORDER_PLAN[6:]                      # smaller Y1 orders if sales are slow
-FUNDING_NEED_STRESS = round(-_lowest(simulate(STRESS_PLAN, 6, 3)[0])[0], -3)   # slow sales, 90-day cheques
-
-RAISE_T1   = 750000           # tranche 1, at signing
-RAISE_T2   = 250000           # tranche 2, month 6 (before the month-9 low point)
-RAISE_T2_MONTH = 6
-RAISE      = RAISE_T1 + RAISE_T2   # USD 1.0M in total
+CASH_OUT_PER_ORDER = 784491 + 178231
 LANDED_PER_ORDER = ORD["landed_value"]
-CASH_OUT_PER_ORDER = 784491 + 178231                  # 962,722 actually leaves the group
+UAE_PRICE_FACTOR = 1.025 * 1.25                        # v11: UAE price = CIF x (1+2.5%) x (1+15%+10%)
 
-# ---- UAE entity (Haier Energy line) ---------------------------------------
-# NOR CO UAE earns the 15% markup and collects the 10% investor allowance inside its
-# price. It pays the trade-finance investor only on money actually used (base case:
-# USD 1.0M at 20%/yr). The 2.5% UAE-cost recovery covers the Haier line's share of
-# UAE overhead (v11 Inputs B71), so it nets to zero here.
-FIN_COST = [RAISE_T1 * 0.20 + RAISE_T2 * 0.10] + [RAISE * 0.20] * 4
-UAE_MARKUP_EARNED = _ann(MARKUP_PC)
-UAE_INV_ALLOW     = _ann(INV_ALLOW_PC)
-UAE_RUN_RECOVERY  = _ann(UAE_RUN_PC)
-UAE_OPEX          = UAE_RUN_RECOVERY                   # Haier line's share of UAE costs
-UAE_EBT  = [round(UAE_MARKUP_EARNED[i] + UAE_INV_ALLOW[i] - FIN_COST[i], 0) for i in range(5)]
-UAE_TAX  = [round(max(UAE_EBT[i], 0) * TAX_UAE, 0) for i in range(5)]
-UAE_NP   = [round(UAE_EBT[i] - UAE_TAX[i], 0) for i in range(5)]
+# ============================================================ FOUNDERS' INVESTED CAPITAL
+PRE_OP = [  # from Investor Model V4 'Pre-Op Investment' (already spent)
+    ("Showroom renovation — 6th October City", "Jun 2026", "EGP 82,000", 1640, "Fit-out"),
+    ("Showroom furniture & fittings", "Jun 2026", "EGP 85,000", 1700, "Fit-out"),
+    ("Security cameras & CCTV", "Jun 2026", "EGP 7,500", 150, "Security"),
+    ("Additional setup & equipment", "Jun 2026", "EGP 50,000", 1000, "Equipment"),
+    ("Legal & licensing — Egypt company registration", "Jul 2025", "EGP 87,000", 1740, "Legal — Egypt"),
+    ("Legal & licensing — import permits Egypt", "Jun 2026", "EGP 80,000", 1600, "Legal — Egypt"),
+    ("UAE business licence — NOR CO General Trading", "2025–2026", "AED 15,000", 4084, "Legal — UAE"),
+    ("Showroom rent — pre-operations (2 months)", "Jun–Jul 2026", "EGP 20,000", 400, "Rent"),
+    ("Sales representative — 2 months pre-launch", "Jun–Jul 2026", "2 × USD 500", 1000, "Salaries"),
+    ("Pre-launch trading stock (bought & sold in showroom)", "Jun–Jul 2026", "EGP 31,948.50", 603, "Inventory"),
+    ("Company branding, logo & stationery", "2025", "USD 300", 300, "Marketing"),
+    ("Corporate website — norcotrading.com", "2025", "USD 300", 300, "Marketing"),
+]
+PRE_OP_TOTAL = sum(r[3] for r in PRE_OP)                       # 14,517
+FIRST_ORDER_USD = 400000                                       # paid to Vestwoods (PO NORCO-IC-2026-001)
+FIRST_ORDER_UAE_PRICE = round(FIRST_ORDER_USD * UAE_PRICE_FACTOR)   # 512,500
+FIRST_ORDER_CUSTOMS = 57000                                    # customs & handling (founder)
+FOUNDERS_INVESTED = PRE_OP_TOTAL + FIRST_ORDER_UAE_PRICE + FIRST_ORDER_CUSTOMS
+FIRST_CONT = round(FIRST_ORDER_USD / CIF_PC, 2)                # ~1.53 containers at current costs
 
-GROUP_NP  = [EGYPT_NP[i] + UAE_NP[i] for i in range(5)]
-GROUP_EBT = [EGYPT_EBT[i] + UAE_EBT[i] for i in range(5)]
-REV_5YR   = sum(REV); NP_5YR = sum(EGYPT_NP); GROUP_5YR = sum(GROUP_NP)
+# ============================================================ VOLUME PLAN
+# Egypt (v11): one order every 2 months, building to 3 containers an order, then growing.
+EGY_PLAN = [FIRST_CONT, 1, 2, 2, 3, 3] + [3] * 6 + [3, 4] * 3 + [4] * 6 + [4, 5] * 3
+SELL_MONTHS = 4                      # each container sells over months 2-5 after ordering
+WHOLESALE_LAG = 2                    # wholesale cheques within 60 days
+CREDIT_FROM = 12                     # from Month 13: 10% at PO + 90% at 3-month credit (V4)
 
-# ---- Group cash with the USD 750k raise, taxes and profit distributions ----
-MIN_CASH = 250000
-def cash_plan():
-    flow, _, _ = simulate()
-    flow = flow[:60]
-    flow[0] += RAISE_T1
-    flow[RAISE_T2_MONTH] += RAISE_T2
-    for m in range(6, 60, 6):
-        flow[m] -= RAISE_T1 * 0.10                      # 10% every 6 months to the investor
-        if m > RAISE_T2_MONTH:
-            flow[m] -= RAISE_T2 * 0.10
-    tax_m = {12*(y+1)+3: EGYPT_TAX[y] + UAE_TAX[y] for y in range(4)}
-    div_m = {12*(y+1)+4: y for y in range(4)}           # prior-year profit paid in month 5 of next year
-    cash, c, divs = [], 0.0, [0.0]*5
-    for m in range(60):
-        c += flow[m] - tax_m.get(m, 0.0)
-        if m in div_m:
-            y = div_m[m]; d = max(0.0, min(GROUP_NP[y], c - MIN_CASH))
-            divs[y] = round(d); c -= d
+EXPORT = {   # containers per year; gross margin; receipt timing (months after order: share)
+    "Sudan":   dict(cont=[4, 5, 6, 8, 10], gm=0.25, pay={2: 0.5, 3: 0.5}, rec=3,
+                    terms="50% advance + 50% on delivery", first=2),
+    "Algeria": dict(cont=[3, 4, 6, 7, 8], gm=0.20, pay={1: 1.0}, rec=1,
+                    terms="100% LC before shipment (FOB Jebel Ali)", first=6),
+    "Libya":   dict(cont=[0, 4, 5, 6, 8], gm=0.25, pay={1: 1.0}, rec=2,
+                    terms="Advance / confirmed LC", first=12),
+}
+EXP_COST_PC = CIF_PC * 1.025                          # CIF + UAE running-cost share
+for _k, _v in EXPORT.items():
+    _v["rev_pc"] = EXP_COST_PC / (1 - _v["gm"])
+
+def export_months(mkt):
+    """Order months (index) for each export container."""
+    cfg = EXPORT[mkt]; out = []
+    for y, n in enumerate(cfg["cont"]):
+        if n == 0: continue
+        start = max(y * 12, cfg["first"]) if y == 0 else y * 12
+        span = 12 - (start - y * 12)
+        for k in range(n):
+            out.append(start + int(k * span / n))
+    return out
+
+# ============================================================ OPERATING COSTS (USD/yr)
+EGYPT_CORE_OPEX = [58604, 66000, 78000, 90000, 102000]     # v11 team & premises, growing headcount
+MARKETING      = [60000, 80000, 95000, 110000, 125000]     # marketing plan (incl. 2 exhibitions/yr)
+EXPORT_DESK    = [36000, 48000, 56000, 64000, 72000]       # UAE export coordinator, travel, samples
+# After-sales service unit (Scenario A "if feasible")
+TECHS = [2, 3, 5, 8, 12]; TECH_EGP = 15000 * 1.1875          # ~700 visits a technician a year
+SUPERVISOR = [0, 1, 1, 2, 2]; SUP_EGP = 25000 * 1.1875
+VANS = [1, 1, 2, 3, 4]; VAN_RUN_EGP = 10000
+AMC_EGP = 4000                    # annual maintenance contract per installed system (ex-VAT)
+AMC_UPTAKE_CASH, AMC_UPTAKE_RETAIL = 0.20, 0.10
+CALLOUT_EGP, CALLOUT_RATE = 1500, 0.05
+SERVICE_COST = [round((TECHS[y]*TECH_EGP + SUPERVISOR[y]*SUP_EGP + VANS[y]*VAN_RUN_EGP) * 12 / FX) for y in range(5)]
+
+SETUP = [  # one-time, Year 1 (budget for work): (item, USD, month index)
+    ("5th Settlement showroom & warehouse fit-out", 25000, 0),
+    ("Rent deposits (3 months, 5th Settlement)", 3300, 0),
+    ("IT, CRM & e-invoicing setup", 5000, 0),
+    ("Display & demo systems (showrooms, exhibitions)", 10000, 1),
+    ("Service van (used, light commercial)", 15000, 2),
+    ("Technician tools & diagnostic kits", 5000, 2),
+    ("Spare-parts starter stock", 20000, 3),
+]
+SETUP_TOTAL = sum(s[1] for s in SETUP)
+CAPEX_LATER = [0, 10000, 35000, 30000, 35000]               # vans 2-4 (Y3-Y5) + Alexandria point of sale (Y3) + IT
+DEPR_YEARS = 5
+
+MARKETING_Y1 = [   # Year-1 marketing budget (USD) — totals MARKETING[0]
+    ("Exhibitions: 2 Cairo energy shows (booth, demo systems, travel)", 15000),
+    ("Digital ads: Meta lead ads (USD 900/mo) + Google Arabic search (USD 300/mo)", 14400),
+    ("Installer & dealer programme: training days, certification, starter kits", 8000),
+    ("Showroom branding & point-of-sale: demo walls, AR/EN brochures (2 showrooms)", 7000),
+    ("Content production: photography, Kling AI video, Canva kit, case studies", 6000),
+    ("Key-account demos for multi-branch cash clients", 4800),
+    ("PR & launch event (Haier Energy / Vestwoods co-branding)", 3000),
+    ("WhatsApp Business API + CRM subscription", 1800),
+]
+assert sum(v for _, v in MARKETING_Y1) == MARKETING[0]
+MARKETING_KPI = [  # KPI, month 3, month 6, month 12
+    ("Instagram followers", "800", "1,500", "5,000"),
+    ("Facebook followers", "1,200", "3,000", "8,000"),
+    ("WhatsApp contacts in database", "500", "800", "3,000"),
+    ("Qualified leads a month (all channels)", "60", "120", "250"),
+    ("Certified installer partners", "10", "25", "60"),
+    ("Active wholesale dealers", "5", "12", "25"),
+    ("Multi-branch cash-client agreements", "2", "5", "10"),
+    ("Cost per qualified lead (USD)", "≤ 15", "≤ 12", "≤ 10"),
+]
+
+# ============================================================ MONTHLY ENGINE
+CATS = ["col_egypt", "col_export", "vat_recovered", "pay_supplier", "pay_import", "pay_variable",
+        "opex_core", "opex_marketing", "opex_service", "opex_export", "service_rev",
+        "capex", "tax", "partner_in", "investor_in", "investor_out", "dividends"]
+
+def simulate(exports=True, service=True, setup=True, funding=None, dividends=True,
+             egy_plan=EGY_PLAN, sell_months=SELL_MONTHS, wh_lag=WHOLESALE_LAG,
+             price_factor=1.0, credit_from=CREDIT_FROM, min_cash=250000, months=60):
+    N = months + 12
+    f = {c: [0.0] * N for c in CATS}
+    sold = [0.0] * N; sold_cash_units = [0.0] * N; sold_ret_units = [0.0] * N
+    exp_rev = {k: [0.0] * N for k in EXPORT}; exp_cost = {k: [0.0] * N for k in EXPORT}
+    ordered = [0.0] * N; exp_ordered = {k: [0.0] * N for k in EXPORT}
+
+    def pay_cif(t, amount):
+        if t >= credit_from:
+            f["pay_supplier"][t] -= 0.10 * amount
+            f["pay_supplier"][t + 3] -= 0.90 * amount
+        else:
+            f["pay_supplier"][t] -= amount
+
+    # ---- Egypt
+    for i, c in enumerate(egy_plan):
+        t = 2 * i; ordered[t] += c
+        first = (t == 0)
+        if not first:                                     # first order: paid by founders (CIF + customs)
+            pay_cif(t, c * CIF_PC)
+            f["pay_import"][t + 2] -= c * (IMPORT_PC + IMPORT_VAT_PC)
+            f["pay_supplier"][t] -= c * UAE_RUN_PC        # UAE overhead share for this line
+        for k in range(sell_months):
+            s = t + 2 + k; q = c / sell_months
+            sold[s] += q
+            sold_cash_units[s] += q * PC["units_cash"]; sold_ret_units[s] += q * PC["units_retail"]
+            f["col_egypt"][s] += q * (PC["rev_cash"] + PC["rev_retail"]) * price_factor
+            f["col_egypt"][s + wh_lag] += q * PC["rev_wholesale"] * price_factor
+            f["pay_variable"][s] -= q * VAR_COST_PC
+            if not first:
+                f["vat_recovered"][s] += q * IMPORT_VAT_PC
+    # ---- Exports (NOR CO UAE)
+    if exports:
+        for mkt, cfg in EXPORT.items():
+            for t in export_months(mkt):
+                exp_ordered[mkt][t] += 1
+                pay_cif(t, CIF_PC)
+                f["pay_supplier"][t] -= UAE_RUN_PC
+                for lag, share in cfg["pay"].items():
+                    f["col_export"][t + lag] += share * cfg["rev_pc"]
+                exp_rev[mkt][t + cfg["rec"]] += cfg["rev_pc"]
+                exp_cost[mkt][t + cfg["rec"]] += EXP_COST_PC
+    # ---- Fixed costs
+    for m in range(months):
+        y = m // 12
+        f["opex_core"][m] -= EGYPT_CORE_OPEX[y] / 12
+        f["opex_marketing"][m] -= MARKETING[y] / 12
+        if exports: f["opex_export"][m] -= EXPORT_DESK[y] / 12
+        if service: f["opex_service"][m] -= SERVICE_COST[y] / 12
+    # ---- Capex
+    capex_y = [0.0] * 5; spare = 0.0
+    if setup:
+        for name, amt, mm in SETUP:
+            svc_item = any(w in name.lower() for w in ("van", "tools", "spare"))
+            if svc_item and not service:
+                continue
+            f["capex"][mm] -= amt
+            if "spare" in name.lower(): spare += amt
+            else: capex_y[0] += amt
+    for y in range(1, 5):
+        amt = CAPEX_LATER[y] if service else CAPEX_LATER[y] * 0.4
+        f["capex"][y * 12 + 2] -= amt; capex_y[y] += amt
+
+    # ---- Annual P&L
+    yr = lambda arr, y: sum(arr[y * 12:(y + 1) * 12])
+    cont_sold = [yr(sold, y) for y in range(5)]
+    P = {"cont_sold": cont_sold, "cont_ordered": [yr(ordered, y) for y in range(5)],
+         "units": [round(c * UNITS_PER_CONTAINER) for c in cont_sold]}
+    for key in ("rev_cash", "rev_wholesale", "rev_retail", "net_revenue"):
+        P[key] = [c * PC[key] * price_factor for c in cont_sold]
+    P["landed_cogs"] = [c * PC["landed_cogs"] for c in cont_sold]
+    P["install_delivery"] = [c * (PC["installation"] + PC["delivery"]) for c in cont_sold]
+    P["aftersales_prov"] = [c * PC["aftersales"] for c in cont_sold]
+    P["gross_contrib"] = [P["net_revenue"][y] - P["landed_cogs"][y] - P["install_delivery"][y]
+                          - P["aftersales_prov"][y] for y in range(5)]
+    cum_cash = [sum(sold_cash_units[:y * 12]) for y in range(5)]
+    cum_ret = [sum(sold_ret_units[:y * 12]) for y in range(5)]
+    P["installed_base"] = [round(cum_cash[y] + cum_ret[y]) for y in range(5)]
+    if service:
+        P["amc_contracts"] = [round(AMC_UPTAKE_CASH * cum_cash[y] + AMC_UPTAKE_RETAIL * cum_ret[y]) for y in range(5)]
+        P["service_rev"] = [(P["amc_contracts"][y] * AMC_EGP
+                             + CALLOUT_RATE * (cum_cash[y] + cum_ret[y]) * CALLOUT_EGP) / FX for y in range(5)]
+        P["service_cost"] = SERVICE_COST[:]
+    else:
+        P["amc_contracts"] = [0] * 5; P["service_rev"] = [0.0] * 5; P["service_cost"] = [0.0] * 5
+    for y in range(5):
+        for m in range(12): f["service_rev"][y * 12 + m] += P["service_rev"][y] / 12
+    P["depreciation"] = [sum(capex_y[:y + 1]) / DEPR_YEARS for y in range(5)]
+    P["capex"] = [capex_y[0] + spare] + capex_y[1:]
+    P["egypt_opex"] = EGYPT_CORE_OPEX[:]; P["marketing"] = MARKETING[:]
+    P["egypt_ebt"] = [P["gross_contrib"][y] + P["service_rev"][y] - EGYPT_CORE_OPEX[y] - MARKETING[y]
+                      - P["service_cost"][y] - P["depreciation"][y] for y in range(5)]
+    P["egypt_tax"] = [max(e, 0) * TAX_EGYPT for e in P["egypt_ebt"]]
+    P["egypt_np"] = [P["egypt_ebt"][y] - P["egypt_tax"][y] for y in range(5)]
+    P["uae_markup"] = [c * MARKUP_PC for c in cont_sold]
+    P["uae_inv_allow"] = [c * INV_ALLOW_PC for c in cont_sold]
+    P["exp_rev"] = {k: [yr(exp_rev[k], y) for y in range(5)] for k in EXPORT}
+    P["exp_cost"] = {k: [yr(exp_cost[k], y) for y in range(5)] for k in EXPORT}
+    P["exp_cont"] = {k: [yr(exp_ordered[k], y) for y in range(5)] for k in EXPORT}
+    P["exp_rev_total"] = [sum(P["exp_rev"][k][y] for k in EXPORT) for y in range(5)]
+    P["exp_cost_total"] = [sum(P["exp_cost"][k][y] for k in EXPORT) for y in range(5)]
+    P["exp_gp"] = [P["exp_rev_total"][y] - P["exp_cost_total"][y] for y in range(5)]
+    P["export_desk"] = EXPORT_DESK[:] if exports else [0.0] * 5
+    fin = [0.0] * 5
+    if funding and funding.get("type") == "tf":
+        amt = funding["amount"]; rep = funding.get("repay_month", 60)
+        for m in range(6, 61, 6):
+            if m <= rep: fin[(m - 1) // 12] += amt * 0.10
+    P["fin_cost"] = fin
+    P["uae_ebt"] = [P["uae_markup"][y] + P["uae_inv_allow"][y] + P["exp_gp"][y] - P["export_desk"][y] - fin[y]
+                    for y in range(5)]
+    P["uae_tax"] = [max(e, 0) * TAX_UAE for e in P["uae_ebt"]]
+    P["uae_np"] = [P["uae_ebt"][y] - P["uae_tax"][y] for y in range(5)]
+    P["group_revenue"] = [P["net_revenue"][y] + P["exp_rev_total"][y] + P["service_rev"][y] for y in range(5)]
+    P["group_ebt"] = [P["egypt_ebt"][y] + P["uae_ebt"][y] for y in range(5)]
+    P["group_np"] = [P["egypt_np"][y] + P["uae_np"][y] for y in range(5)]
+
+    for y in range(4):                                     # taxes paid April of the following year
+        f["tax"][12 * (y + 1) + 3] -= P["egypt_tax"][y] + P["uae_tax"][y]
+    if funding:
+        amt = funding["amount"]
+        f["investor_in"][funding.get("month", 0)] += amt
+        f["partner_in"][0] += funding.get("partner", 0.0)
+        if funding["type"] == "tf":
+            rep = funding.get("repay_month", 60)
+            for m in range(6, 61, 6):
+                if m <= rep: f["investor_out"][m - 1] -= amt * 0.10
+            if rep < 60: f["investor_out"][rep - 1] -= amt
+    cash, c = [], 0.0; divs = [0.0] * 5
+    for m in range(months):
+        c += sum(f[k][m] for k in CATS if k != "dividends")
+        if dividends and m % 12 == 4 and m >= 12:             # prior-year profit paid in May
+            y = m // 12 - 1
+            d = max(0.0, min(P["group_np"][y], c - min_cash))
+            divs[y] = d; f["dividends"][m] -= d; c -= d
         cash.append(c)
-    return cash, divs
-CASH_M, DIVIDENDS_PAID = cash_plan()                   # DIVIDENDS_PAID[y] = profit of year y paid out in year y+1
-CASH_YEAR_END = [round(CASH_M[12*y+11]) for y in range(5)]
-CASH_LOW = round(min(CASH_M)); CASH_LOW_MONTH = CASH_M.index(min(CASH_M)) + 1
-TF_REPAY_FROM = next((y+1 for y in range(5) if CASH_YEAR_END[y] > RAISE + MIN_CASH), None)
+    P["dividends_paid"] = divs
+    return dict(f=f, cash=cash, P=P, months=months)
 
-# ===================================================== OWNERSHIP / PARTNERS
-# v11 partner shares of Egypt net profit were 20/10/10/60. Per the founder,
-# OjOMoney moves to 15% (it runs all sales); the 5% released goes to the
-# founding/majority holder. These are the pre-(new-investment) equity holders.
+def lowest(cash, upto=36):
+    lo = min(cash[:upto]); return lo, cash.index(lo) + 1
+
+def roundup(x, step=50000):
+    return int(math.ceil(x / step) * step)
+
+def irr(cf):
+    roots = np.roots(cf[::-1])
+    real = [r.real for r in roots if abs(r.imag) < 1e-6 and r.real > 0]
+    if not real: return float("nan")
+    rate = min(real, key=lambda r: abs(r - 1.0)); return 1.0 / rate - 1.0
+
+# ============================================================ SCENARIO A — FULL BUDGET FOR EQUITY
+_rawA = simulate(dividends=False)
+NEED_A_RAW, NEED_A_MONTH = lowest(_rawA["cash"])
+NEED_A_RAW = -NEED_A_RAW
+CONTINGENCY = 0.10
+BUFFER_A = 150000
+BUDGET_A = roundup(NEED_A_RAW * (1 + CONTINGENCY) + BUFFER_A)
+SIM_A = simulate(funding=dict(type="equity", amount=BUDGET_A, month=0))
+PA = SIM_A["P"]
+CASH_A_LOW, CASH_A_LOW_M = lowest(SIM_A["cash"], 60)
+
+USE_OF_FUNDS = [
+    ["Order working capital (Vestwoods, freight, Egypt duties; Year 1 prepaid)", 0],
+    ["Showrooms, warehouse, IT & display set-up", sum(s[1] for s in SETUP[:4])],
+    ["After-sales unit: van, tools, spare-parts stock", sum(s[1] for s in SETUP[4:])],
+    ["Marketing launch & first exhibition (first 6 months)", MARKETING[0] / 2],
+    ["Operating runway (first 3 months: Egypt team, export desk, service team)",
+     (EGYPT_CORE_OPEX[0] + EXPORT_DESK[0] + SERVICE_COST[0]) / 4],
+    ["Contingency (10%) & safety cushion", 0],
+]
+USE_OF_FUNDS[0][1] = round(NEED_A_RAW) - sum(v for _, v in USE_OF_FUNDS[1:5])
+USE_OF_FUNDS[-1][1] = BUDGET_A - round(NEED_A_RAW)
+USE_OF_FUNDS = [(n, round(v)) for n, v in USE_OF_FUNDS]
+
+GROUP_NP_Y2_A = PA["group_np"][1]
+PRE_MONEY_COST = FOUNDERS_INVESTED                                 # what the founders have put in
+PRE_MONEY_EARN = round(4 * GROUP_NP_Y2_A, -4)                      # 4x Year-2 project profit after tax
+PRE_MONEY_REC = round((PRE_MONEY_COST + PRE_MONEY_EARN) / 2, -4)   # suggested: midpoint of the two
+def share_for(pre, inv=BUDGET_A): return inv / (pre + inv)
+SHARE_COST, SHARE_EARN, SHARE_REC = share_for(PRE_MONEY_COST), share_for(PRE_MONEY_EARN), share_for(PRE_MONEY_REC)
+TERMINAL_MULTIPLE = 5
+
+def equity_returns(share, inv=BUDGET_A, P=PA):
+    divs = P["dividends_paid"]                                     # profit of year y paid in year y+1
+    cf = [-inv] + [share * (divs[y - 1] if y >= 1 else 0) for y in range(5)]
+    exit_v = share * TERMINAL_MULTIPLE * P["group_np"][4]
+    cf[5] += exit_v
+    return dict(cf=cf, irr=irr(cf), moic=sum(cf[1:]) / inv, exit=exit_v, divs=sum(cf[1:]) - exit_v)
+RET_A = {k: equity_returns(s) for k, s in (("cost", SHARE_COST), ("earn", SHARE_EARN), ("rec", SHARE_REC))}
+
 PARTNERS = [
-    ("OjOMoney — runs all sales (revised to 15%)", 0.15),
+    ("OjOMoney — runs all sales (12–15%, modelled 15%)", 0.15),
     ("Mahmoud Sherif", 0.10),
     ("Mohamad Higazi", 0.10),
     ("Nour Al Agha / founding partner", 0.65),
 ]
-assert abs(sum(p[1] for p in PARTNERS) - 1.0) < 1e-9
 
-def partner_profit(share):
-    """Partner's share of Egypt net profit (after tax) across the 5 years."""
-    return [round(EGYPT_NP[i] * share, 0) for i in range(5)]
+# ============================================================ SCENARIO B — ORDER FINANCE (10% / 6 months)
+# The investor funds the cost of orders NORCO cannot cover from its own sales; the partners fund the
+# one-time set-up. Return: 10% every 6 months (20% a year); capital returned at the end of Year 2.
+_rawB = simulate(setup=False, dividends=False)
+NEED_B_RAW, NEED_B_MONTH = lowest(_rawB["cash"])
+NEED_B_RAW = -NEED_B_RAW
+FACILITY_B = roundup(NEED_B_RAW * (1 + CONTINGENCY) + 100000)
+REPAY_B = 24
+SIM_B = simulate(setup=True, funding=dict(type="tf", amount=FACILITY_B, month=0, repay_month=REPAY_B,
+                                          partner=SETUP_TOTAL))
+PB = SIM_B["P"]
+CASH_B_LOW, CASH_B_LOW_M = lowest(SIM_B["cash"], 60)
+PARTNER_SETUP_B = SETUP_TOTAL
+TF_RETURN_TOTAL = FACILITY_B * 0.10 * (REPAY_B // 6)
+ORDER_COST_UAE = {"1 container": CIF_PC * UAE_PRICE_FACTOR + IMPORT_PC,
+                  "1 order (3 containers)": 3 * (CIF_PC * UAE_PRICE_FACTOR + IMPORT_PC)}
 
-# ===================================================== INVESTOR — OPTION A (EQUITY)
-# Illustrative post-money valuation of NORCO Egypt at ~5x its Year-2 after-tax profit.
-VAL_MULTIPLES = [4, 5, 6]
-GROUP_NP_SS = EGYPT_NP[1]                               # NORCO Egypt, Year 2 (full run-rate)
-VALUATION_POST = round(5 * GROUP_NP_SS, -5)
-EQUITY_TICKETS = [500000, 750000, 1000000]
-def equity_pct(amount):      return amount / VALUATION_POST
-TERMINAL_MULTIPLE = 5                                   # x Year-5 after-tax profit
+# ============================================================ SENSITIVITY
+def _price_sens():
+    rows = []
+    for cut in (0.0, 0.10, 0.20, 0.30):
+        s = simulate(funding=dict(type="equity", amount=BUDGET_A), price_factor=1 - cut)
+        rows.append((cut, s["P"]["egypt_np"][1], sum(s["P"]["group_np"]), lowest(s["cash"], 60)[0]))
+    return rows
+def _volume_sens():
+    rows = []
+    for v in (0.8, 0.9, 1.0, 1.1):
+        plan = [EGY_PLAN[0]] + [c * v for c in EGY_PLAN[1:]]
+        s = simulate(funding=dict(type="equity", amount=BUDGET_A), egy_plan=plan)
+        rows.append((v, s["P"]["egypt_np"][1], sum(s["P"]["group_np"])))
+    return rows
+SENS_PRICE = _price_sens()
+SENS_VOLUME = _volume_sens()
+BREAKEVEN_PRICE_CUT = PA["egypt_ebt"][1] / PA["net_revenue"][1]
 
-def equity_return(amount):
-    """IRR/MOIC for an equity ticket: share of Egypt after-tax profit each year
-    (100% payout), plus sale of the stake at 5x Year-5 profit."""
-    pct = amount / VALUATION_POST
-    div = [0.0] + [round(EGYPT_NP[i] * pct, 0) for i in range(5)]
-    terminal = round(EGYPT_NP[4] * TERMINAL_MULTIPLE * pct, 0)
-    cf = [-amount, div[1], div[2], div[3], div[4], div[5] + terminal]
-    irr = _irr(cf)
-    moic = sum(max(x, 0) for x in cf[1:]) / amount
-    return {"pct": pct, "div": div, "terminal": terminal, "cf": cf, "irr": irr, "moic": moic}
+# ============================================================ MARKET PRICE RESEARCH (Egypt, Nov–Dec 2026)
+MARKET_PRICES = [   # (class, product, capacity, EGP, seller, date)
+    ("5 kWh battery", "Eastman ES51.2-100BS", "5.1 kWh", 45000, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("5 kWh battery", "Dyness DL5.0C", "5.12 kWh", 48235, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("5 kWh battery", "Felicity FLA48100", "5.12 kWh", 50200, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("5 kWh battery", "MUST LP16-48100", "5.12 kWh", 50650, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("5 kWh battery", "Delta LP48100", "4.8 kWh", 49500, "Solar Market Egypt", "Dec 2026"),
+    ("5 kWh battery", "ETA 48V-100Ah", "4.8 kWh", 63000, "Power Shop EG", "Dec 2026"),
+    ("10 kWh battery", "Felicity FLA48200", "10 kWh", 95260, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("10 kWh battery", "MUST LP16-48200", "10.24 kWh", 98950, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("10 kWh battery", "Dyness Powerbox G2", "10.24 kWh", 102355, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("10 kWh battery", "ETA 48V-200Ah", "9.6 kWh", 116000, "Power Shop EG", "Dec 2026"),
+    ("15–16 kWh battery", "Felicity FLA48300", "15 kWh", 129500, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("15–16 kWh battery", "MUST LP21-48300", "15.36 kWh", 130000, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("15–16 kWh battery", "Felicity FLB48314", "16 kWh", 137000, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("Hybrid inverter 6–8 kW", "Hoymiles HIS-8L-G3S", "8 kW 1-ph", 57778, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("Hybrid inverter 6–8 kW", "MUST PH11-8KL1", "8 kW 1-ph", 78345, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("Hybrid inverter 20 kW", "Solis S6-EH3P20K-H", "20 kW 3-ph", 140556, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("Hybrid inverter 20 kW", "Felicity IVGM20KLP3G1", "20 kW 3-ph", 148000, "Ultra Solar Egypt", "27 Nov 2026"),
+    ("Hybrid inverter 50 kW", "Solis S6-EH3P50K-H", "50 kW 3-ph", 327967, "Ultra Solar Egypt", "27 Nov 2026"),
+]
+INSTALL_DELIVERY_EGP = 14000
+PRICE_COMPARE = [   # (NORCO model, class, NORCO cash-client EGP, includes install?, market low, market high)
+    ("VE51100L 5.12 kWh", "5 kWh battery", 118000, True, 45000, 50650),
+    ("VE51200L 10.24 kWh", "10 kWh battery", 176950, True, 95260, 102355),
+    ("VE51314L 16.07 kWh", "15–16 kWh battery", 227450, True, 129500, 137000),
+    ("HEH-S6KB3-LV 6 kW", "Hybrid inverter 6–8 kW", 76200, True, 57778, 78345),
+    ("VEH-T20KA3-LV 20 kW", "Hybrid inverter 20 kW", 286850, True, 140556, 148000),
+    ("S6-EH3P50K-H 50 kW (not in current order)", "Hybrid inverter 50 kW", 554000, False, 327967, 327967),
+]
+def compare_ratio(row):
+    norco = row[2] - (INSTALL_DELIVERY_EGP if row[3] else 0)
+    mid = (row[4] + row[5]) / 2
+    return norco, norco / mid
 
-def _irr(cf):
-    roots = np.roots(cf[::-1])
-    real = [r.real for r in roots if abs(r.imag) < 1e-6 and r.real > 0]
-    if not real:
-        return float("nan")
-    rate = min(real, key=lambda r: abs(r - 1.0))
-    return 1.0 / rate - 1.0
-
-# ===================================================== INVESTOR — OPTION B (TRADE FINANCE)
-# "Rashed Al Yafi" style: fund the import orders; 10% on capital at 6 months,
-# 20% at 12 months, capital returned at the end of each cycle (or rolled).
-TF_RATE_6MO = 0.10
-TF_RATE_12MO = 0.20
-TF_TICKETS = [250000, 500000, 750000, 1000000]
-def tf_return(amount):
-    return {"amount": amount, "r6": round(amount * TF_RATE_6MO, 0), "r12": round(amount * TF_RATE_12MO, 0)}
-
-# ===================================================== PRICE LIST (v11, EGP incl VAT)
-# code, product, spec, cash(EGP), wholesale(EGP), retail(EGP), installed, in_order
+# ============================================================ PRICE LIST (v11, EGP incl VAT)
 PRICE_LIST = [
     ("VW002", "VE51100L", "5.12 kWh", 118000, 126900, 155750, "Yes", "Yes"),
     ("VW003", "VE51200L", "10.24 kWh", 176950, 190300, 233550, "Yes", "Yes"),
@@ -270,44 +446,55 @@ PRICE_LIST = [
     ("VW007", "VEP500W", "RESCUBE 0.5kW / 1kWh", 24350, 28400, 32100, "No", "Yes"),
     ("VW008", "VEP1K20", "RESCUBE 1kW / 2kWh", 52500, 58600, 69250, "No", "Yes"),
 ]
-
 CHANNEL_MIX = [("Cash clients (multi-branch)", 0.65, 0.08),
                ("Wholesale (PDCs <=60 days)", 0.10, 0.12),
-               ("NORCO retail (installed)", 0.25, 0.35)]   # name, unit share, margin/premium
+               ("NORCO retail (installed)", 0.25, 0.35)]
 
-# ===================================================== COMPETITIVE SET
-BATTERY_COMPETITORS = [
-    ("Vestwoods (NORCO)", "VE51100L 5.12 kWh", 1815, 5.12, "Haier-backed; Cairo service + installed", "Challenger, installed & serviced"),
-    ("Pylontech", "US5000 4.8 kWh", 1850, 4.8, "Tier-1; box only", "Premium, no local install"),
-    ("Huawei", "LUNA2000-5 5 kWh", 2300, 5.0, "Tier-1 premium", "Premium, bundled only"),
-    ("Deye", "SE-G5.1 5.12 kWh", 1550, 5.12, "Mid-tier; box only", "Price-led, no service"),
-    ("Growatt", "ARK 5.12 kWh", 1600, 5.12, "Mid-tier; box only", "Price-led, no service"),
-    ("Grey-market imports", "unbranded 5.12 kWh", 1150, 5.12, "None", "No warranty, no service"),
+STAFF_PLAN = [  # role, start, monthly gross, Y1..Y5 headcount
+    ("CEO, NORCO Egypt (also cash-client accounts)", "Jan-27", "EGP 100,000", [1, 1, 1, 1, 1]),
+    ("Showroom manager — 6th October", "Jan-27", "EGP 12,000", [1, 1, 1, 1, 1]),
+    ("Showroom manager — 5th Settlement", "Jan-27", "EGP 18,000", [1, 1, 1, 1, 1]),
+    ("Executive assistant", "Jan-27", "EGP 18,000", [1, 1, 1, 1, 1]),
+    ("Accountant (ETA e-invoicing, VAT)", "Jan-27", "EGP 15,000", [1, 1, 2, 2, 2]),
+    ("Sales executive", "Jan-27", "EGP 10,000", [1, 2, 3, 3, 4]),
+    ("Warehouse & logistics coordinator", "Jan-28", "EGP 12,000", [0, 1, 1, 2, 2]),
+    ("Key-account manager (C&I, telecom)", "Jan-30", "EGP 25,000", [0, 0, 0, 1, 1]),
+    ("Service technicians (after-sales unit)", "Jan-27", "EGP 15,000", TECHS),
+    ("Service supervisor", "Jan-28", "EGP 25,000", SUPERVISOR),
+    ("Export coordinator (NOR CO UAE)", "Mar-27", "AED 9,000", [1, 1, 1, 1, 1]),
 ]
-# Vestwoods price above: cash-client installed EGP 118,000 / 65 = ~1,815 USD incl. VAT & install
 
-# ===================================================== BRAND
 BRAND = {
     "navy": "#0f2942", "teal": "#0f6e6a", "gold": "#c8892a",
     "blue": "#2a78d6", "aqua": "#1baf7a", "yellow": "#eda100", "orange": "#eb6834",
     "ink": "#1a1a19", "muted": "#5c5b57", "grid": "#e6e6e2", "surface": "#ffffff",
 }
 
-# ===================================================== SELF-CHECK
+# ============================================================ SELF-CHECK
 if __name__ == "__main__":
-    # per-order economics tie to the v11 Annual Plan (6 orders/yr)
     assert abs(6 * ORD["net_revenue"] - 10470749.67) < 2
     assert abs(6 * ORD["gross_contrib"] - 2231556.64) < 2
-    assert abs(CIF_PC*3 + IMPORT_PC*3 + MARKUP_PC*3 + INV_ALLOW_PC*3 + UAE_RUN_PC*3 - ORD["landed_cogs"]) < 2
-    print("Containers ordered:", CONT_ORDERED, "sold:", CONT_SOLD)
-    print("Revenue :", [round(x) for x in REV], "5yr", round(REV_5YR))
-    print("Egypt NP:", EGYPT_NP, "| UAE NP:", UAE_NP)
-    print("Group NP:", GROUP_NP, "5yr", round(GROUP_5YR))
-    print("Funding need base", FUNDING_NEED_BASE, "month", FUNDING_NEED_MONTH+1, "| stress", FUNDING_NEED_STRESS)
-    print("Cash year-end:", CASH_YEAR_END, "low", CASH_LOW, "month", CASH_LOW_MONTH, "| dividends", DIVIDENDS_PAID)
-    print("TF capital can be repaid from year:", TF_REPAY_FROM)
-    print("Valuation:", VALUATION_POST)
-    for a in EQUITY_TICKETS:
-        r = equity_return(a)
-        print(f"  Equity ${a:,} -> {r['pct']*100:.1f}%  IRR {r['irr']*100:.1f}%  MOIC {r['moic']:.2f}x")
+    assert abs((CIF_PC + IMPORT_PC + MARKUP_PC + INV_ALLOW_PC + UAE_RUN_PC) * 3 - ORD["landed_cogs"]) < 2
+    k = lambda xs: [round(x / 1000) for x in xs]
+    print("Founders invested:", PRE_OP_TOTAL, "+", FIRST_ORDER_UAE_PRICE, "+", FIRST_ORDER_CUSTOMS, "=",
+          FOUNDERS_INVESTED, "| first order containers", FIRST_CONT)
+    print("Egypt containers ordered", PA["cont_ordered"], "sold", [round(x, 1) for x in PA["cont_sold"]])
+    for m in EXPORT:
+        print(f"  {m:8s} cont {PA['exp_cont'][m]}  rev/cont {EXPORT[m]['rev_pc']:,.0f}  rev(k) {k(PA['exp_rev'][m])}")
+    print("Group revenue (k):", k(PA["group_revenue"]), "5yr", round(sum(PA["group_revenue"]) / 1e6, 2), "M")
+    print("Egypt NP (k):", k(PA["egypt_np"]), "| UAE NP (k):", k(PA["uae_np"]))
+    print("Group NP (k):", k(PA["group_np"]), "5yr", round(sum(PA["group_np"]) / 1e6, 2), "M")
+    print("Service rev (k):", k(PA["service_rev"]), "cost (k):", k(PA["service_cost"]), "AMC", PA["amc_contracts"])
+    print(f"Scenario A: raw need {NEED_A_RAW:,.0f} (m{NEED_A_MONTH}) -> budget {BUDGET_A:,}; low cash {CASH_A_LOW:,.0f} m{CASH_A_LOW_M}")
+    print("  Use of funds:", [(n[:28], v) for n, v in USE_OF_FUNDS])
+    print(f"  Pre-money cost {PRE_MONEY_COST:,}  earn {PRE_MONEY_EARN:,}  rec {PRE_MONEY_REC:,}")
+    for key, s in (("cost", SHARE_COST), ("earn", SHARE_EARN), ("rec", SHARE_REC)):
+        r = RET_A[key]; print(f"  share[{key}] {s*100:.1f}%  IRR {r['irr']*100:.1f}%  MOIC {r['moic']:.2f}x")
+    print("  dividends paid (k):", k(PA["dividends_paid"]), "cash YE (k):", k([SIM_A['cash'][12*y+11] for y in range(5)]))
+    print(f"Scenario B: raw need {NEED_B_RAW:,.0f} (m{NEED_B_MONTH}) -> facility {FACILITY_B:,}; low {CASH_B_LOW:,.0f} m{CASH_B_LOW_M}; return {TF_RETURN_TOTAL:,}")
+    print("  Group NP B (k):", k(PB["group_np"]))
+    print("Price sens:", [(c, round(e), round(g), round(l)) for c, e, g, l in SENS_PRICE])
+    print("Breakeven price cut (Egypt Y2):", round(BREAKEVEN_PRICE_CUT * 100, 1), "%")
+    print("Volume sens:", [(v, round(e), round(g)) for v, e, g in SENS_VOLUME])
+    for r in PRICE_COMPARE: print("  compare", r[0], [round(x, 2) for x in compare_ratio(r)])
     print("OK")
