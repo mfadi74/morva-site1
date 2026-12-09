@@ -180,7 +180,7 @@ def chart_scenarios():
         ax.text(i - w/2, cumA[i] + 120_000, m(cumA[i]) if cumA[i] else "—", ha="center", fontsize=9.5, color=B["navy"], fontweight="bold")
         ax.text(i + w/2, cumB[i] + 120_000, m(cumB[i]), ha="center", fontsize=9.5, color=B["teal"], fontweight="bold")
     ax.set_xticks(x); ax.set_xticklabels(YRS)
-    style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.0f}M" if v else "0"))
+    style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M" if v else "0"))
     ax.set_ylim(0, max(cumA) * 1.18)
     title(ax, "What each investor receives (cumulative, before return of capital)",
           f"USD · Scenario A IRR {M.RET_A['rec']['irr']*100:.0f}% · Scenario B 20% a year, capital returned at month 24")

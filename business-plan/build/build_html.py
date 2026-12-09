@@ -66,7 +66,7 @@ val_rows = "".join([
 tf_rows = "".join(tr(["$" + k(a), k(a * 0.1), k(a * 0.2)]) for a in (250000, 500000, 750000, M.FACILITY_B))
 preop_rows = "".join([
     tr(["Spending before launch (showroom, licences, staff, branding)", k(M.PRE_OP_TOTAL)]),
-    tr([f"First shipment at UAE price ($400,000 × 1.025 × 1.25)", k(M.FIRST_ORDER_UAE_PRICE)]),
+    tr([f"First shipment at UAE price (${M.FIRST_ORDER_CIF:,} factory CIF + 35%)", k(M.FIRST_ORDER_UAE_PRICE)]),
     tr(["Customs & handling, first shipment", k(M.FIRST_ORDER_CUSTOMS)]),
     tr(["Founders' invested capital", k(M.FOUNDERS_INVESTED)], "tot"),
 ])

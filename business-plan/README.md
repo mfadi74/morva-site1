@@ -7,7 +7,7 @@ L.L.C. (UAE, Meydan Free Zone), which supplies Egypt and sells wholesale to Suda
 **Sources, in order of precedence:** the founder's v11 pricing & cost model (Dec 2026); the founder's Dec 2026
 instructions (OjOMoney 12–15%, first shipment, USD 57,000 customs, Scenarios A and B); the earlier V4 plan and
 models (pre-operation investment, export markets and terms, supplier credit, cash-flow layout); the founder's
-July 2026 export container counts.
+Dec 2026 instructions on staffing, first order, order cadence and export start.
 
 ## Deliverables
 
@@ -20,21 +20,24 @@ July 2026 export container counts.
 
 ## Headline numbers (Scenario A)
 
-- Founders' invested capital **USD 584,017** = pre-op 14,517 + first shipment at UAE price 512,500 (USD 400,000 × 1.025 × 1.25) + customs & handling 57,000.
-- Revenue **$6.7M → $24.5M** a year (**$84.5M** over 5 years); net profit after tax **$20.4M**.
-- Funding need (lowest cash, no outside money): **USD 792,058** in month 9.
+- Founders' invested capital **USD 471,009** = pre-op 14,517 + first shipment at UAE price 399,492 (USD 295,920 factory price CIF + 35%) + customs & handling 57,000.
+- Egypt orders every 3 months: 2 containers in 2027 rising to 4 by 2030 (containers ordered 7.1, 12.0, 14.0, 16.0, 16.0).
+- Sudan, Algeria, Libya from 2028: 2 containers every 3 months each (24 a year).
+- Staff: CEO USD 6,000, CFO 4,000, Sales Manager 2,500, Operations Manager 2,500 a month + Egypt team (14 people in 2027; USD 207,404 a year).
+- Revenue **$3.3M → $17.9M** a year (**$68.7M** over 5 years); net profit after tax **$15.4M**.
+- Funding need (lowest cash, no outside money): **USD 464,338** in month 7.
 
 ## Scenarios
 
-- **A — full budget USD 1,050,000 for a share of the project.** Suggested pre-money USD 7,580,000.0 (midpoint of cost basis 584,017 and 4× 2028 profit 14,580,000.0) → **12.2%**; 44% IRR, 5.1×. Includes the after-sales unit (feasible, profitable from Year 2).
-- **B — order finance USD 900,000:** 10% after 6 months, 20% after a year (USD 360,000 over 24 months), capital returned month 24; partners fund the USD 83,300 set-up.
+- **A — full budget USD 700,000 for a share of the project.** Suggested pre-money USD 6,180,000.0 (midpoint of cost basis 471,009 and 4× 2028 profit 11,890,000.0) → **10.2%**; 40% IRR, 4.6×. Includes the after-sales unit (feasible, profitable from Year 2).
+- **B — order finance USD 550,000:** 10% after 6 months, 20% after a year (USD 220,000 over 24 months), capital returned month 24; partners fund the USD 83,300 set-up.
 
 ## Important finding — market prices
 
 Egypt prices collected online and on social media (Ultra Solar Egypt list 27 Nov 2026, Solar Market Egypt, Power
 Shop EG) show NORCO's v11 battery and 20 kW inverter prices at **about 1.6–2.2× comparable products** even after
 removing installation and delivery. The plan keeps v11 prices; Egypt profit reaches zero at a price cut of about
-20%. Cost and pricing actions are in Section 5.3 of the plan.
+17%. Cost and pricing actions are in Section 5.3 of the plan.
 
 ## Rebuilding
 

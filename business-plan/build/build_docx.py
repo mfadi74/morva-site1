@@ -194,12 +194,12 @@ h1("1", "Executive Summary")
 para("NORCO imports Vestwoods (Haier Energy) lithium batteries, hybrid inverters and all-in-one power units. "
      "NOR CO General Trading L.L.C. (Dubai, Meydan Free Zone) buys from Vestwoods. NORCO Egypt sells in Egypt, "
      "installed and delivered, to multi-branch cash clients, wholesale dealers and its own showrooms. NOR CO UAE "
-     "also sells wholesale to buyers in Sudan, Algeria and Libya.", space_after=6)
+     "will sell wholesale to buyers in Sudan, Algeria and Libya from 2028.", space_after=6)
 para(f"The founders have already put USD {K(M.FOUNDERS_INVESTED)} into the business. That covers "
      f"USD {K(M.PRE_OP_TOTAL)} of set-up spending before launch, the first shipment of USD {K(M.FIRST_ORDER_USD)} "
      f"(USD {K(M.FIRST_ORDER_UAE_PRICE)} at the UAE price) and USD {K(M.FIRST_ORDER_CUSTOMS)} of customs and handling. "
      f"A month-by-month cash plan shows the full project needs about USD {K(M.NEED_A_RAW)} of outside money at its "
-     f"lowest point (September 2027). This plan asks for USD {K(M.BUDGET_A)}, which includes a 10% contingency "
+     f"lowest point ({M.MONTHS_Y1[M.NEED_A_MONTH-1].replace('-27', ' 2027')}). This plan asks for USD {K(M.BUDGET_A)}, which includes a 10% contingency "
      "and a cash cushion.", space_after=8)
 kpi_band([(KM(sum(PA["group_revenue"])), "5-YEAR REVENUE"), (KM(sum(PA["group_np"])), "5-YEAR NET PROFIT"),
           (KK(M.FOUNDERS_INVESTED), "ALREADY INVESTED BY FOUNDERS"), (MM(M.BUDGET_A), "FULL BUDGET (SCENARIO A)")])
@@ -252,7 +252,7 @@ table(["Item", "Status"], [
     ["Showroom — 6th October City", "Renovated, furnished and trading; lease June 2026 – June 2028 at EGP 10,000 a month"],
     ["Showroom & warehouse — 5th Settlement", "Planned; fit-out in the Year-1 budget"],
     ["Legal", "Egypt company registered, import permits issued; UAE licence (Meydan Free Zone) active"],
-    ["First shipment", f"Purchased for USD {K(M.FIRST_ORDER_USD)} (PO NORCO-IC-2026-001), about 1.5 containers of stock"],
+    ["First shipment", f"Purchased for USD {K(M.FIRST_ORDER_USD)} (PO NORCO-IC-2026-001) at factory price CIF, about 1.1 containers of stock"],
     ["Brand & web", "Logo, stationery and norcotrading.com live"],
 ], widths=[2.2, 4.4], align_right_from=9, font_size=9.5)
 
@@ -268,12 +268,12 @@ rows.append(["Subtotal — spent before launch", "", "", K(M.PRE_OP_TOTAL)])
 table(["Item", "Date", "Original amount", "USD"], rows, widths=[3.4, 1.0, 1.3, 0.9], align_right_from=3, font_size=8.5, total_row=True)
 table(["Founders' invested capital", "USD"], [
     ["Spending before launch (above)", K(M.PRE_OP_TOTAL)],
-    [f"First shipment at the UAE price (USD {K(M.FIRST_ORDER_USD)} × 1.025 × 1.25)", K(M.FIRST_ORDER_UAE_PRICE)],
+    [f"First shipment at the UAE price (USD {K(M.FIRST_ORDER_CIF)} factory price CIF + 35%)", K(M.FIRST_ORDER_UAE_PRICE)],
     ["Customs and handling, first shipment", K(M.FIRST_ORDER_CUSTOMS)],
     ["Total founders' invested capital", K(M.FOUNDERS_INVESTED)],
 ], widths=[5.2, 1.4], total_row=True)
-para("The first shipment is valued at the UAE price because that is what NORCO Egypt pays NOR CO UAE for every "
-     "order (v11). If the USD 400,000 was already the UAE price, the total falls to USD 471,517.", 9, False, MUTED, italic=True)
+para("The first shipment is valued at the UAE price: factory price CIF plus 35% for the UAE costs, mark-up, investor "
+     "allowance and UAE VAT. This matches what NORCO Egypt pays NOR CO UAE for every order (v11).", 9, False, MUTED, italic=True)
 
 # =====================================================================
 # 4. MARKET ANALYSIS
@@ -284,11 +284,11 @@ bullet([("Egypt — ", True), ("the power cuts of 2023–24 and the national pus
         "created steady demand for batteries from homes, shops, solar users and businesses with many branches.", False)])
 cfgS, cfgA, cfgL = M.EXPORT["Sudan"], M.EXPORT["Algeria"], M.EXPORT["Libya"]
 bullet([("Sudan — ", True), (f"committed buyer; orders when stock reaches NORCO's warehouse; {cfgS['terms']}. "
-        f"Containers {'/'.join(str(x) for x in cfgS['cont'])} a year; gross margin {P0(cfgS['gm'])}.", False)])
+        f"From 2028: 2 containers every 3 months (8 a year); gross margin {P0(cfgS['gm'])}.", False)])
 bullet([("Algeria — ", True), (f"agency under negotiation with an Algerian importer; {cfgA['terms']}. "
-        f"Containers {'/'.join(str(x) for x in cfgA['cont'])}; margin {P0(cfgA['gm'])}.", False)])
+        f"From 2028: 2 containers every 3 months; margin {P0(cfgA['gm'])}.", False)])
 bullet([("Libya — ", True), (f"distributors in Tripoli and Benghazi from Year 2; {cfgL['terms']}. "
-        f"Containers {'/'.join(str(x) for x in cfgL['cont'])}; margin {P0(cfgL['gm'])}.", False)])
+        f"From 2028: 2 containers every 3 months; margin {P0(cfgL['gm'])}.", False)])
 h2("SWOT")
 table(["Strengths", "Weaknesses"], [
     ["Haier Energy brand; installed, delivered and serviced; founders invested; showroom trading; committed Sudan buyer; sales partner paid from profit",
@@ -326,7 +326,7 @@ para(f"NORCO's landed cost for the 5.12 kWh battery is USD 1,122 "
 h2("5.3 Actions before scaling")
 for b in [
     "Negotiate Vestwoods FOB prices against Felicity and Dyness benchmarks, starting with the 5 kWh and 10 kWh batteries.",
-    "Review the UAE price layers on Egypt sales (15% mark-up + 10% investor allowance + 2.5% costs). With only USD 0.9–1.05M of outside money, the 10% allowance is not fully needed.",
+    f"Review the UAE price layers on Egypt sales (15% mark-up + 10% investor allowance + 2.5% costs). With only USD {M.FACILITY_B/1e3:,.0f}–{M.BUDGET_A/1e3:,.0f}K of outside money, the 10% allowance is not fully needed.",
     "Price in EGP at a planning rate closer to the bank rate (about 54 in November 2026) plus a smaller buffer than 65.",
     "Lead with cash clients and C&I/telecom projects, where installation, service and one supplier matter more than box price.",
     "Test real prices in Year 1: track win/loss against Felicity, Dyness and MUST quotes for every lead.",
@@ -337,7 +337,7 @@ for b in [
 # 6. PRODUCTS & CHANNELS
 # =====================================================================
 h1("6", "Products, Pricing & Sales Channels")
-para("Each regular order holds the seven products below (three containers of 372 units). Prices in EGP, including 14% VAT; "
+para("Each order holds the seven products below (2 to 4 containers of 372 units, same mix). Prices in EGP, including 14% VAT; "
      "installed prices include EGP 12,500 installation and EGP 1,500 delivery.", space_after=6)
 table(["Code", "Product", "Spec", "Cash clients", "Wholesale", "Retail"],
       [[c_, p_, s_, K(a), K(b), K(r__)] for c_, p_, s_, a, b, r__, _, _ in M.PRICE_LIST],
@@ -402,15 +402,15 @@ para("Rule: every post and advert is reviewed by Fadi before publishing, and no 
 doc.add_page_break()
 h1("8", "Operations, Supply Chain & Supplier Terms")
 table(["Step", "What happens", "Timing"], [
-    ["1. Order", "NOR CO UAE orders from Vestwoods; Egypt orders every 2 months (1.5 → 3 containers in Year 1)", "Month 0"],
+    ["1. Order", "NOR CO UAE orders from Vestwoods every 3 months: 2 containers in 2027, rising to 4 by 2030", "Month 0"],
     ["2. Shipping", "China to Alexandria (exports to Port Sudan / Algeria / Libya); USD 9,300 freight per container", "Months 0–2"],
     ["3. Customs", "Duty 8.77%, advance tax 1%, importer's commission 2.5%, handling EGP 100,000 per container", "Month 2"],
     ["4. Sales", "Installed and delivered to cash clients, dealers and retail customers", "Months 2–5"],
-    ["5. Next order", "Money from sales pays for the next order", "Every 2 months"],
+    ["5. Next order", "Money from sales pays for the next order", "Every 3 months"],
 ], widths=[1.1, 4.4, 1.1], align_right_from=9, font_size=9)
 h2("Supplier terms")
 table(["Period", "Terms", "Effect on cash"], [
-    ["Year 1 (2027)", "100% paid at order", "Funding need peaks in month 9"],
+    [f"Year 1 (2027)", "100% paid at order", f"Funding need peaks in month {M.NEED_A_MONTH}"],
     ["From month 13", "10% at order + 90% three months later (Vestwoods / Sinosure)", "Releases about 90% of order money for three months; growth funds itself"],
 ], widths=[1.3, 2.8, 2.5], align_right_from=9, font_size=9)
 para(f"Of each order's USD {K(M.LANDED_PER_ORDER)} landed cost, only USD {K(M.CASH_OUT_PER_ORDER)} leaves NORCO "
@@ -442,9 +442,11 @@ para(f"Feasible: start-up costs are USD 40,000 (van, tools, spare parts), the ru
 h1("10", "Staffing Plan")
 table(["Role", "Start", "Monthly gross", "Y1", "Y2", "Y3", "Y4", "Y5"],
       [[r_[0], r_[1], r_[2], *[str(x) for x in r_[3]]] for r_ in M.STAFF_PLAN] +
-      [["Total headcount", "", "", *[str(sum(r_[3][i] for r_ in M.STAFF_PLAN)) for i in range(5)]]],
+      [["Total headcount", "", "", *[str(sum(r_[3][i] for r_ in M.STAFF_PLAN)) for i in range(5)]],
+       ["Annual staff cost (USD 000)", "", "", *[f"{v/1000:,.0f}" for v in M.STAFF_COST_TOTAL]]],
       widths=[2.6, 0.6, 0.95, 0.49, 0.49, 0.49, 0.49, 0.49], align_right_from=3, total_row=True, font_size=8.5)
-para("Sales are run by OjOMoney, paid from its profit share, so there are no sales commissions. Installation is "
+para("OjOMoney leads sales as a partner paid from its profit share, working with NORCO's Sales Manager; there are no sales commissions. "
+     "Management salaries are in USD and treated as total cost; Egypt salaries include 18.75% employer social insurance. Installation is "
      "subcontracted at EGP 12,500 per installed unit (included in the order economics).", 9, False, MUTED, italic=True)
 
 # =====================================================================
@@ -538,7 +540,7 @@ h1("13", "Investment Scenarios")
 h2(f"Scenario A — full budget (USD {K(M.BUDGET_A)}) for a share of the project")
 para("The investor provides the whole budget for the Haier Energy project: Egypt, Sudan, Algeria and Libya, the "
      "after-sales unit, marketing and set-up. In return they get a share of the project. The share depends on how the "
-     "project is valued before the investment. The founders' USD 584,017 is counted in that value, which raises the "
+     f"project is valued before the investment. The founders' USD {K(M.FOUNDERS_INVESTED)} is counted in that value, which raises the "
      "founders' side.", space_after=6)
 table(["Valuation method", "Value before investment", "Investor share", "IRR", "Multiple"], [
     ["1. Cost — what the founders have put in", K(M.PRE_MONEY_COST), P(M.SHARE_COST), P0(M.RET_A['cost']['irr']), f"{M.RET_A['cost']['moic']:.1f}×"],
@@ -599,17 +601,17 @@ table(["Risk", "Impact", "How it is managed"], [
 h1("15", "Roadmap & Next Steps")
 table(["When", "Milestone"], [
     ["Dec 2026 – Jan 2027", "Investor chooses Scenario A or B; term sheet; OjOMoney partnership signed; first shipment arrives"],
-    ["Q1 2027", "Money received; second order placed; installer programme and digital campaigns live; Sudan first containers"],
+    ["Q1 2027", "Money received; second order (2 containers) placed; installer programme and digital campaigns live"],
     ["Q2 2027", "5th Settlement showroom opens; first exhibition; first multi-branch client roll-outs"],
-    ["Q3 2027", "Lowest cash point (Sep); Algeria first LC orders; after-sales unit fully staffed"],
+    ["Q3 2027", f"Lowest cash point ({M.MONTHS_Y1[M.NEED_A_MONTH-1]}); export agreements signed with Sudan, Algeria and Libya buyers"],
     ["Q4 2027", "Second exhibition; maintenance-contract campaign; Vestwoods credit terms agreed for 2028"],
-    ["2028", "3 containers every 2 months in Egypt; Libya launch; Scenario B capital repaid at month 24"],
-    ["2029–2031", "Egypt 21 → 27 containers a year; exports 15 → 26 containers; service unit scales with the installed base"],
+    ["2028", "Egypt 3 containers every 3 months; exports start: 2 containers every 3 months to each of Sudan, Algeria, Libya; Scenario B capital repaid at month 24"],
+    ["2029–2031", "Egypt 14 → 16 containers a year (4 per order); exports 24 containers a year; service unit grows with the installed base"],
 ], widths=[1.5, 5.1], align_right_from=9, font_size=9)
 h2("Points to confirm")
 for n in [
     "Prices: the market check shows most v11 prices are 1.6–2.2× comparable products. Agree the pricing and cost actions in Section 5.3 before scaling.",
-    "First shipment: treated as USD 400,000 paid to Vestwoods, valued at USD 512,500 at the UAE price.",
+    f"First shipment: USD {K(M.FIRST_ORDER_CIF)} factory price CIF, valued at USD {K(M.FIRST_ORDER_UAE_PRICE)} at the UAE price (+35%).",
     "Exports: container numbers and margins come from the earlier plans; confirm with the Sudan buyer and the Algeria and Libya partners.",
     "Vestwoods credit from month 13 is expected, not yet signed.",
     "Maintenance-contract price and take-up are assumptions to test with the first clients.",

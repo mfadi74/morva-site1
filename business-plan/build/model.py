@@ -14,8 +14,9 @@ Built on the founder's information, in this order of precedence:
      terms (Sudan 50% advance + 50% on delivery, Libya advance/LC, Algeria 100% LC),
      export gross margins (25% / 25% / 20%), supplier terms (Year 1 prepaid; from
      Month 13: 10% at PO + 90% at 3-month credit), readiness facts.
-  4. Export container counts per the founder's July 2026 instruction:
-     Sudan 4/5/6/8/10, Algeria 3/4/6/7/8, Libya 0/4/5/6/8.
+  4. Founder's instructions (9 Dec 2026): staffing (CEO USD 6,000, CFO 4,000, Sales & Operations Managers
+     2,500 + Egypt team); first order USD 295,920 CIF + 35%; Egypt orders every 3 months (2 -> 4 containers);
+     Sudan, Libya, Algeria from Year 2 at 2 containers every 3 months each.
 
 Month 1 = January 2027. Years are calendar 2027-2031. USD at FX 65 EGP/USD.
 """
@@ -77,26 +78,29 @@ PRE_OP = [  # from Investor Model V4 'Pre-Op Investment' (already spent)
     ("Corporate website — norcotrading.com", "2025", "USD 300", 300, "Marketing"),
 ]
 PRE_OP_TOTAL = sum(r[3] for r in PRE_OP)                       # 14,517
-FIRST_ORDER_USD = 400000                                       # paid to Vestwoods (PO NORCO-IC-2026-001)
-FIRST_ORDER_UAE_PRICE = round(FIRST_ORDER_USD * UAE_PRICE_FACTOR)   # 512,500
+FIRST_ORDER_CIF = 295920                                       # factory price CIF (PO NORCO-IC-2026-001), per founder
+FIRST_ORDER_UPLIFT = 0.35                                      # founder: +35% incl. UAE operating cost (v11 ≈ 1.025×1.25×1.05 UAE VAT = 34.5%)
+FIRST_ORDER_UAE_PRICE = round(FIRST_ORDER_CIF * (1 + FIRST_ORDER_UPLIFT))   # 399,492
+FIRST_ORDER_USD = FIRST_ORDER_CIF
 FIRST_ORDER_CUSTOMS = 57000                                    # customs & handling (founder)
 FOUNDERS_INVESTED = PRE_OP_TOTAL + FIRST_ORDER_UAE_PRICE + FIRST_ORDER_CUSTOMS
-FIRST_CONT = round(FIRST_ORDER_USD / CIF_PC, 2)                # ~1.53 containers at current costs
+FIRST_CONT = round(FIRST_ORDER_CIF / CIF_PC, 2)                # ~1.13 containers at current costs
 
 # ============================================================ VOLUME PLAN
 # Egypt (v11): one order every 2 months, building to 3 containers an order, then growing.
-EGY_PLAN = [FIRST_CONT, 1, 2, 2, 3, 3] + [3] * 6 + [3, 4] * 3 + [4] * 6 + [4, 5] * 3
+ORDER_INTERVAL = 3                   # founder: an order every 3 months, 2 -> 4 containers
+EGY_PLAN = [FIRST_CONT, 2, 2, 2] + [3] * 4 + [3, 3, 4, 4] + [4] * 4 + [4] * 4
 SELL_MONTHS = 4                      # each container sells over months 2-5 after ordering
 WHOLESALE_LAG = 2                    # wholesale cheques within 60 days
 CREDIT_FROM = 12                     # from Month 13: 10% at PO + 90% at 3-month credit (V4)
 
 EXPORT = {   # containers per year; gross margin; receipt timing (months after order: share)
-    "Sudan":   dict(cont=[4, 5, 6, 8, 10], gm=0.25, pay={2: 0.5, 3: 0.5}, rec=3,
-                    terms="50% advance + 50% on delivery", first=2),
-    "Algeria": dict(cont=[3, 4, 6, 7, 8], gm=0.20, pay={1: 1.0}, rec=1,
-                    terms="100% LC before shipment (FOB Jebel Ali)", first=6),
-    "Libya":   dict(cont=[0, 4, 5, 6, 8], gm=0.25, pay={1: 1.0}, rec=2,
-                    terms="Advance / confirmed LC", first=12),
+    "Sudan":   dict(cont=[0, 8, 8, 8, 8], gm=0.25, pay={2: 0.5, 3: 0.5}, rec=3,
+                    terms="50% advance + 50% on delivery", first=12, offset=0),
+    "Algeria": dict(cont=[0, 8, 8, 8, 8], gm=0.20, pay={1: 1.0}, rec=1,
+                    terms="100% LC before shipment (FOB Jebel Ali)", first=12, offset=1),
+    "Libya":   dict(cont=[0, 8, 8, 8, 8], gm=0.25, pay={1: 1.0}, rec=2,
+                    terms="Advance / confirmed LC", first=12, offset=2),
 }
 EXP_COST_PC = CIF_PC * 1.025                          # CIF + UAE running-cost share
 for _k, _v in EXPORT.items():
@@ -105,26 +109,49 @@ for _k, _v in EXPORT.items():
 def export_months(mkt):
     """Order months (index) for each export container."""
     cfg = EXPORT[mkt]; out = []
-    for y, n in enumerate(cfg["cont"]):
-        if n == 0: continue
-        start = max(y * 12, cfg["first"]) if y == 0 else y * 12
-        span = 12 - (start - y * 12)
-        for k in range(n):
-            out.append(start + int(k * span / n))
+    for y, n in enumerate(cfg["cont"]):          # n containers a year, shipped quarterly
+        for q in range(4):
+            out += [y * 12 + 3 * q + cfg.get("offset", 0)] * (n // 4 + (1 if q < n % 4 else 0))
     return out
 
 # ============================================================ OPERATING COSTS (USD/yr)
-EGYPT_CORE_OPEX = [58604, 66000, 78000, 90000, 102000]     # v11 team & premises, growing headcount
+SI = 0.1875                                                   # Egypt employer social insurance (v11), on EGP salaries
+# role, start, monthly salary, currency, Y1..Y5 headcount, service team?
+STAFF = [
+    ("Chief Executive Officer (CEO)", "Jan-27", 6000, "USD", [1, 1, 1, 1, 1], False),
+    ("Chief Financial Officer (CFO)", "Jan-27", 4000, "USD", [1, 1, 1, 1, 1], False),
+    ("Sales Manager (Egypt & exports)", "Jan-27", 2500, "USD", [1, 1, 1, 1, 1], False),
+    ("Operations Manager", "Jan-27", 2500, "USD", [1, 1, 1, 1, 1], False),
+    ("Admin assistant", "Jan-27", 18000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Showroom manager — 6th October", "Jan-27", 12000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Showroom manager — 5th Settlement", "Jan-27", 18000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Warehouse manager", "Jan-27", 15000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Sales executive", "Jan-27", 10000, "EGP", [2, 2, 3, 3, 4], False),
+    ("Accountant (ETA e-invoicing, VAT)", "Jan-27", 15000, "EGP", [1, 1, 1, 2, 2], False),
+    ("Office boy", "Jan-27", 6000, "EGP", [2, 2, 2, 2, 2], False),
+    ("Service technician", "Jan-27", 15000, "EGP", [1, 2, 3, 4, 5], True),
+    ("Service supervisor", "Jan-29", 25000, "EGP", [0, 0, 1, 1, 1], True),
+]
+def staff_cost(service, y):
+    tot = 0.0
+    for role, st, sal, cur, hc, svc in STAFF:
+        if svc != service: continue
+        tot += hc[y] * (sal * 12 if cur == "USD" else sal * (1 + SI) * 12 / FX)
+    return tot
+PREMISES_EGP = [112000, 112000, 142000, 142000, 160000]      # v11 rents, utilities, insurance, admin + auditor; Alexandria from Y3
+EGYPT_STAFF = [round(staff_cost(False, y)) for y in range(5)]
+EGYPT_PREMISES = [round(PREMISES_EGP[y] * 12 / FX) for y in range(5)]
+EGYPT_CORE_OPEX = [EGYPT_STAFF[y] + EGYPT_PREMISES[y] for y in range(5)]
+STAFF_COST_TOTAL = [round(staff_cost(False, y) + staff_cost(True, y)) for y in range(5)]
 MARKETING      = [60000, 80000, 95000, 110000, 125000]     # marketing plan (incl. 2 exhibitions/yr)
-EXPORT_DESK    = [36000, 48000, 56000, 64000, 72000]       # UAE export coordinator, travel, samples
+EXPORT_DESK    = [0, 24000, 30000, 30000, 36000]           # export travel, samples, registrations (sales led by the Sales Manager)
 # After-sales service unit (Scenario A "if feasible")
-TECHS = [2, 3, 5, 8, 12]; TECH_EGP = 15000 * 1.1875          # ~700 visits a technician a year
-SUPERVISOR = [0, 1, 1, 2, 2]; SUP_EGP = 25000 * 1.1875
-VANS = [1, 1, 2, 3, 4]; VAN_RUN_EGP = 10000
+TECHS = STAFF[11][4]; SUPERVISOR = STAFF[12][4]
+VANS = [1, 1, 1, 2, 2]; VAN_RUN_EGP = 10000
 AMC_EGP = 4000                    # annual maintenance contract per installed system (ex-VAT)
 AMC_UPTAKE_CASH, AMC_UPTAKE_RETAIL = 0.20, 0.10
 CALLOUT_EGP, CALLOUT_RATE = 1500, 0.05
-SERVICE_COST = [round((TECHS[y]*TECH_EGP + SUPERVISOR[y]*SUP_EGP + VANS[y]*VAN_RUN_EGP) * 12 / FX) for y in range(5)]
+SERVICE_COST = [round(staff_cost(True, y) + VANS[y] * VAN_RUN_EGP * 12 / FX) for y in range(5)]
 
 SETUP = [  # one-time, Year 1 (budget for work): (item, USD, month index)
     ("5th Settlement showroom & warehouse fit-out", 25000, 0),
@@ -136,7 +163,7 @@ SETUP = [  # one-time, Year 1 (budget for work): (item, USD, month index)
     ("Spare-parts starter stock", 20000, 3),
 ]
 SETUP_TOTAL = sum(s[1] for s in SETUP)
-CAPEX_LATER = [0, 10000, 35000, 30000, 35000]               # vans 2-4 (Y3-Y5) + Alexandria point of sale (Y3) + IT
+CAPEX_LATER = [0, 10000, 20000, 25000, 10000]               # IT (Y2), Alexandria point of sale (Y3), 2nd van (Y4)
 DEPR_YEARS = 5
 
 MARKETING_Y1 = [   # Year-1 marketing budget (USD) — totals MARKETING[0]
@@ -184,7 +211,7 @@ def simulate(exports=True, service=True, setup=True, funding=None, dividends=Tru
 
     # ---- Egypt
     for i, c in enumerate(egy_plan):
-        t = 2 * i; ordered[t] += c
+        t = ORDER_INTERVAL * i; ordered[t] += c
         first = (t == 0)
         if not first:                                     # first order: paid by founders (CIF + customs)
             pay_cif(t, c * CIF_PC)
@@ -450,19 +477,7 @@ CHANNEL_MIX = [("Cash clients (multi-branch)", 0.65, 0.08),
                ("Wholesale (PDCs <=60 days)", 0.10, 0.12),
                ("NORCO retail (installed)", 0.25, 0.35)]
 
-STAFF_PLAN = [  # role, start, monthly gross, Y1..Y5 headcount
-    ("CEO, NORCO Egypt (also cash-client accounts)", "Jan-27", "EGP 100,000", [1, 1, 1, 1, 1]),
-    ("Showroom manager — 6th October", "Jan-27", "EGP 12,000", [1, 1, 1, 1, 1]),
-    ("Showroom manager — 5th Settlement", "Jan-27", "EGP 18,000", [1, 1, 1, 1, 1]),
-    ("Executive assistant", "Jan-27", "EGP 18,000", [1, 1, 1, 1, 1]),
-    ("Accountant (ETA e-invoicing, VAT)", "Jan-27", "EGP 15,000", [1, 1, 2, 2, 2]),
-    ("Sales executive", "Jan-27", "EGP 10,000", [1, 2, 3, 3, 4]),
-    ("Warehouse & logistics coordinator", "Jan-28", "EGP 12,000", [0, 1, 1, 2, 2]),
-    ("Key-account manager (C&I, telecom)", "Jan-30", "EGP 25,000", [0, 0, 0, 1, 1]),
-    ("Service technicians (after-sales unit)", "Jan-27", "EGP 15,000", TECHS),
-    ("Service supervisor", "Jan-28", "EGP 25,000", SUPERVISOR),
-    ("Export coordinator (NOR CO UAE)", "Mar-27", "AED 9,000", [1, 1, 1, 1, 1]),
-]
+STAFF_PLAN = [(r, st, (f"USD {sal:,}" if cur == "USD" else f"EGP {sal:,}"), hc) for r, st, sal, cur, hc, _ in STAFF]
 
 BRAND = {
     "navy": "#0f2942", "teal": "#0f6e6a", "gold": "#c8892a",
