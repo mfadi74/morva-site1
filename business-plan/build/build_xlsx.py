@@ -86,7 +86,7 @@ for a, b in [
 r += 1; cell(ws, f"A{r}", "Points to confirm", F(11, True, GOLD), L); r += 1
 r = note_rows(ws, r, [
     "Market check: NORCO's v11 battery and 20 kW inverter prices are about 1.6–2.2× comparable products sold in Egypt (see Market Prices). The plan keeps v11 prices; the Sensitivity sheet shows the effect of lower prices.",
-    f"OjOMoney: by its own formula the services are worth {M.SH['rec']['ojo_raw']*100:.1f}% at the suggested company value; 12–15% matches a company value of USD {M.OJO_PRE_FOR_12/1e6:.2f}M–{M.OJO_PRE_FOR_15/1e6:.2f}M. The cap table uses {M.OJO_MODEL*100:.0f}% (founder's decision).",
+    f"OjOMoney: by its own formula the services are worth {M.SH['rec']['ojo_raw']*100:.0f}% at the agreed company value; 12–15% matches a company value of USD {M.OJO_PRE_FOR_12/1e6:.2f}M–{M.OJO_PRE_FOR_15/1e6:.2f}M. The cap table uses {M.OJO_MODEL*100:.0f}% (founder's decision).",
     "Rents for the warehouse and the 5th Settlement showroom are estimates until the leases are signed.",
     "Vestwoods credit (10% at order + 90% at 3 months from Month 13) is expected after a year of prepaid trading; Year 1 is fully prepaid.",
     "Maintenance contracts (EGP 4,000 a year; 20% of cash-client and 10% of retail systems) are assumptions to test with clients.",
@@ -519,9 +519,9 @@ cell(ws, f"A{r}", "VALUE OF OJOMONEY'S SERVICES (V)", F(11, True, WHITE), L, bor
 cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(11, True, WHITE), R, fmt=USD, border=True, fillc=NAVY); OJO_TOT = r; r += 2
 cell(ws, f"A{r}", "OjOMoney's formula: share = V ÷ (company value before + V), capped at 25%, earned 20% a year over 5 years", F(10, True, NAVY), L); r += 1
 hdr(ws, r, ["Company value before", "USD", "OjOMoney share"]); r += 1
-for lab, pre in [("Cost basis (money already invested)", M.PRE_COST), ("Suggested value", M.PRE_REC), ("Profit basis", M.PRE_EARN)]:
+for lab, pre in [("Cost basis (money already invested)", M.PRE_COST), ("Agreed offer value", M.PRE_REC), ("Profit basis", M.PRE_EARN)]:
     cell(ws, f"A{r}", lab, F(10), L, border=True); cell(ws, f"B{r}", pre, F(10), R, fmt=USD, border=True)
-    cell(ws, f"C{r}", f"=MIN($B${OJO_TOT}/(B{r}+$B${OJO_TOT}),{M.OJO_CAP})", F(10, True, TEAL), R, fmt=PCT, border=True); r += 1
+    cell(ws, f"C{r}", f"=MIN($B${OJO_TOT}/(B{r}+$B${OJO_TOT}),{M.OJO_CAP})", F(10, True, TEAL), R, fmt=PCT0, border=True); r += 1
 for pct in (0.12, 0.15):
     cell(ws, f"A{r}", f"Company value at which the formula gives {pct*100:.0f}%", F(10), L, border=True)
     cell(ws, f"B{r}", f"=$B${OJO_TOT}/{pct}-$B${OJO_TOT}", F(10), R, fmt=USD, border=True)
@@ -536,7 +536,7 @@ widths(ws, {"A": 60, **{c: 15 for c in "BCDEFGH"}})
 # ============================================================ 14. INVESTOR SHARES
 ws = wb.create_sheet("Investor Shares")
 title(ws, "The Investor's Share — new shares in NORCO Egypt",
-      f"The investor pays USD {M.BUDGET_A:,} in December 2026 for new shares. OjOMoney also receives new shares for its services. All current partners are diluted equally.")
+      f"The investor pays USD {M.BUDGET_A:,} in December 2026 for new shares. OjOMoney also receives new shares for its services. Shares after the investment: Nour Al Agha 65%, Mahmoud Sherif 7%, Mohamad Higazi 7%, OjOMoney 9%, investor 12%.")
 hdr(ws, 4, ["Item", "USD", "Note"]); ws.merge_cells("C4:H4")
 r = 5
 for a, v, n in [("New investment", M.BUDGET_A, "Paid December 2026; includes the EGP 1.9M capital increase"),
@@ -551,18 +551,18 @@ hdr(ws, r, ["Valuation method", "Company value before (USD)", "OjOMoney (own for
 mrow = {}
 for lab, pre, key in [("1. Cost basis — money already invested", f"=B{fnd_r}", "cost"),
                       ("2. Profit basis — 4 × Year-2 profit after tax", f"=ROUND(4*B{np_r},-4)", "earn"),
-                      ("3. Suggested — midpoint of 1 and 2", None, "rec")]:
+                      ("3. Agreed offer — 12% for the investment", None, "rec")]:
     mrow[key] = r
     cell(ws, f"A{r}", lab, F(10, key == "rec"), L, border=True, fillc=BAND if key == "rec" else None)
-    cell(ws, f"B{r}", pre if pre else f"=ROUND((B{mrow['cost']}+B{mrow['earn']})/2,-4)", F(10, key == "rec"), R, fmt=USD, border=True)
-    cell(ws, f"C{r}", f"=MIN(B{ojo_r}/(B{r}+B{ojo_r}),{M.OJO_CAP})", F(10), R, fmt=PCT, border=True)
-    cell(ws, f"D{r}", f"=B{inv_r}/(B{r}+B{ojo_r}+B{inv_r})", F(10, True, TEAL), R, fmt=PCT, border=True)
-    cell(ws, f"E{r}", f"=(1-C{r})*(1-D{r})", F(10), R, fmt=PCT, border=True)
+    cell(ws, f"B{r}", pre if pre else f"=B{inv_r}/{M.SHARE_REC}-B{inv_r}-B{ojo_r}", F(10, key == "rec"), R, fmt=USD, border=True)
+    cell(ws, f"C{r}", f"=MIN(B{ojo_r}/(B{r}+B{ojo_r}),{M.OJO_CAP})", F(10), R, fmt=PCT0, border=True)
+    cell(ws, f"D{r}", f"=ROUND(B{inv_r}/(B{r}+B{ojo_r}+B{inv_r}),2)", F(10, True, TEAL), R, fmt=PCT0, border=True)
+    cell(ws, f"E{r}", f"=ROUND((1-C{r})*(1-D{r}),2)" if key != "rec" else 1 - M.OJO_MODEL - M.SHARE_REC, F(10), R, fmt=PCT0, border=True)
     cell(ws, f"F{r}", M.RET_A[key]["irr"], F(10), R, fmt=PCT, border=True)
     cell(ws, f"G{r}", M.RET_A[key]["moic"], F(10), R, fmt=MULT, border=True); r += 1
 rec_row = mrow["rec"]
 r += 1
-cell(ws, f"A{r}", "Investor cash flows at the suggested value", F(10, True, NAVY), L); r += 1
+cell(ws, f"A{r}", "Investor cash flows at the agreed 12%", F(10, True, NAVY), L); r += 1
 hdr(ws, r, ["", "Dec 2026", *YL, ""]); r += 1
 cell(ws, f"A{r}", "Investor cash flow (share of profit paid + Year-5 sale)", F(10), L, border=True)
 for i, v in enumerate(M.RET_A["rec"]["cf"]):
@@ -571,22 +571,20 @@ cf_row = r; r += 1
 cell(ws, f"A{r}", "IRR (live formula)", F(10, True, NAVY), L, border=True)
 cell(ws, f"B{r}", f"=IRR(B{cf_row}:G{cf_row})", F(10, True, TEAL), R, fmt=PCT, border=True); r += 2
 hdr(ws, r, ["Shareholder", "Today", "After OjOMoney & investor", "", "", "", "", ""]); r += 1
-cell(ws, f"A{r}", "OjOMoney share used in the cap table (founder's decision)", F(10), L, border=True)
-cell(ws, f"B{r}", M.OJO_MODEL, F(10, True, "1F4E9E"), R, fmt=PCT0, border=True, fillc="FFF6E0"); ojo_in = r; r += 1; first = r
-for name, w in M.PARTNERS_NOW:
-    cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", w, F(10), R, fmt=PCT, border=True)
-    cell(ws, f"C{r}", f"=B{r}*(1-$B${ojo_in})*(1-$D${rec_row})", F(10), R, fmt=PCT, border=True); r += 1
-cell(ws, f"A{r}", "OjOMoney (earned 20% a year over 5 years)", F(10), L, border=True); cell(ws, f"B{r}", 0, F(10), R, fmt=PCT0, border=True)
-cell(ws, f"C{r}", f"=$B${ojo_in}*(1-$D${rec_row})", F(10), R, fmt=PCT, border=True); r += 1
-cell(ws, f"A{r}", "New investor", F(10, True, TEAL), L, border=True); cell(ws, f"B{r}", 0, F(10), R, fmt=PCT0, border=True)
-cell(ws, f"C{r}", f"=D{rec_row}", F(10, True, TEAL), R, fmt=PCT, border=True); r += 1
+first = r
+today = dict(M.PARTNERS_NOW)
+for name, after in M.CAP_TABLE:
+    inv_ = name == "New investor"
+    cell(ws, f"A{r}", name, F(10, inv_, TEAL if inv_ else INK), L, border=True)
+    cell(ws, f"B{r}", today.get(name, 0), F(10), R, fmt=PCT0, border=True)
+    cell(ws, f"C{r}", after, F(10, True, "1F4E9E"), R, fmt=PCT0, border=True, fillc="FFF6E0"); r += 1
 cell(ws, f"A{r}", "Total", F(10, True, NAVY), L, border=True, fillc=BAND)
 cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(10, True), R, fmt=PCT0, border=True, fillc=BAND)
 cell(ws, f"C{r}", f"=SUM(C{first}:C{r-1})", F(10, True), R, fmt=PCT0, border=True, fillc=BAND); r += 2
 r = note_rows(ws, r, ["Profit paid out: each year's project profit after tax is paid in May of the next year, keeping USD 250,000 in the bank.",
                       "Exit: the investor's share sold at 5 × Year-5 profit. Illustrative, for discussion; subject to the shareholders' agreement.",
                       "Today's split is as registered: Nour Al Agha 80%, Mahmoud Sherif 10%, Mohamad Higazi 10%.",
-                      "The investor's share is calculated on the company value including OjOMoney's services, so OjOMoney's share does not change the investor's percentage."])
+                      "Shares after the investment are the founder's agreed whole numbers (17 Dec 2026); 12% for the investment implies the company value in method 3."])
 widths(ws, {"A": 54, **{c: 16 for c in "BCDEFGH"}})
 
 
@@ -639,9 +637,9 @@ kpis = [
     ("5-year net profit after tax", f"${sum(PA['group_np'])/1e6:,.1f}M"),
     ("Founders already invested", f"${M.FOUNDERS_INVESTED/1e3:,.0f}K"),
     ("Funding need (lowest cash)", f"${M.NEED_A_RAW/1e3:,.0f}K in {M.month_label(M.NEED_A_MONTH-1)}"),
-    ("Investment (Dec 2026)", f"${M.BUDGET_A/1e3:,.0f}K → {M.SHARE_REC*100:.1f}%"),
+    ("Investment (Dec 2026)", f"${M.BUDGET_A/1e3:,.0f}K → {M.SHARE_REC*100:.0f}%"),
     ("Investor return", f"{M.RET_A['rec']['irr']*100:.0f}% IRR · {M.RET_A['rec']['moic']:.1f}×"),
-    ("OjOMoney (services for shares)", f"{M.OJO_MODEL*100:.0f}% in cap table · formula {M.SH['rec']['ojo_raw']*100:.1f}%"),
+    ("OjOMoney (services for shares)", f"{M.OJO_MODEL*100:.0f}% in cap table · formula {M.SH['rec']['ojo_raw']*100:.0f}%"),
     ("Market check (batteries)", "1.6–2.2× market"),
 ]
 r = 4

@@ -60,11 +60,11 @@ pl_rows = "".join([
     tr(["Cash at year end", *[k(M.SIM_A["cash"][12*y+11]) for y in range(5)]]),
 ])
 val_rows = "".join([
-    tr(["Cost: money already invested", "$" + k(M.PRE_COST), f"{SR['cost']['inv']*100:.1f}%"]),
-    tr(["Profit: 4 × Year-2 profit", "$" + k(M.PRE_EARN), f"{SR['earn']['inv']*100:.1f}%"]),
-    tr(["Suggested: midpoint", "$" + k(M.PRE_REC), f"{SR['rec']['inv']*100:.1f}%"], "tot"),
+    tr(["Cost: money already invested", "$" + k(M.PRE_COST), f"{SR['cost']['inv']*100:.0f}%"]),
+    tr(["Profit: 4 × Year-2 profit", "$" + k(M.PRE_EARN), f"{SR['earn']['inv']*100:.0f}%"]),
+    tr(["Agreed offer", "$" + k(round(M.PRE_REC, -4)), f"{SR['rec']['inv']*100:.0f}%"], "tot"),
 ])
-cap_rows = "".join(tr([n.replace(" / founding partner", "").split(" (")[0], f"{v*100:.1f}%"]) for n, v in M.CAP_TABLE)
+cap_rows = "".join(tr([n.replace(" / founding partner", "").split(" (")[0], f"{v*100:.0f}%"]) for n, v in M.CAP_TABLE)
 preop_rows = "".join(tr([n.split(" (")[0].replace(" — table above", ""), k(v)]) for n, v in M.FOUNDERS_CAPITAL) + \
     tr(["Total already invested", k(M.FOUNDERS_INVESTED)], "tot")
 
@@ -88,7 +88,7 @@ BODY = f"""
         <div>
           <div class="lbl">The investment &middot; December 2026</div>
           <div class="big num">${M.BUDGET_A/1e3:,.0f}K</div>
-          <div class="sub">for {M.SHARE_REC*100:.1f}% of NORCO Egypt (new shares)</div>
+          <div class="sub">for {M.SHARE_REC*100:.0f}% of NORCO Egypt (new shares)</div>
         </div>
         <div class="divider"></div>
         <div>
@@ -177,9 +177,9 @@ BODY = f"""
       <h2 class="sec">New shares in NORCO Egypt</h2>
       <div class="why two">
         <div class="offer">
-          <div class="eyebrow">The investor</div><h3>${M.BUDGET_A/1e3:,.0f}K for {M.SHARE_REC*100:.1f}%</h3>
-          <p>The share depends on the company's value before the investment. NORCO suggests the midpoint between the money
-          already invested and four times Year-2 profit.</p>
+          <div class="eyebrow">The investor</div><h3>${M.BUDGET_A/1e3:,.0f}K for {M.SHARE_REC*100:.0f}%</h3>
+          <p>The share depends on the company's value before the investment. NORCO offers 12%, between a value based on the money
+          already invested and one based on four times Year-2 profit.</p>
           <ul><li>{RA['irr']*100:.0f}% a year (IRR), {RA['moic']:.1f}&times; over five years</li>
           <li>Share of profits paid each year, plus sale of the stake after Year 5</li></ul>
           <div class="tscroll"><table class="t"><tr><th>Valuation</th><th>Value before</th><th>Investor share</th></tr>{val_rows}</table></div>
@@ -187,7 +187,7 @@ BODY = f"""
         <div class="offer b">
           <div class="eyebrow" style="color:var(--teal)">After the investment</div><h3>Who owns NORCO Egypt</h3>
           <p>OjOMoney receives {M.OJO_MODEL*100:.0f}% for its services, earned over five years. Its own formula values the
-          services at ${M.OJO_VALUE/1e3:,.0f}K. All current partners are diluted equally.</p>
+          services at ${M.OJO_VALUE/1e3:,.0f}K. Shares after the investment are whole numbers agreed by the partners.</p>
           <div class="tscroll"><table class="t"><tr><th>Shareholder</th><th>Share</th></tr>{cap_rows}</table></div>
         </div>
       </div>

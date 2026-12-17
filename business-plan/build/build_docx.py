@@ -174,7 +174,7 @@ t = doc.add_table(rows=1, cols=1); t.alignment = WD_TABLE_ALIGNMENT.CENTER; no_b
 c = t.rows[0].cells[0]; shade(c, "C8892A"); cell_margins(c, 140, 140, 200, 200)
 p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after = Pt(3)
 run(p, "The investment", 15, True, WHITE)
-for line in (f"USD {K(M.BUDGET_A)} in December 2026 for {P(M.SHARE_REC)} of NORCO Egypt (new shares)",
+for line in (f"USD {K(M.BUDGET_A)} in December 2026 for {P0(M.SHARE_REC)} of NORCO Egypt (new shares)",
              f"Founders have already invested USD {K(M.FOUNDERS_INVESTED)}"):
     pp = c.add_paragraph(); pp.alignment = WD_ALIGN_PARAGRAPH.CENTER; pp.paragraph_format.space_after = Pt(0)
     run(pp, line, 10.5, False, RGBColor(0xFF, 0xF4, 0xDF))
@@ -222,7 +222,7 @@ para("We compared NORCO's v11 prices with prices advertised in Egypt in November
 h2("The offer at a glance")
 table(["", "The investment"], [
     ["Amount and timing", f"USD {K(M.BUDGET_A)}, paid in December 2026"],
-    ["What the investor gets", f"{P(M.SHARE_REC)} of NORCO Egypt (new shares) at the suggested company value of USD {K(M.PRE_REC)}"],
+    ["What the investor gets", f"{P0(M.SHARE_REC)} of NORCO Egypt (new shares); implied company value before the investment USD {K(round(M.PRE_REC, -4))}"],
     ["Expected return", f"{RA['irr']*100:.0f}% a year (IRR), {RA['moic']:.1f}× the money over five years"],
     ["What the money pays for", f"Capital increase to EGP {M.CAPITAL_NEW_EGP:,}, set-up, stock orders, running costs until sales catch up, contingency"],
     ["Other new shareholder", f"OjOMoney, for services instead of fees (modelled at {P0(M.OJO_MODEL)})"],
@@ -245,11 +245,11 @@ para(f"NORCO Egypt's registered capital is EGP {M.CAPITAL_NOW_EGP:,}. To import 
      "this money stays in the company's bank and pays for stock.", space_after=6)
 h2("Partners")
 table(["Shareholder", "Today", f"After OjOMoney ({P0(M.OJO_MODEL)}) and the investor"],
-      [[n, P(w), P(a)] for (n, w), (_, a) in zip(M.PARTNERS_NOW, M.CAP_TABLE)] +
-      [["OjOMoney (services for shares)", "—", P(M.CAP_TABLE[3][1])], ["New investor", "—", P(M.CAP_TABLE[4][1])]],
+      [[n, P0(w), P0(a)] for (n, w), (_, a) in zip(M.PARTNERS_NOW, M.CAP_TABLE)] +
+      [["OjOMoney (services for shares)", "—", P0(M.CAP_TABLE[3][1])], ["New investor", "—", P0(M.CAP_TABLE[4][1])]],
       widths=[3.0, 1.2, 2.4], align_right_from=1, font_size=9.5)
 para("Today's shares are as registered (80 / 10 / 10). "
-     "OjOMoney and the investor both receive new shares, so every current partner is diluted equally.", 9, False, MUTED, italic=True)
+     "OjOMoney and the investor receive new shares; the shares after the investment are the founder's agreed whole numbers.", 9, False, MUTED, italic=True)
 h2("Ready to trade")
 table(["Item", "Status"], [
     ["Showroom — 6th October City", "Renovated, furnished and trading; lease June 2026 – June 2028 at EGP 10,000 a month"],
@@ -573,19 +573,19 @@ doc.add_page_break()
 h1("13", "The Investor's Share and OjOMoney")
 h2(f"13.1 The investor: USD {K(M.BUDGET_A)} for new shares")
 para("The investor's share depends on the company's value before the investment. The plan shows two ways to value it "
-     "and suggests the point between them. The money the founders have already put in counts in that value, which "
+     "and the agreed offer of 12% sits between them. The money the founders have already put in counts in that value, which "
      "protects their side.", space_after=6)
 SR = M.SH
 table(["Valuation method", "Company value before", "Investor share", "IRR", "Multiple"], [
-    ["1. Cost — money already invested", K(M.PRE_COST), P(SR['cost']['inv']), P0(M.RET_A['cost']['irr']), f"{M.RET_A['cost']['moic']:.1f}×"],
-    ["2. Profit — 4 × Year-2 profit after tax", K(M.PRE_EARN), P(SR['earn']['inv']), P0(M.RET_A['earn']['irr']), f"{M.RET_A['earn']['moic']:.1f}×"],
-    ["3. Suggested — midpoint of 1 and 2", K(M.PRE_REC), P(SR['rec']['inv']), P0(RA['irr']), f"{RA['moic']:.1f}×"],
+    ["1. Cost — money already invested", K(M.PRE_COST), P0(SR['cost']['inv']), P0(M.RET_A['cost']['irr']), f"{M.RET_A['cost']['moic']:.1f}×"],
+    ["2. Profit — 4 × Year-2 profit after tax", K(M.PRE_EARN), P0(SR['earn']['inv']), P0(M.RET_A['earn']['irr']), f"{M.RET_A['earn']['moic']:.1f}×"],
+    ["3. Agreed offer — 12% for the investment", K(round(M.PRE_REC, -4)), P0(SR['rec']['inv']), P0(RA['irr']), f"{RA['moic']:.1f}×"],
 ], widths=[2.6, 1.3, 1.0, 0.8, 0.9], total_row=True, font_size=9)
 para(f"Method 1 is the investor's best case (more than half the company for USD {K(M.BUDGET_A)}) and Method 2 the founders' "
-     f"best case. NORCO suggests Method 3: {P(M.SHARE_REC)} for the investor. The share is calculated on the company "
-     "value including OjOMoney's services, so OjOMoney's share does not change the investor's percentage.", 9, False, MUTED, italic=True)
+     f"best case. NORCO offers {P0(M.SHARE_REC)}, between the two, which implies a company value of USD {K(round(M.PRE_REC, -4))} before the investment. OjOMoney's services are "
+     "counted in that value.", 9, False, MUTED, italic=True)
 add_chart("investor_returns.png", 6.0)
-table(["Investor at the suggested value", "Dec 2026", *YH], [
+table(["Investor at the agreed 12%", "Dec 2026", *YH], [
     ["Cash flow (profit share paid + Year-5 sale)", *[neg(v) for v in RA["cf"]]],
 ], widths=[2.0, 0.78, 0.76, 0.76, 0.76, 0.76, 0.78], font_size=8.5)
 para("Assumes each year's profit is paid out in May of the following year, keeping USD 250,000 in the bank, and the "
@@ -600,8 +600,8 @@ table(["Service", "Basis", "USD"],
        ["Value of OjOMoney's services (V)", "", K(M.OJO_VALUE)]],
       widths=[3.0, 2.6, 1.0], align_right_from=2, total_row=True, font_size=8.5)
 para(f"OjOMoney's own formula gives a share of V ÷ (company value + V), capped at 25% and earned 20% a year over five years. "
-     f"At the suggested company value that is {P(SR['rec']['ojo_raw'])}; at the cost value it reaches the 25% cap. "
-     f"The 12–15% first discussed would match a company value of only USD {K(M.OJO_PRE_FOR_15)} – {K(M.OJO_PRE_FOR_12)}; the founders have set OjOMoney's share at {P0(M.OJO_MODEL)}.", space_after=6)
+     f"At the agreed company value that is {P0(SR['rec']['ojo_raw'])}; at the cost value it reaches the 25% cap. "
+     f"The 12–15% first discussed would match a company value of only USD {K(M.OJO_PRE_FOR_15)} – {K(M.OJO_PRE_FOR_12)}; the partners have set OjOMoney's share at {P0(M.OJO_MODEL)} after the investment.", space_after=6)
 bullet([("Recommendation: ", True), (f"offer {P0(M.OJO_MODEL)}, earned 20% a year against agreed targets — registrations "
         "completed, partnership contracts signed, the B2C process running — with buy-back of unearned shares if the "
         "partnership ends early. The cap table in this plan uses this share.", False)])
@@ -638,7 +638,7 @@ table(["When", "Milestone"], [
 h2("Points to confirm")
 for n in [
     "Prices: the market check shows most v11 prices are 1.6–2.2× comparable products. Agree the pricing and cost actions in Section 5.3 before scaling.",
-    f"OjOMoney's share: {P0(M.OJO_MODEL)} in the cap table; its own formula gives {P(M.SH['rec']['ojo_raw'])} at the suggested value. Registrations are not priced by OjOMoney (EGP 250,000 estimate).",
+    f"OjOMoney's share: {P0(M.OJO_MODEL)} in the cap table; its own formula gives {P0(M.SH['rec']['ojo_raw'])} at the agreed value. Registrations are not priced by OjOMoney (EGP 250,000 estimate).",
     "Vestwoods credit from month 13 is expected, not yet signed.",
     "Rents for the warehouse and the 5th Settlement showroom are estimates until the leases are signed (Section 10.1).",
     "Maintenance-contract price and take-up are assumptions to test with the first clients.",

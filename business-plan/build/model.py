@@ -454,21 +454,23 @@ OJO_CAP = 0.25
 # ---- Valuation (pre-money = value before OjOMoney and the investor; both come in as new shares)
 PRE_COST = FOUNDERS_INVESTED                                   # what the founders have put in
 PRE_EARN = round(4 * P_["group_np"][1], -4)                    # 4x Year-2 profit after tax
-PRE_REC = round((PRE_COST + PRE_EARN) / 2, -4)                 # suggested: midpoint
 def shares(pre):
     ojo = min(OJO_VALUE / (pre + OJO_VALUE), OJO_CAP)          # OjOMoney's own formula
     post_ojo = pre + OJO_VALUE
     inv = BUDGET / (post_ojo + BUDGET)
     return dict(pre=pre, ojo_raw=ojo, ojo=ojo * (1 - inv), inv=inv, founders=(1 - ojo) * (1 - inv))
-SH = {"cost": shares(PRE_COST), "earn": shares(PRE_EARN), "rec": shares(PRE_REC)}
+SH = {"cost": shares(PRE_COST), "earn": shares(PRE_EARN), "rec": None}
 OJO_PRE_FOR_12 = OJO_VALUE / 0.12 - OJO_VALUE                  # company value at which OjOMoney's formula gives 12%
 OJO_PRE_FOR_15 = OJO_VALUE / 0.15 - OJO_VALUE
-SHARE_REC = SH["rec"]["inv"]
-OJO_MODEL = 0.10                                               # founder 17/12/2026: 10% in the cap table
-CAP_TABLE = [(n, w * (1 - OJO_MODEL) * (1 - SHARE_REC)) for n, w in [
-    ("Nour Al Agha / founding partner", 0.80), ("Mahmoud Sherif", 0.10), ("Mohamad Higazi", 0.10)]] + [
-    ("OjOMoney (services for shares, earned over 5 years)", OJO_MODEL * (1 - SHARE_REC)),
-    ("New investor", SHARE_REC)]
+# Agreed shares (founder, 17 Dec 2026): whole numbers after OjOMoney and the investor
+SHARE_REC = 0.12                                               # investor: 12% for the investment
+OJO_MODEL = 0.09                                               # OjOMoney: 9% (services for shares)
+CAP_TABLE = [("Nour Al Agha / founding partner", 0.65), ("Mahmoud Sherif", 0.07), ("Mohamad Higazi", 0.07),
+             ("OjOMoney (services for shares, earned over 5 years)", OJO_MODEL), ("New investor", SHARE_REC)]
+assert abs(sum(v for _, v in CAP_TABLE) - 1) < 1e-9
+PRE_REC = BUDGET / SHARE_REC - BUDGET - OJO_VALUE              # company value before, implied by 12% for the investment
+SH["rec"] = dict(pre=PRE_REC, ojo_raw=min(OJO_VALUE / (PRE_REC + OJO_VALUE), OJO_CAP), ojo=OJO_MODEL,
+                 inv=SHARE_REC, founders=1 - OJO_MODEL - SHARE_REC)
 TERMINAL_MULTIPLE = 5
 
 def equity_returns(share, inv=BUDGET, P=P_):

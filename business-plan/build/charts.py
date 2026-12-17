@@ -167,12 +167,12 @@ def chart_market():
 def chart_scenarios():
     fig, ax = plt.subplots(figsize=(9, 4.4)); x = list(range(5)); w = 0.5
     cols = [B["navy"], B["teal"], B["gold"]]
-    for j, (key, lab) in enumerate((("rec", "Suggested value"),)):
+    for j, (key, lab) in enumerate((("rec", "Agreed offer"),)):
         r = M.RET_A[key]; cum, c = [], 0
         for v in r["cf"][1:]:
             c += v; cum.append(c)
         ax.bar(x, cum, width=w, color=cols[j], zorder=3,
-               label=f"{lab}: {M.SH[key]['inv']*100:.1f}% for {mm(M.BUDGET_A)} (profit share + Year-5 sale)")
+               label=f"{lab}: {M.SH[key]['inv']*100:.0f}% for {mm(M.BUDGET_A)} (profit share + Year-5 sale)")
         for i in x:
             ax.text(i, cum[i] + 60_000, m(cum[i]) if cum[i] else "—", ha="center", fontsize=10, fontweight="bold", color=cols[j])
     ax.axhline(M.BUDGET_A, color=B["orange"], lw=1.2, ls="--", zorder=4)
@@ -194,12 +194,12 @@ def chart_ownership():
     ax.barh([v + h/2 for v in y], before, height=h, color=B["grid"], label="Today", zorder=3)
     ax.barh([v - h/2 for v in y], after, height=h, color=B["navy"], label="After OjOMoney and the investor", zorder=3)
     for i, (b, a) in enumerate(zip(before, after)):
-        if b: ax.text(b + 0.01, y[i] + h/2, f"{b*100:.1f}%", va="center", fontsize=9.5, color=B["muted"])
-        ax.text(a + 0.01, y[i] - h/2, f"{a*100:.1f}%", va="center", fontsize=9.5, fontweight="bold")
+        if b: ax.text(b + 0.01, y[i] + h/2, f"{b*100:.0f}%", va="center", fontsize=9.5, color=B["muted"])
+        ax.text(a + 0.01, y[i] - h/2, f"{a*100:.0f}%", va="center", fontsize=9.5, fontweight="bold")
     ax.set_yticks(y); ax.set_yticklabels(names, fontsize=10)
     style(ax, ygrid=False, xgrid=True); ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v*100:.0f}%"))
     ax.set_xlim(0, 0.9)
-    title(ax, "Ownership of NORCO Egypt", f"Today and after new shares for OjOMoney ({M.OJO_MODEL*100:.0f}%) and the investor at the suggested value")
+    title(ax, "Ownership of NORCO Egypt", f"Today and after new shares for OjOMoney ({M.OJO_MODEL*100:.0f}%) and the investor (agreed shares)")
     ax.legend(loc="lower right", frameon=False, fontsize=9.5)
     save(fig, "ownership.png")
 
