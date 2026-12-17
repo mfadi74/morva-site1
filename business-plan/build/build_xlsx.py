@@ -110,7 +110,7 @@ A = [
     ("UAE price factor on CIF", M.UAE_PRICE_FACTOR, "× 1.025 (UAE costs) × 1.25 (15% mark-up + 10% investor allowance)", "0.0000"),
     ("Supplier terms Year 1", "100% at order", "V4", None),
     ("Supplier terms from Month 13", "10% + 90% at 3 months", "V4 (Vestwoods / Sinosure credit) — expected, not signed", None),
-    ("Cash clients / wholesale / retail (share of units)", "65% / 10% / 25%", "v11", None),
+    ("Chains & showrooms (cash wholesale) / dealers / retail (share of units)", "65% / 10% / 25%", "v11 channel split; chains buy at the cash-wholesale price", None),
     ("Wholesale payment", "Within 60 days", "v11 — post-dated cheques", None),
     ("Registered capital now / required", f"EGP {M.CAPITAL_NOW_EGP:,} / {M.CAPITAL_NEW_EGP:,}", "Founder: needed to import in NORCO Egypt's own name, by end Dec 2026", None),
     ("Lawyer & paperwork for the capital increase", M.LAWYER_USD, f"EGP {M.LAWYER_EGP:,} (founder)", USD),
@@ -171,7 +171,7 @@ widths(ws, {"A": 60, "B": 14, "C": 18, "D": 14, "E": 18})
 
 # ============================================================ 4. THE INVESTMENT & USE OF FUNDS
 ws = wb.create_sheet("Investment & Use of Funds")
-title(ws, "The Investment Needed", "From the month-by-month cash plan: lowest cash with no outside money, plus contingency and a cushion.")
+title(ws, "The Investment", "USD 650,000 for 30% (founder, 18 Dec 2026), checked against the month-by-month cash plan.")
 hdr(ws, 4, ["Use of the investment", "USD", "Note"]); ws.merge_cells("C4:H4")
 r = 5; first = r
 for name, v in M.USE_OF_FUNDS:
@@ -182,9 +182,9 @@ cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(11, True, WHITE), R, fmt=USD, bord
 hdr(ws, r, ["How the amount was sized", "USD", "Note"]); ws.merge_cells(f"C{r}:H{r}"); r += 1
 for a, v, n in [
     ("Lowest cash with no outside money", round(M.NEED_A_RAW), f"Month {M.NEED_A_MONTH} ({M.month_label(M.NEED_A_MONTH-1)}); all Year-1 orders prepaid"),
-    ("Plus 10% contingency", round(M.NEED_A_RAW * M.CONTINGENCY), "Delays, FX, price changes"),
-    ("Plus safety cushion", M.BUFFER_A, "Minimum cash kept in the bank"),
-    ("Investment (rounded up to USD 50,000)", M.BUDGET_A, f"Lowest cash after investing: USD {M.CASH_A_LOW:,.0f}"),
+    ("Investment agreed", M.BUDGET_A, f"Lowest cash after investing: USD {M.CASH_A_LOW:,.0f}"),
+    ("Cushion above the lowest cash point", round(M.BUDGET_A - M.NEED_A_RAW), "Thin: a 10% price cut or credit to chains would use it"),
+    ("For comparison: lowest point + 10% + USD 150,000", M.BUDGET_SIZED, "What a fully cushioned budget would be"),
     ("of which paid in as registered capital", M.CAPITAL_INCREASE_USD, f"EGP {M.CAPITAL_INCREASE_EGP:,}: stays in NORCO Egypt's bank and funds stock"),
 ]:
     b_ = a.startswith("Investment")
@@ -227,7 +227,7 @@ widths(ws, {"A": 22, "B": 16, "C": 18, "D": 18, "E": 14})
 # ============================================================ 5. PRICE LIST
 ws = wb.create_sheet("Price List")
 title(ws, "Vestwoods Price List — Egypt (EGP, incl. 14% VAT)", "Founder's new price list (Dec 2026). Installed prices assumed to include EGP 12,500 installation and EGP 1,500 delivery, as in v11.")
-hdr(ws, 4, ["Code", "Product", "Spec", "Cash clients", "Wholesale", "Retail", "In current order", "USD cash"])
+hdr(ws, 4, ["Code", "Product", "Spec", "Cash wholesale", "Wholesale", "Retail", "In current order", "USD cash"])
 r = 5
 for code, prod, spec, cash, whole, retail, ino in M.PRICE_LIST:
     for col, v, fm in (("A", code, None), ("B", prod, None), ("C", spec, None), ("D", cash, "#,##0"),
@@ -270,7 +270,7 @@ ws = wb.create_sheet("Unit Economics")
 title(ws, "Per-Order Economics — Egypt (1,116 units, 3 containers)", "New price list (Dec 2026) with v11 costs and order mix. USD at FX 65.")
 hdr(ws, 4, ["Line", "Per order (USD)", "Per unit (USD)", "% of net revenue"])
 O = M.ORD; unit = O["units"]
-lines = [("Revenue — cash clients (65% of units)", O["rev_cash"], 0), ("Revenue — wholesale (10%)", O["rev_wholesale"], 0),
+lines = [("Revenue — cash wholesale: chains & showrooms (65% of units)", O["rev_cash"], 0), ("Revenue — wholesale (10%)", O["rev_wholesale"], 0),
          ("Revenue — retail, installed (25%)", O["rev_retail"], 0), ("NET REVENUE (ex-VAT)", O["net_revenue"], 1),
          ("Landed cost (UAE price + Egypt import costs)", -O["landed_cogs"], 0), ("Installation", -O["installation"], 0),
          ("Delivery", -O["delivery"], 0), ("After-sales provision (1.5%)", -O["aftersales"], 0),
@@ -313,7 +313,7 @@ widths(ws, {"A": 46, **{c: 14 for c in "BCDEFG"}})
 
 # ============================================================ 9. STAFF PLAN
 ws = wb.create_sheet("Staff Plan")
-title(ws, "Staffing Plan", "Per founder (Dec 2026). Core team from January 2027; extra sales and office staff from September 2027. Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance.")
+title(ws, "Staffing Plan", "Per founder (18 Dec 2026): five people from January 2027. Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance.")
 hdr(ws, 4, ["Role", "Start", "Monthly gross", *[f"Y{i+1}" for i in range(5)]])
 r = 5; first = r
 for role, start, sal, hc in M.STAFF_PLAN:
@@ -327,7 +327,7 @@ r += 1
 cell(ws, f"A{r}", "Annual staff cost (USD, incl. social insurance)", F(10, True, NAVY), L, border=True)
 for i, col in enumerate("DEFGH"): cell(ws, f"{col}{r}", M.STAFF_COST_TOTAL[i], F(10, True, NAVY), R, fmt=USD, border=True)
 r += 2
-r = note_rows(ws, r, ["Headcount in Year 1 counts from each role's start month. OjOMoney supports registrations, sales contracts, B2B and B2C in return for shares — no sales commissions.",
+r = note_rows(ws, r, ["Installation and after-sales are outsourced (After-Sales sheet); cleaning by a cleaning company (Operating Costs). OjOMoney supports registrations, sales contracts, B2B and B2C in return for shares — no sales commissions.",
                       "Installation is subcontracted at EGP 12,500 per installed unit (inside the per-order economics)."])
 widths(ws, {"A": 48, "B": 10, "C": 14, **{c: 8 for c in "DEFGH"}})
 
@@ -394,7 +394,7 @@ r = 5
 cell(ws, f"A{r}", "NORCO EGYPT", F(10, True, GOLD), L); r += 1
 put(r, "cs", "Containers sold", PA["cont_sold"], fmt="0.0"); r += 1
 put(r, "u", "Units sold", PA["units"], fmt="#,##0"); r += 1
-put(r, "rc", "  Cash clients", PA["rev_cash"]); r += 1
+put(r, "rc", "  Cash wholesale (chains & showrooms)", PA["rev_cash"]); r += 1
 put(r, "rw", "  Wholesale", PA["rev_wholesale"]); r += 1
 put(r, "rr", "  Retail, installed", PA["rev_retail"]); r += 1
 put(r, "rev", "Egypt net revenue", formula=lambda c: f"=SUM({c}{ROW['rc']}:{c}{ROW['rr']})", lvl=1); r += 1
@@ -406,7 +406,7 @@ put(r, "svr", "After-sales service revenue (maintenance contracts, call-outs)", 
 put(r, "ox", "Egypt staff (incl. social insurance)", [-x for x in M.EGYPT_STAFF]); r += 1
 put(r, "ox2", "Showrooms, warehouse, office & running costs", formula=lambda c: f"=-'Operating Costs'!{OPX_COL[c]}{OPX_TOT}"); r += 1
 put(r, "mk", "Marketing", [-x for x in PA["marketing"]]); r += 1
-put(r, "svc", "After-sales service team & vans", [-x for x in PA["service_cost"]]); r += 1
+put(r, "svc", "Service contract (retainer + visits)", [-x for x in PA["service_cost"]]); r += 1
 put(r, "one", "One-off: capital-increase lawyer & paperwork, registrations", [-x for x in PA["one_off"]]); r += 1
 put(r, "dep", "Depreciation", [-x for x in PA["depreciation"]]); r += 1
 put(r, "ebt", "Egypt profit before tax", formula=lambda c: f"=SUM({c}{ROW['gc']}:{c}{ROW['dep']})", lvl=1); r += 1
@@ -437,7 +437,7 @@ CF_LINES = [
     ("Installation, delivery, after-sales provision", ["pay_variable"]),
     ("Egypt staff, showrooms, warehouse, office & running costs", ["opex_core"]),
     ("Marketing", ["opex_marketing"]),
-    ("After-sales service team & vans", ["opex_service"]),
+    ("Installation & after-sales service contract", ["opex_service"]),
     ("Set-up & equipment", ["capex"]),
     ("Corporate taxes (prior year)", ["tax"]),
     ("Profit paid to owners (prior year)", ["dividends"]),
@@ -479,28 +479,28 @@ widths(ws, {"A": 42, **{c: 15 for c in "BCDEF"}}); ws.freeze_panes = "B5"
 
 # ============================================================ 13. AFTER-SALES SERVICE
 ws = wb.create_sheet("After-Sales Service")
-title(ws, "After-Sales Service & Maintenance — Feasibility",
-      "NORCO's own service unit: maintenance contracts and call-outs on the installed base. Parts & warranty stay in the 1.5% provision.")
+title(ws, "Installation & After-Sales — One Service Contract",
+      "Outsourced to a service company: installation per unit (in the order cost), monthly retainer, maintenance visits and call-outs at 70% of the client price.")
 hdr(ws, 4, ["Line", *YL, "5-yr total"])
 r = 5
 for lab, vals, fmt in [("Installed base at start of year (systems)", PA["installed_base"], "#,##0"),
-                       ("Maintenance contracts (20% cash-client, 10% retail)", PA["amc_contracts"], "#,##0"),
-                       ("Technicians", M.TECHS, "0"), ("Service vans", M.VANS, "0")]:
+                       ("Maintenance contracts (20% chain & showroom, 10% retail)", PA["amc_contracts"], "#,##0"),
+                       ("Service-partner retainer (EGP a month)", M.SERVICE_RETAINER_EGP, "#,##0")]:
     cell(ws, f"A{r}", lab, F(10), L, border=True)
     for i, c_ in enumerate(COLS5): cell(ws, f"{c_}{r}", vals[i], F(10), R, fmt=fmt, border=True)
     r += 1
 cell(ws, f"A{r}", "Service revenue (USD)", F(10), L, border=True)
 for i, c_ in enumerate(COLS5): cell(ws, f"{c_}{r}", round(PA["service_rev"][i]), F(10), R, fmt=USD, border=True)
 cell(ws, f"G{r}", f"=SUM(B{r}:F{r})", F(10, True), R, fmt=USD, border=True); rv = r; r += 1
-cell(ws, f"A{r}", "Service team & van running costs (USD)", F(10), L, border=True)
+cell(ws, f"A{r}", "Service contract cost: retainer + 70% of visits and call-outs (USD)", F(10), L, border=True)
 for i, c_ in enumerate(COLS5): cell(ws, f"{c_}{r}", -PA["service_cost"][i], F(10), R, fmt=USD, border=True)
 cell(ws, f"G{r}", f"=SUM(B{r}:F{r})", F(10, True), R, fmt=USD, border=True); ct = r; r += 1
-cell(ws, f"A{r}", "Service unit result (before depreciation)", F(10, True, NAVY), L, border=True, fillc=BAND)
+cell(ws, f"A{r}", "Service result", F(10, True, NAVY), L, border=True, fillc=BAND)
 for c_ in COLS5 + "G": cell(ws, f"{c_}{r}", f"={c_}{rv}+{c_}{ct}", F(10, True, NAVY), R, fmt=USD, border=True, fillc=BAND)
 r += 2
-r = note_rows(ws, r, [f"Start-up: van USD 15,000, tools USD 5,000, spare-parts stock USD 20,000 (in Budget A). More vans in Years 3–5.",
+r = note_rows(ws, r, [f"Installation EGP 12,500 and delivery EGP 1,500 per unit are paid to the service partner per job and are inside the per-order cost (USD {M.PC['installation']:,.0f} installation a container).",
                       f"Contract price EGP {M.AMC_EGP:,} a year per system (two visits); call-outs EGP {M.CALLOUT_EGP:,} on 5% of systems a year.",
-                      "Verdict: feasible. The unit costs little in Year 1 and pays for itself from Year 2, once the first systems are installed. It also supports sales: cash clients want one supplier who installs and maintains."])
+                      "No in-house technicians, vans or tools. The retainer and the 70% share are estimates to replace with quotes from licensed service companies."])
 widths(ws, {"A": 50, **{c: 13 for c in "BCDEFG"}})
 
 # ============================================================ 15. OJOMONEY

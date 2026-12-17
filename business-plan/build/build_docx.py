@@ -193,24 +193,25 @@ run(footer, "NORCO  ·  Haier Energy / Vestwoods Business Plan & Investment Prop
 h1("1", "Executive Summary")
 para("NORCO imports Vestwoods (Haier Energy) lithium batteries, hybrid inverters and all-in-one power units. "
      "NOR CO General Trading L.L.C. (Dubai, Meydan Free Zone) buys from Vestwoods and supplies NORCO Egypt, which sells "
-     "installed and delivered to multi-branch cash clients, wholesale dealers and its own showrooms. The plan covers Egypt "
+     "installed and delivered, mainly through retail chains and electrical showrooms (Raya, B.TECH, the I LOCK dealer network), and to dealers and its own showroom. The plan covers Egypt "
      "from January 2027 to December 2031; exports to Sudan, Algeria and Libya are kept as later upside.", space_after=6)
 para(f"The founders have already put USD {K(M.FOUNDERS_INVESTED)} into the business: the first shipment (USD "
      f"{K(M.FIRST_ORDER_UAE_PRICE)} plus USD {K(M.FIRST_ORDER_CUSTOMS)} customs), the CRM (USD {K(M.CRM_COST)}), the "
      f"6th October showroom, licences and the costs of August–December 2026. A month-by-month cash plan shows the "
      f"business needs about USD {K(M.NEED_A_RAW)} of outside money at its lowest point ({M.month_label(M.NEED_A_MONTH-1).replace('-27', ' 2027')}). "
-     f"NORCO asks for USD {K(M.BUDGET_A)} in December 2026, for new shares. This includes a 10% contingency and a cash "
-     f"cushion, and it pays in the capital increase to EGP {M.CAPITAL_NEW_EGP:,} that NORCO Egypt needs to import in its own name.", space_after=8)
+     f"NORCO asks for USD {K(M.BUDGET_A)} in December 2026, for new shares. It covers that need with a cushion of "
+     f"USD {K(M.BUDGET_A - M.NEED_A_RAW)}, and it pays in the capital increase to EGP {M.CAPITAL_NEW_EGP:,} that NORCO Egypt needs to import in its own name.", space_after=8)
 kpi_band([(KK(M.FOUNDERS_INVESTED), "ALREADY INVESTED BY FOUNDERS"), (KK(M.BUDGET_A), "INVESTMENT NEEDED (DEC 2026)"),
           (KM(sum(PA["group_revenue"])), "5-YEAR REVENUE"), (KM(sum(PA["group_np"])), "5-YEAR NET PROFIT")])
 h2("Why invest")
 bullet([("The founders invested first. ", True), (f"USD {K(M.FOUNDERS_INVESTED)} is already in, {P0(M.FOUNDERS_INVESTED/(M.FOUNDERS_INVESTED+M.BUDGET_A))} "
         "of all the money behind this plan. The first container of stock is paid for and cleared.", False)])
-bullet([("A careful start. ", True), ("Sales start at one container every two months, step up to three containers a quarter from "
-        "September 2027 and then grow 20% a year. Extra staff start only when sales step up; there is no second showroom.", False)])
+bullet([("A lean team. ", True), ("Five people (CEO, CFO, COO, a sales executive and an accountant). Installation and after-sales are "
+        "outsourced under one service contract, and retail chains provide the shop floor. Sales start at one container every two months "
+        "and step up to three a quarter from September 2027.", False)])
 bullet([("Profit on every container. ", True), (f"Each container sold earns about USD {K(M.PC['gross_contrib'])} after installation, "
         "delivery and warranty cover; Year 1 is profitable after all running costs.", False)])
-bullet([("Mostly cash sales. ", True), ("65% of units go to multi-branch cash clients who pay on delivery; wholesale cheques clear within 60 days.", False)])
+bullet([("Mostly cash sales. ", True), ("65% of units go to retail chains and electrical showrooms at the cash-wholesale price, paid on delivery; dealer cheques clear within 60 days.", False)])
 bullet([("A partner for market entry. ", True), ("OjOMoney handles registrations, sales contracts, B2B and B2C set-up in return for "
         "shares instead of cash fees.", False)])
 h2("An important finding from the market check")
@@ -224,7 +225,7 @@ table(["", "The investment"], [
     ["Amount and timing", f"USD {K(M.BUDGET_A)}, paid in December 2026"],
     ["What the investor gets", f"{P0(M.SHARE_REC)} of NORCO Egypt (new shares); implied company value before the investment USD {K(round(M.PRE_REC, -4))}"],
     ["Expected return", f"{RA['irr']*100:.0f}% a year (IRR), {RA['moic']:.1f}× the money over five years"],
-    ["What the money pays for", f"Capital increase to EGP {M.CAPITAL_NEW_EGP:,}, set-up, stock orders, running costs until sales catch up, contingency"],
+    ["What the money pays for", f"Capital increase to EGP {M.CAPITAL_NEW_EGP:,}, set-up, stock orders, running costs until sales catch up"],
     ["Other new shareholder", f"OjOMoney, for services instead of fees (modelled at {P0(M.OJO_MODEL)})"],
 ], widths=[1.8, 4.8], align_right_from=9, font_size=9)
 
@@ -287,8 +288,8 @@ doc.add_page_break()
 h1("4", "Market Analysis")
 bullet([("Egypt — ", True), ("the power cuts of 2023–24 and the national push for renewables (42% target by 2030) "
         "created steady demand for batteries from homes, shops, solar users and businesses with many branches.", False)])
-bullet([("Who buys — ", True), ("multi-branch businesses (banks, chains, pharmacies, telecom sites), villas and homes in the new "
-        "Cairo cities, solar installers and dealers, and commercial and industrial sites.", False)])
+bullet([("Who buys — ", True), ("households buying through electronics chains and electrical showrooms, villas and homes in the new "
+        "Cairo cities, companies with many branches, solar installers and dealers.", False)])
 h2("Export upside (not in the base plan)")
 para("NORCO holds Haier Energy distribution rights for Egypt and Africa. Earlier plans included Sudan (committed buyer, 50% advance + "
      "50% on delivery, 25% margin), Algeria (100% LC, 20%) and Libya (advance or LC, 25%). They are left out of the base plan. "
@@ -326,14 +327,14 @@ h2("5.2 What this means")
 para(f"NORCO's landed cost for the 5.12 kWh battery is USD 1,122 "
      "(about EGP 72,900), which is already above the price other brands sell at (about EGP 50,000). Only the 6 kW "
      "hybrid inverter is priced in line with the market. Installation, delivery, a Haier-group brand and local service "
-     "justify some premium, especially for multi-branch clients who buy a working, serviced system. A premium of about "
+     "justify some premium, especially for buyers who want a working, serviced system. A premium of about "
      "1.5× will be hard to hold with homes and dealers. The new price list (about 7% lower per order than v11) narrows the gap but does not close it.", space_after=6)
 h2("5.3 Actions before scaling")
 for b in [
     "Negotiate Vestwoods FOB prices against Felicity and Dyness benchmarks, starting with the 5 kWh and 10 kWh batteries.",
     f"Review the UAE price layers on Egypt sales (15% mark-up + 10% investor allowance + 2.5% costs). With no order-finance investor, the 10% allowance (about USD 27,000 a container) could be cut from the Egypt price.",
     "Price in EGP at a planning rate closer to the bank rate (about 54 in November 2026) plus a smaller buffer than 65.",
-    "Lead with cash clients and C&I/telecom projects, where installation, service and one supplier matter more than box price.",
+    "Lead with chains, showrooms and projects, where installation, service and one supplier matter more than box price.",
     "Test real prices in Year 1: track win/loss against Felicity, Dyness and MUST quotes for every lead.",
 ]:
     bullet(b)
@@ -345,50 +346,72 @@ h1("6", "Products, Pricing & Sales Channels")
 para("NORCO's price list (founder, December 2026), in EGP including 14% VAT. Products marked * are in the current order mix "
      "(seven products, 372 units a container); the plan's revenue is calculated from these prices. Installed prices are assumed to "
      "include EGP 12,500 installation and EGP 1,500 delivery, as in v11.", space_after=6)
-table(["Code", "Product", "Spec", "Cash clients", "Wholesale", "Retail"],
+table(["Code", "Product", "Spec", "Cash wholesale", "Wholesale", "Retail"],
       [[c_ + (" *" if ino else ""), p_, s_, K(a), K(b), K(r__)] for c_, p_, s_, a, b, r__, ino in M.PRICE_LIST],
       widths=[0.8, 1.5, 1.45, 0.95, 0.95, 0.95], align_right_from=3, font_size=7.5)
 table(["Channel", "Share of units", "NORCO margin", "Payment", "Who sells"], [
-    ["Cash clients (multi-branch)", "65%", "8% of pre-VAT price", "On delivery", "Sales Manager & team; OjOMoney contracts"],
-    ["Wholesale dealers", "10%", "12%", "Cheques within 60 days", "Sales team; OjOMoney partnerships"],
-    ["NORCO retail (installed)", "25%", "35% above the higher channel price", "At the showroom", "Showroom teams"],
+    ["Cash wholesale: retail chains & electrical showrooms (Raya, B.TECH, I LOCK network)", "65%", "8% of pre-VAT price", "On delivery", "COO and sales executive; OjOMoney contracts"],
+    ["Wholesale on cheques: dealers & installers", "10%", "12%", "Cheques within 60 days", "Sales executive"],
+    ["NORCO retail (6th October showroom, online)", "25%", "35% above the higher channel price", "At sale", "Sales executive"],
 ], widths=[1.8, 1.0, 1.4, 1.3, 1.1], align_right_from=9, font_size=8.5)
 
 # =====================================================================
 # 7. MARKETING PLAN
 # =====================================================================
-h1("7", "Marketing Plan")
-h2("7.1 Positioning")
-para("“Power your home. Own your energy.”  —  «احمِ بيتك من انقطاع الكهرباء»", 11, True, TEAL, space_after=4)
-para("NORCO sells a complete, working system: a Haier Energy-group battery and inverter, installed, delivered and "
-     "maintained by one company that answers the phone. Every campaign compares the total installed and serviced "
-     "system with buying a box and finding an installer, not box price with box price.", space_after=6)
-h2("7.2 Target customers")
-table(["Segment", "What they need", "Our offer", "Main channel"], [
-    ["Multi-branch clients (banks, chains, pharmacies, telecom sites)", "Same backup at every branch; one supplier; service", "Installed packages + maintenance contract; cash price", "Key-account sales (Sales Manager, OjOMoney contracts)"],
-    ["Villas & homes in new Cairo cities", "Silent backup during power cuts; solar storage", "Installed systems; finance via partners", "Showrooms, Facebook/Instagram, WhatsApp"],
-    ["Solar installers & dealers", "Reliable stock, margin, technical support", "Dealer price, training, certification, demo kits", "Installer programme, WhatsApp broadcast"],
-    ["Commercial & industrial", "Larger storage, inverters, payback", "Project quotes, site surveys", "Key accounts, exhibitions"],
-], widths=[1.6, 1.6, 1.8, 1.6], align_right_from=9, font_size=8)
-h2("7.3 Channels and activities")
+h1("7", "Marketing Strategy & Plan: Selling Through Retail Chains and Electrical Showrooms")
+h2("7.1 Strategy")
+para("NORCO sells mainly through Egypt's established electronics and electrical retail networks instead of building its own "
+     "showroom chain. The retailer owns the customer, the shop floor and the instalment offer; NORCO supplies the stock at the "
+     "cash-wholesale price, delivers, installs and services every system through its service partner, and handles warranty with "
+     "Vestwoods. This keeps NORCO's team to five people and puts Haier Energy batteries in front of buyers in malls and high "
+     "streets across Egypt from the first months.", space_after=4)
+para("“Power your home. Own your energy.”  —  «احمِ بيتك من انقطاع الكهرباء»", 11, True, TEAL, space_after=6)
+h2("7.2 Target partners")
+table(["Partner", "Network", "Why it fits", "Target"], [
+    ["Raya (Raya Shop / Raya Mega Store)", "62 branches in 15 governorates (Dec 2026), incl. Samsung brand stores; Cairo 25, Giza 14, Alexandria 8",
+     "Electronics and appliance shoppers in malls and main streets; strong in Greater Cairo", "Listed in 10 Mega Stores by month 6, 30 by month 12"],
+    ["B.TECH", "Nationwide electronics and home-appliance chain",
+     "Sells big-ticket items on instalments (bank cards at 0% for 12–18 months; consumer finance such as TRU up to 60 months, Souhoola)",
+     "Pilot in 5 branches (months 3–6); 20 branches by month 12"],
+    ["I LOCK (contact: Mena)", "Egyptian electrical-accessories brand (power strips, sockets) sold through electrical shops and online",
+     "Existing relationships and visits to electrical showrooms nationwide; joint offer with I LOCK surge protection",
+     "Agreement by month 2; NORCO joins I LOCK dealer visits and catalogue"],
+    ["Other electrical showrooms", "Independent electrical, lighting and solar shops in Cairo, Giza, Alexandria, the Delta and Upper Egypt",
+     "Trusted locally; customers ask them for backup power", "80 showrooms stocking NORCO by month 12"],
+], widths=[1.35, 1.85, 2.0, 1.4], align_right_from=9, font_size=7.5)
+h2("7.3 What NORCO offers partners")
+mg = (M.PRICE_LIST[1][5] / M.PRICE_LIST[1][3] - 1)
 for t_, d in [
-    ("Key accounts: ", "target list of 40 multi-branch companies; site surveys; pilot at 2–3 branches, then roll-out pricing per branch."),
-    ("Installer & dealer programme: ", "monthly training days in Cairo, a NORCO-certified installer badge, demo kits and a referral fee; target 60 certified installers in Year 1."),
-    ("Showroom: ", "6th October demo wall showing a live system, power-cut simulation and the Vestwoods app."),
-    ("Digital & social: ", "Arabic-first posts on Facebook and Instagram (3–4 a week plus daily stories); Meta lead ads; Google Arabic search ads (بطارية ليثيوم مصر، انفرتر شمسي); Kling AI short videos; Canva brand kit."),
-    ("WhatsApp Business API: ", "one number for enquiries with auto-reply; broadcast lists for installers, dealers and clients; monthly offers."),
-    ("Exhibitions: ", "two Cairo energy exhibitions a year (solar and storage shows) with live demos and installer sign-ups."),
+    ("Margin: ", f"partners buy at the cash-wholesale price and sell at NORCO's retail list price, about {P0(mg)} above it "
+                 "(e.g. VE51100L 5.12 kWh: EGP 94,750 to EGP 125,000)."),
+    ("No technicians needed: ", "every system sold in a partner branch is delivered, installed and maintained by NORCO's service partner; "
+                                "warranty claims go through NORCO."),
+    ("Display and training: ", "a demo unit and point-of-sale material in each partner branch; training for branch sales staff with a "
+                               "simple sizing guide (which battery for which home)."),
+    ("Fast stock: ", "replenishment from the 6th October warehouse within 48 hours in Greater Cairo."),
+    ("Instalments: ", "NORCO systems included in partners' instalment campaigns (banks and consumer-finance companies), so a "
+                      "EGP 95,000–280,000 system costs a few thousand pounds a month."),
+    ("Co-marketing: ", "shared catalogue pages, social posts and launch days funded from NORCO's marketing budget."),
 ]:
     bullet([(t_, True), (d, False)])
-h2("7.4 Year-1 launch calendar")
+h2("7.4 Bringing buyers to the partners")
+for t_, d in [
+    ("Digital: ", "Arabic Facebook, Instagram and Google search ads (بطارية ليثيوم، انفرتر شمسي) that say where to buy: "
+                  "“available at Raya and B.TECH” with a branch finder on WhatsApp."),
+    ("WhatsApp Business: ", "one number for enquiries; each lead is sent to the nearest partner branch and followed up in NORCO's CRM."),
+    ("Showroom: ", "the 6th October showroom stays as the demo and training centre for partner staff and installers."),
+    ("Projects: ", "the sales executive also sells directly to companies with many branches and to solar installers (wholesale on cheques)."),
+]:
+    bullet([(t_, True), (d, False)])
+h2("7.5 Year-1 calendar")
 table(["When", "Activity"], [
-    ["Jan–Feb 2027", "Brand kit, Arabic content, WhatsApp API, first installer training; key-account target list"],
-    ["Mar–Apr 2027", "First exhibition; Meta and Google campaigns live; first pilots with multi-branch clients"],
-    ["May–Aug 2027", "Summer power-cut campaign; case studies from first installations"],
-    ["Sep–Oct 2027", "Sales step-up campaign; installer referral programme"],
-    ["Nov–Dec 2027", "Second exhibition; maintenance-contract campaign to the installed base; Year-2 dealer agreements"],
+    ["Jan–Feb 2027", "Agreement with I LOCK (Mena); proposals to Raya and B.TECH category managers; partner price list, sizing guide, POS kit"],
+    ["Mar–Apr 2027", "First Raya Mega Store displays; B.TECH 5-branch pilot; branch staff training; digital ads pointing to partners"],
+    ["May–Aug 2027", "Summer power-cut campaign in partner branches; first electrical showrooms from the I LOCK network; instalment offers"],
+    ["Sep–Oct 2027", "Roll-out as sales step up to 3 containers a quarter: 20 Raya and 10 B.TECH branches; exhibition"],
+    ["Nov–Dec 2027", "Partner review (sales per branch, returns, service); Year-2 listings with other electrical chains"],
 ], widths=[1.3, 5.3], align_right_from=9, font_size=9)
-h2("7.5 Budget and targets")
+h2("7.6 Budget and targets")
 table(["Year-1 activity", "USD"], [[a, K(v)] for a, v in M.MARKETING_Y1] + [["Total Year 1", K(M.MARKETING[0])]],
       widths=[5.4, 1.2], total_row=True, font_size=8.5)
 table(["", *YH], [["Marketing budget (USD)", *[K(v) for v in M.MARKETING]],
@@ -396,8 +419,9 @@ table(["", *YH], [["Marketing budget (USD)", *[K(v) for v in M.MARKETING]],
       widths=W5, font_size=9)
 table(["KPI", "Month 3", "Month 6", "Month 12"], [list(r_) for r_ in M.MARKETING_KPI],
       widths=[3.4, 1.05, 1.05, 1.1], font_size=8.5)
-para("Rule: every post and advert is reviewed by Fadi before publishing, and no price or product claim is made "
-     "without confirming stock, price and certification first.", 9, False, MUTED, italic=True)
+para("Payment terms: the plan follows the price list, where chains and showrooms buy at the cash-wholesale price and pay on "
+     "delivery. Large chains often ask for 60–90 days or sale-or-return; any credit given to them must be agreed against the "
+     "cash plan (Section 12), because it would raise the money needed.", 9, False, MUTED, italic=True)
 
 # =====================================================================
 # 8. OPERATIONS & SUPPLIER TERMS
@@ -418,7 +442,7 @@ table(["Step", "What happens", "Timing"], [
     ["1. Order", "NOR CO UAE orders from Vestwoods every 3 months", "Month 0"],
     ["2. Shipping", "China to Alexandria; USD 9,300 freight per container", "Months 0–2"],
     ["3. Customs", "Duty 8.77%, advance tax 1%, importer's commission 2.5%, handling EGP 100,000 per container", "Month 2"],
-    ["4. Sales", "Installed and delivered to cash clients, dealers and retail customers", "Months 2–5"],
+    ["4. Sales", "Sold through chains, showrooms and dealers; installed and delivered by the service partner", "Months 2–5"],
     ["5. Next order", "Money from sales pays for the next order", "Every 3 months"],
 ], widths=[1.1, 4.4, 1.1], align_right_from=9, font_size=9)
 h2("Supplier terms")
@@ -432,21 +456,27 @@ para(f"Of each container's USD {K(M.LANDED_PER_ORDER/3)} landed cost, USD {K(M.C
 # =====================================================================
 # 9. AFTER-SALES
 # =====================================================================
-h1("9", "After-Sales Service & Maintenance")
-para("NORCO will run its own service unit rather than relying on outside installers for support. It does three things: "
-     "maintenance contracts for installed systems (two visits a year), paid call-outs, and warranty handling with Vestwoods. "
-     "Parts and warranty costs stay in the 1.5% provision included in every price.", space_after=6)
+h1("9", "Installation & After-Sales: One Service Contract")
+para("NORCO has no in-house technicians. One contract with a licensed service company covers the full job: installation and "
+     "delivery of every system sold, maintenance visits for clients who buy a maintenance contract, paid call-outs, and warranty "
+     "handling with Vestwoods (parts stay in the 1.5% provision in every price).", space_after=6)
+table(["Cost", "Basis"], [
+    ["Installation", "EGP 12,500 per installed unit (v11), paid per job — inside the cost of every order"],
+    ["Delivery", "EGP 1,500 per unit (v11) — inside the cost of every order"],
+    ["Monthly retainer (warranty, call-outs, emergency response, reports)",
+     "EGP " + " / ".join(f"{v/1000:.0f}K" for v in M.SERVICE_RETAINER_EGP) + " a month in Years 1–5 (estimate; to be replaced by quotes)"],
+    ["Maintenance visits and paid call-outs", f"{P0(M.SERVICE_PARTNER_SHARE)} of what NORCO charges the client"],
+], widths=[2.6, 4.0], align_right_from=9, font_size=8.5)
 table(["", *YH], [
     ["Installed systems (start of year)", *[K(v) for v in PA["installed_base"]]],
-    ["Maintenance contracts", *[K(v) for v in PA["amc_contracts"]]],
-    ["Technicians / vans", *[f"{M.TECHS[i]} / {M.VANS[i]}" for i in range(5)]],
+    ["Maintenance contracts sold", *[K(v) for v in PA["amc_contracts"]]],
     ["Service revenue (USD)", *[K(v) for v in PA["service_rev"]]],
-    ["Team & van costs (USD)", *[f"({K(v)})" for v in PA["service_cost"]]],
-    ["Result before depreciation", *[neg(PA["service_rev"][i] - PA["service_cost"][i]) for i in range(5)]],
+    ["Service contract cost (USD)", *[f"({K(v)})" for v in PA["service_cost"]]],
+    ["Result", *[neg(PA["service_rev"][i] - PA["service_cost"][i]) for i in range(5)]],
 ], widths=W5, total_row=True, font_size=9)
-para(f"Feasible: start-up costs are USD {K(sum(v for n, v, _ in M.SETUP if M._svc(n)))} (van, tools, spare parts), the running cost in Year 1 is about USD "
-     f"{K(PA['service_cost'][0])}, and the unit is profitable from Year 2. Assumptions to test with clients: "
-     f"maintenance contracts at EGP {M.AMC_EGP:,} a year, taken by 20% of cash-client systems and 10% of retail systems.", space_after=6)
+para(f"Clients pay EGP {M.AMC_EGP:,} a year for a maintenance contract (two visits), assumed to be taken by 20% of chain and "
+     "showroom systems and 10% of retail systems. Installation cost is already counted in the per-order economics "
+     f"(USD {K(M.PC['installation'])} a container).", 9, False, MUTED, italic=True)
 
 # =====================================================================
 # 10. STAFFING
@@ -457,11 +487,11 @@ table(["Role", "Start", "Monthly gross", "Y1", "Y2", "Y3", "Y4", "Y5"],
       [["Total headcount", "", "", *[str(sum(r_[3][i] for r_ in M.STAFF_PLAN)) for i in range(5)]],
        ["Annual staff cost (USD 000)", "", "", *[f"{v/1000:,.0f}" for v in M.STAFF_COST_TOTAL]]],
       widths=[2.6, 0.6, 0.95, 0.49, 0.49, 0.49, 0.49, 0.49], align_right_from=3, total_row=True, font_size=8.5)
-para("The core team starts in January 2027; a second sales executive, a receptionist for the office and a second office boy start in "
-     "September 2027 when sales step up. There is no 5th Settlement showroom. Year-1 headcount counts from each start month. OjOMoney supports sales contracts, B2B and B2C for shares; "
-     "there are no sales commissions. "
+para("Five people from January 2027 (founder, 18 December 2026). The retail chains provide the shop floor, the service partner "
+     "installs and maintains, a cleaning company cleans the premises, and OjOMoney supports registrations, sales contracts, B2B and B2C "
+     "for shares; there are no sales commissions. "
      "Management salaries are in USD and treated as total cost; Egypt salaries include 18.75% employer social insurance. Installation is "
-     "subcontracted at EGP 12,500 per installed unit (included in the order economics).", 9, False, MUTED, italic=True)
+     "part of the service contract (Section 9).", 9, False, MUTED, italic=True)
 h2("10.1 Monthly running costs: showrooms, warehouse, office and other costs")
 para("These are the fixed monthly costs of running NORCO Egypt, apart from salaries and marketing. They were checked against "
      "the v11 cost model (Opex sheet) and Investor Model V4 (Monthly P&L). Where the two differ, the plan uses the v11 figure "
@@ -558,14 +588,15 @@ table(["Use of the investment", "USD"], [[n, K(v)] for n, v in M.USE_OF_FUNDS] +
       widths=[5.2, 1.4], total_row=True, font_size=9)
 table(["How the amount was sized", "USD"], [
     [f"Lowest cash with no outside money ({M.month_label(M.NEED_A_MONTH-1)}, all of Year 1 prepaid)", K(M.NEED_A_RAW)],
-    ["Plus 10% contingency", K(M.NEED_A_RAW * M.CONTINGENCY)],
-    ["Plus cash cushion", K(M.BUFFER_A)],
-    ["Investment, rounded up to USD 50,000", K(M.BUDGET_A)],
+    ["Investment agreed (December 2026)", K(M.BUDGET_A)],
+    ["Cushion above the lowest cash point", K(M.BUDGET_A - M.NEED_A_RAW)],
+    ["For comparison: lowest point + 10% contingency + USD 150,000 cushion", K(M.BUDGET_SIZED)],
     [f"of which paid in as registered capital (EGP {M.CAPITAL_INCREASE_EGP:,})", K(M.CAPITAL_INCREASE_USD)],
 ], widths=[5.2, 1.4], total_row=False, font_size=9)
 para(f"The investment is paid in December 2026 so the capital increase and import registration are done before trading "
-     f"starts in January 2027. With it, cash never falls below USD {K(M.CASH_A_LOW)}. A 10% price cut or a slower sales start "
-     "would use most of the cushion (Section 11.5).", 9, False, MUTED, italic=True)
+     f"starts in January 2027. With it, cash never falls below USD {K(M.CASH_A_LOW)}, which is a thin cushion: a 10% price cut would "
+     f"leave cash about USD {K(-M.SENS_PRICE[1][3])} short in Year 1 unless orders are slowed, and credit terms to retail chains would "
+     "have the same effect (Section 11.5).", 9, False, MUTED, italic=True)
 
 # =====================================================================
 # 13. THE INVESTOR'S SHARE AND OJOMONEY
@@ -582,7 +613,7 @@ table(["Valuation method", "Company value before", "Investor share", "IRR", "Mul
     ["2. Profit — 4 × Year-2 profit after tax", K(M.PRE_EARN), P0(SR['earn']['inv']), P0(M.RET_A['earn']['irr']), f"{M.RET_A['earn']['moic']:.1f}×"],
     [f"3. Agreed offer — {P0(M.SHARE_REC)} for the investment", K(round(M.PRE_REC, -4)), P0(SR['rec']['inv']), P0(RA['irr']), f"{RA['moic']:.1f}×"],
 ], widths=[2.6, 1.3, 1.0, 0.8, 0.9], total_row=True, font_size=9)
-para(f"Method 1 is the investor's best case (most of the company for USD {K(M.BUDGET_A)}) and Method 2 the founders' "
+para(f"Method 1 is the investor's best case (more than half the company for USD {K(M.BUDGET_A)}) and Method 2 the founders' "
      f"best case. NORCO offers {P0(M.SHARE_REC)}, between the two, which implies a company value of USD {K(round(M.PRE_REC, -4))} before the investment. OjOMoney's services are "
      "counted in that value.", 9, False, MUTED, italic=True)
 add_chart("investor_returns.png", 6.0)
@@ -613,10 +644,11 @@ add_chart("ownership.png", 6.0)
 # =====================================================================
 h1("14", "Risks and How They Are Managed")
 table(["Risk", "Impact", "How it is managed"], [
-    ["Prices above the market (Section 5)", "High", f"Lead with cash clients and projects; negotiate FOB; review UAE price layers; Egypt still profitable with prices up to ~{P0(M.BREAKEVEN_PRICE_CUT)} lower"],
+    ["Prices above the market (Section 5)", "High", f"Sell through chains with instalments; negotiate FOB; review UAE price layers; Egypt still profitable with prices up to ~{P0(M.BREAKEVEN_PRICE_CUT)} lower"],
     ["Egyptian pound weakens", "High", "Planning rate 65 vs bank ~54; prices reviewed with each order"],
-    ["Year-1 prepayment to Vestwoods", "Medium", "Budget sized on the monthly cash plan + 10% contingency; credit from month 13"],
-    ["Sales slower than planned", "Medium", "Orders follow sales every 3 months; 10% contingency and cash cushion; extra staff only start when sales step up"],
+    ["Year-1 prepayment to Vestwoods", "Medium", f"Investment covers the lowest cash point with a USD {K(M.BUDGET_A - M.NEED_A_RAW)} cushion; credit from month 13"],
+    ["Retail chains ask for credit or sale-or-return", "High", "Price list is cash wholesale; credit terms only within the cash plan; start with pilots"],
+    ["Sales slower than planned", "Medium", "Orders follow sales every 3 months; lean fixed costs (5 staff, outsourced service)"],
     ["Capital increase or registration delayed", "Medium", "Investor pays in December 2026; OjOMoney handles registrations; first shipment already cleared"],
     ["Late payment on wholesale cheques", "Medium", "Wholesale only 10% of units; cheques within 60 days"],
     ["Supplier or quality problems", "Medium", "Haier Energy group supplier; warranty claims to Vestwoods; 1.5% provision; own service team"],
@@ -631,7 +663,7 @@ h1("15", "Roadmap & Next Steps")
 table(["When", "Milestone"], [
     ["December 2026", f"Investor signs and pays USD {K(M.BUDGET_A)}; capital increased to EGP 2,000,000; OjOMoney agreement (shares for services) signed; registrations filed"],
     ["Jan – Mar 2027", "Sales from the first shipment; second order (2 containers) placed in January; installer programme and digital campaigns live"],
-    ["Apr – Aug 2027", "One container sold every two months; first exhibition; first multi-branch client roll-outs"],
+    ["Apr – Aug 2027", "One container sold every two months; first Raya and B.TECH branches; I LOCK dealer network"],
     ["Sep – Dec 2027", f"Extra sales staff start; sales step up to 3 containers a quarter; lowest cash point ({M.month_label(M.NEED_A_MONTH-1)}); Vestwoods credit terms agreed"],
     ["2028", "About 14 containers sold (+20%); Vestwoods credit from month 13; first profit paid to shareholders in May"],
     ["2029–2031", "+20% a year to about 25 containers in 2031; Alexandria point of sale from 2029; exports to Sudan, Algeria and Libya when buyers commit"],

@@ -54,7 +54,7 @@ def neg_fmt(step=None):
 # 1. Revenue by stream ---------------------------------------------------------
 def chart_revenue():
     fig, ax = plt.subplots(figsize=(9, 4.8))
-    series = [("Cash clients (multi-branch)", PA["rev_cash"], B["navy"]),
+    series = [("Chains & showrooms (cash wholesale)", PA["rev_cash"], B["navy"]),
               ("NORCO retail, installed", PA["rev_retail"], B["teal"]),
               ("Wholesale dealers", PA["rev_wholesale"], B["gold"]),
               ("After-sales service", PA["service_rev"], B["aqua"])]

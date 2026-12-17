@@ -57,7 +57,7 @@ ORD_V11 = dict(ORD)                                   # v11 Annual Plan, kept fo
 # cost side unchanged; revenue and the 1.5% after-sales provision re-priced.
 ORDER_QTY = {"VW002": 210, "VW003": 72, "VW004": 96, "VW005-01": 72, "VW006-01": 306, "VW007": 120, "VW008": 240}
 CHANNEL_SHARE = (0.65, 0.10, 0.25)
-NEW_PRICES_EGP = {  # cash clients, wholesale, retail (EGP incl. VAT)
+NEW_PRICES_EGP = {  # cash wholesale, wholesale, retail (EGP incl. VAT)
     "VW002": (94750, 101900, 125000), "VW003": (174250, 187450, 230000), "VW004": (212200, 228200, 280000),
     "VW005-01": (255700, 275050, 300000), "VW006-01": (85250, 91700, 100000), "VW007": (22800, 26400, 30000),
     "VW008": (51550, 57450, 68000)}
@@ -180,22 +180,12 @@ def export_months(mkt):
 SI = 0.1875                                                   # Egypt employer social insurance (v11), on EGP salaries
 SEP = 8                                                       # month index of September 2027 (sales step up)
 # role, start month index, monthly salary, currency, headcount Y1..Y5, service team?
-STAFF = [
+STAFF = [  # founder 18 Dec 2026: five people only
     ("Chief Executive Officer (CEO)", 0, 6000, "USD", [1, 1, 1, 1, 1], False),
     ("Chief Financial Officer (CFO)", 0, 4000, "USD", [1, 1, 1, 1, 1], False),
-    ("Sales Manager", 0, 2500, "USD", [1, 1, 1, 1, 1], False),
-    ("Operations Manager", 0, 2500, "USD", [1, 1, 1, 1, 1], False),
-    ("Admin assistant", 0, 18000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Showroom manager — 6th October", 0, 12000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Warehouse manager", 0, 15000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Sales executive", 0, 10000, "EGP", [1, 1, 2, 2, 3], False),
-    ("Accountant (ETA e-invoicing, VAT)", 0, 15000, "EGP", [1, 1, 1, 2, 2], False),
-    ("Office boy", 0, 6000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Sales executive (second)", SEP, 10000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Receptionist (office)", SEP, 18000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Office boy (second)", SEP, 6000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Service technician", 0, 15000, "EGP", [1, 1, 2, 3, 3], True),
-    ("Service supervisor", 24, 25000, "EGP", [0, 0, 1, 1, 1], True),
+    ("Chief Operating Officer (COO)", 0, 2500, "USD", [1, 1, 1, 1, 1], False),
+    ("Sales executive", 0, 25000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Accountant (ETA e-invoicing, VAT)", 0, 15000, "EGP", [1, 1, 1, 1, 1], False),
 ]
 def _staff_month(r, m):
     role, st, sal, cur, hc, svc = r
@@ -206,6 +196,13 @@ def staff_cost_m(service, m):
 def staff_cost(service, y):
     return sum(staff_cost_m(service, y * 12 + k) for k in range(12))
 
+# Cleaning company, based on official rates: minimum wage EGP 8,500 a month from 1 Jan 2027 (National Wages
+# Council) + 18.75% employer insurance + 30% company overhead & margin + 14% VAT ≈ EGP 15,000 for one full-time
+# cleaner; office cleaned 3 half-days a week (52 hours a month at EGP 125 an hour, market rate) ≈ EGP 6,500.
+MIN_WAGE_2027 = 8500
+CLEANER_FT_EGP = round(MIN_WAGE_2027 * (1 + SI) * 1.30 * 1.14, -2)
+CLEANER_OFFICE_EGP = 52 * 125
+CLEANING_EGP = CLEANER_FT_EGP + CLEANER_OFFICE_EGP
 # Monthly running costs (EGP): (item, EGP a month, start month index, source, V4 had)
 OPEX_LINES = [
     ("Showroom rent — 6th October City", 10000, 0, "Lease Jun 2026 – Jun 2028 (confirmed)", "EGP 10,000"),
@@ -218,7 +215,8 @@ OPEX_LINES = [
     ("Licences, ETA e-invoicing, bank charges, government fees", 6000, 0, "v11", "USD 600"),
     ("Car & fuel (sales visits, transfers between sites)", 20000, 0, "V4 vehicles & fuel (unit delivery is in the price)", "USD 1,500"),
     ("Travel & business entertainment (Egypt)", 25000, 0, "V4", "USD 800"),
-    ("Security & cleaning", 8000, 0, "Assumption", "—"),
+    ("Cleaning company (6th October showroom & warehouse full-time; office 3 half-days a week)", CLEANING_EGP, 0,
+     "Official minimum wage EGP 8,500 (Jan 2027) + insurance, company margin, 14% VAT", "—"),
     ("Office supplies, software & miscellaneous", 10000, 0, "V4 miscellaneous", "USD 500"),
     ("Alexandria point of sale — rent & running (from Year 3)", 30000, 24, "Earlier plan: Alexandria from Year 3", "—"),
     ("Larger warehouse (from Year 5)", 20000, 48, "Volume growth", "—"),
@@ -235,13 +233,16 @@ def core_opex_m(m):
     return staff_cost_m(False, m) + opex_month_egp(m) / FX
 MARKETING      = [60000, 75000, 90000, 105000, 120000]     # marketing plan (incl. 2 exhibitions/yr)
 EXPORT_DESK    = [0, 24000, 30000, 30000, 36000]           # only in the export upside case
-# After-sales service unit
-TECHS = [r for r in STAFF if r[0] == "Service technician"][0][4]; SUPERVISOR = [r for r in STAFF if r[0] == "Service supervisor"][0][4]
-VANS = [1, 1, 1, 2, 2]; VAN_RUN_EGP = 10000
+# Installation & after-sales: one outsourced contract with a service partner (no in-house technicians).
+#  - installation EGP 12,500 per installed unit and delivery EGP 1,500 (v11; inside the per-order cost)
+#  - monthly retainer: warranty handling with Vestwoods, call-outs, emergency response, reporting
+#  - preventive-maintenance visits and paid call-outs at 70% of what NORCO charges the client
+SERVICE_RETAINER_EGP = [40000, 50000, 60000, 75000, 90000]   # a month, grows with the installed base (estimate)
+SERVICE_PARTNER_SHARE = 0.70
 AMC_EGP = 4000
 AMC_UPTAKE_CASH, AMC_UPTAKE_RETAIL = 0.20, 0.10
 CALLOUT_EGP, CALLOUT_RATE = 1500, 0.05
-SERVICE_COST = [round(staff_cost(True, y) + VANS[y] * VAN_RUN_EGP * 12 / FX) for y in range(5)]
+SERVICE_RETAINER = [round(v * 12 / FX) for v in SERVICE_RETAINER_EGP]
 
 SETUP = [  # one-time (item, USD, month index). Month 0 = January 2027; the capital-increase cost is paid Dec 2026.
     (f"Capital increase to EGP 2,000,000: lawyer & paperwork (EGP {LAWYER_EGP:,})", LAWYER_USD, 0),
@@ -251,34 +252,29 @@ SETUP = [  # one-time (item, USD, month index). Month 0 = January 2027; the capi
     ("Office furniture & computers", 8000, 0),
     ("E-invoicing & IT set-up (CRM already owned)", 3000, 0),
     ("Display & demo systems (showrooms, exhibitions)", 10000, 1),
-    ("Service van (used, light commercial)", 15000, 2),
-    ("Technician tools & diagnostic kits", 5000, 2),
-    ("Spare-parts starter stock", 10000, 3),
 ]
 SETUP_TOTAL = sum(s[1] for s in SETUP)
 def _svc(name): return any(w in name.lower() for w in ("van", "tools", "spare"))
 CAPEX_LATER = [0, 10000, 20000, 25000, 10000]
 DEPR_YEARS = 5
 
-MARKETING_Y1 = [   # Year-1 marketing budget (USD) — totals MARKETING[0]
-    ("Exhibitions: 2 Cairo energy shows (booth, demo systems, travel)", 15000),
-    ("Digital ads: Meta lead ads (USD 900/mo) + Google Arabic search (USD 300/mo)", 14400),
-    ("Installer & dealer programme: training days, certification, starter kits", 8000),
-    ("Showroom branding & point-of-sale: demo walls, AR/EN brochures (6th October showroom)", 7000),
-    ("Content production: photography, Kling AI video, Canva kit, case studies", 6000),
-    ("Key-account demos for multi-branch cash clients", 4800),
-    ("PR & launch event (Haier Energy / Vestwoods co-branding)", 3000),
-    ("WhatsApp Business API + CRM running costs", 1800),
+MARKETING_Y1 = [   # Year-1 marketing budget (USD) — channel plan: retail chains & electrical showrooms
+    ("Display & demo units in partner branches (Raya Mega Stores, B.TECH flagships)", 20000),
+    ("Co-op advertising with partners: catalogues, social posts, instalment campaigns", 10000),
+    ("Digital ads sending buyers to partner branches: Meta + Google Arabic search (USD 800/mo)", 9600),
+    ("Branch sales-staff training and sales incentives at partner chains", 8000),
+    ("Point-of-sale material: AR/EN shelf talkers, standees, brochures", 5000),
+    ("One Cairo energy exhibition (booth, demo system)", 4000),
+    ("I LOCK dealer-network launch: dealer meetings and sample kits", 3400),
 ]
 assert sum(v for _, v in MARKETING_Y1) == MARKETING[0]
 MARKETING_KPI = [  # KPI, month 3, month 6, month 12
-    ("Instagram followers", "800", "1,500", "5,000"),
-    ("Facebook followers", "1,200", "3,000", "8,000"),
-    ("WhatsApp contacts in database", "500", "800", "3,000"),
-    ("Qualified leads a month (all channels)", "60", "120", "250"),
-    ("Certified installer partners", "10", "25", "60"),
-    ("Active wholesale dealers", "5", "12", "25"),
-    ("Multi-branch cash-client agreements", "2", "5", "10"),
+    ("Retail chains signed (Raya, B.TECH, others)", "1", "2", "4"),
+    ("Partner branches with a NORCO display", "5", "20", "50"),
+    ("Electrical showrooms stocking NORCO (incl. I LOCK network)", "10", "30", "80"),
+    ("Partner sales staff trained", "30", "120", "300"),
+    ("Units sold through chains and showrooms a month", "120", "120", "240"),
+    ("Qualified consumer leads a month (sent to partner branches)", "60", "120", "250"),
     ("Cost per qualified lead (USD)", "≤ 15", "≤ 12", "≤ 10"),
 ]
 
@@ -336,7 +332,6 @@ def simulate(exports=False, service=True, funding=None, dividends=True, sales=No
         f["opex_core"][m] -= core_opex_m(m)
         f["opex_marketing"][m] -= MARKETING[y] / 12
         if exports: f["opex_export"][m] -= EXPORT_DESK[y] / 12
-        if service: f["opex_service"][m] -= (staff_cost_m(True, m) + VANS[y] * VAN_RUN_EGP / FX)
     # ---- Set-up & later capex
     capex_y = [0.0] * 5; spare = 0.0; expensed = 0.0
     for name, amt, mm in SETUP:
@@ -368,11 +363,13 @@ def simulate(exports=False, service=True, funding=None, dividends=True, sales=No
         P["amc_contracts"] = [round(AMC_UPTAKE_CASH * cum_cash[y] + AMC_UPTAKE_RETAIL * cum_ret[y]) for y in range(5)]
         P["service_rev"] = [(P["amc_contracts"][y] * AMC_EGP
                              + CALLOUT_RATE * (cum_cash[y] + cum_ret[y]) * CALLOUT_EGP) / FX for y in range(5)]
-        P["service_cost"] = SERVICE_COST[:]
+        P["service_cost"] = [SERVICE_RETAINER[y] + SERVICE_PARTNER_SHARE * P["service_rev"][y] for y in range(5)]
     else:
         P["amc_contracts"] = [0] * 5; P["service_rev"] = [0.0] * 5; P["service_cost"] = [0.0] * 5
     for y in range(5):
-        for m in range(12): f["service_rev"][y * 12 + m] += P["service_rev"][y] / 12
+        for m in range(12):
+            f["service_rev"][y * 12 + m] += P["service_rev"][y] / 12
+            f["opex_service"][y * 12 + m] -= P["service_cost"][y] / 12
     P["one_off"] = [expensed, 0, 0, 0, 0]
     P["depreciation"] = [sum(capex_y[:y + 1]) / DEPR_YEARS for y in range(5)]
     P["capex"] = [capex_y[0] + spare + expensed] + capex_y[1:]
@@ -439,7 +436,8 @@ NEED_RAW, NEED_MONTH = lowest(_raw["cash"], 60)
 NEED_RAW = -NEED_RAW
 CONTINGENCY = 0.10
 BUFFER = 150000
-BUDGET = roundup(NEED_RAW * (1 + CONTINGENCY) + BUFFER)
+BUDGET_SIZED = roundup(NEED_RAW * (1 + CONTINGENCY) + BUFFER)   # what the cash plan alone would ask for
+BUDGET = 650000                                                  # founder 18 Dec 2026: USD 650,000 for 30%
 SIM = simulate(funding=dict(type="equity", amount=BUDGET, month=0))
 P_ = SIM["P"]
 CASH_LOW, CASH_LOW_M = lowest(SIM["cash"], 60)
@@ -449,10 +447,9 @@ _setup_main = sum(s[1] for s in SETUP if not _svc(s[0]))
 _setup_svc = sum(s[1] for s in SETUP if _svc(s[0]))
 USE_OF_FUNDS = [
     ["Lawyer & paperwork for the capital increase, registrations, deposits, warehouse and office set-up", _setup_main],
-    ["After-sales unit: van, tools, spare-parts stock", _setup_svc],
     ["Working capital: stock ordered ahead of sales (Year 1 prepaid) and running costs until sales catch up",
      round(NEED_RAW) - _setup_main - _setup_svc],
-    ["Contingency (10%) & safety cushion", BUDGET - round(NEED_RAW)],
+    ["Cushion above the lowest cash point", BUDGET - round(NEED_RAW)],
 ]
 USE_OF_FUNDS = [(n, round(v)) for n, v in USE_OF_FUNDS]
 
@@ -608,7 +605,7 @@ PRICE_LIST = [  # founder's new price list (18 Dec 2026), EGP incl. 14% VAT: (co
     ("VW021", "ZHS484KG-2", "4 kW", 23550, 25300, 31000, False),
     ("VW022", "ZHS483KG", "3 kW", 24450, 26300, 32250, False),
 ]
-CHANNEL_MIX = [("Cash clients (multi-branch)", 0.65, 0.08),
+CHANNEL_MIX = [("Cash wholesale: retail chains & electrical showrooms", 0.65, 0.08),
                ("Wholesale (PDCs <=60 days)", 0.10, 0.12),
                ("NORCO retail (installed)", 0.25, 0.35)]
 

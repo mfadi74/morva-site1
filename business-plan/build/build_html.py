@@ -110,23 +110,23 @@ BODY = f"""
     <div class="kpi"><div class="v num">${sum(PA['group_revenue'])/1e6:.1f}M</div><div class="l">5-yr revenue</div></div>
     <div class="kpi"><div class="v num">${sum(PA['group_np'])/1e6:.1f}M</div><div class="l">5-yr net profit</div></div>
     <div class="kpi"><div class="v num">{M.FOUNDERS_INVESTED/(M.FOUNDERS_INVESTED+M.BUDGET_A)*100:.0f}%</div><div class="l">of the money comes from founders</div></div>
-    <div class="kpi"><div class="v num">65%</div><div class="l">of units paid on delivery</div></div>
+    <div class="kpi"><div class="v num">65%</div><div class="l">of units to chains & showrooms, paid on delivery</div></div>
   </div>
 
   <section class="band">
     <div class="wrap">
       <div class="eyebrow">Why invest</div>
-      <h2 class="sec">Founders invested first; the start is careful</h2>
+      <h2 class="sec">Founders invested first; a lean team sells through Egypt's retail chains</h2>
       <div class="why">
         <div class="item"><div class="h"><b>Already</b> invested</div>
           <p>${M.FOUNDERS_INVESTED:,.0f}: the first container of stock paid and cleared, NORCO's own CRM, the 6th October
           showroom and licences. That money counts in the company's value.</p></div>
-        <div class="item"><div class="h"><b>Careful</b> start</div>
-          <p>One container sold every two months to August 2027, then three a quarter and +20% a year. Extra staff start only
-          when sales step up.</p></div>
+        <div class="item"><div class="h"><b>Retail</b> chains</div>
+          <p>Sold through Raya (62 branches), B.TECH with its instalment offers, and electrical showrooms reached through
+          I LOCK. A team of five; installation and after-sales outsourced under one contract.</p></div>
         <div class="item"><div class="h"><b>Partner</b> paid in shares</div>
           <p>OjOMoney handles registrations, sales contracts, B2B and B2C set-up for shares, not cash fees.
-          An in-house service team sells maintenance contracts.</p></div>
+          Sales start at one container every two months, then three a quarter and +20% a year.</p></div>
       </div>
       <div class="tscroll"><table class="t"><tr><th>Already invested by the founders</th><th>USD</th></tr>{preop_rows}</table></div>
       <div class="figrid" style="margin-top:22px">
@@ -150,7 +150,7 @@ BODY = f"""
       </div>
       <div class="alert">The plan uses NORCO's new price list. Egypt stays profitable with prices up to about
       {M.BREAKEVEN_PRICE_CUT*100:.0f}% lower. Before scaling, NORCO will negotiate Vestwoods prices, review the UAE price layers on
-      Egypt sales, use a planning exchange rate closer to the bank rate, and lead with multi-branch and project clients
+      Egypt sales, use a planning exchange rate closer to the bank rate, and sell through chains with instalment offers
       who value installation and service.</div>
     </div>
   </section>
@@ -158,9 +158,9 @@ BODY = f"""
   <section class="band">
     <div class="wrap">
       <div class="eyebrow">The investment</div>
-      <h2 class="sec">Sized month by month</h2>
+      <h2 class="sec">Checked month by month</h2>
       <p class="sec-lead">With Year-1 orders paid in advance, cash is lowest in {M.month_label(M.NEED_A_MONTH-1).replace('-27', ' 2027')} at about
-      ${M.NEED_A_RAW/1e3:,.0f}K. The ${M.BUDGET_A/1e3:,.0f}K investment adds a 10% contingency and a cushion, and pays in the capital
+      ${M.NEED_A_RAW/1e3:,.0f}K. The ${M.BUDGET_A/1e3:,.0f}K investment covers it with a ${(M.BUDGET_A-M.NEED_A_RAW)/1e3:,.0f}K cushion, and pays in the capital
       increase to EGP 2,000,000 that NORCO Egypt needs to import in its own name.</p>
       <div class="figrid">
         <figure class="chart"><img alt="Cash by month" src="{CH['cash_curve.png']}">
