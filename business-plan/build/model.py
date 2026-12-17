@@ -170,12 +170,12 @@ def egypt_sales_plan(scale=1.0, months=72):
     while len(s) < months:
         s += [(1 + GROWTH) ** min(y, 4)] * 12; y += 1   # Year 6+ held at the Year-5 rate (stock only)
     s = s[:months]
-    # Founder 18 Dec 2026: order one container less in October 2027; the sales it covered
-    # (December 2027 to February 2028) fall by one container, spread over those three months.
+    # Founder 18 Dec 2026 cut the October 2027 order by one container; restored 19 Dec 2026
+    # (supplier credit covers the cash). OCT_CUT = 1 would take it out again.
     cover = s[11:14]; tot = sum(cover)
     for i, v in enumerate(cover): s[11 + i] = v - OCT_CUT * v / tot
     return [x * scale for x in s]
-OCT_CUT = 1
+OCT_CUT = 0
 EGY_SALES = egypt_sales_plan()
 
 def order_plan(sales, first_stock=FIRST_CONT, months=60):

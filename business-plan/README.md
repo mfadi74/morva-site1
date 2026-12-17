@@ -21,19 +21,19 @@ Raya/chain payment terms); OjOMoney's services contract and partnership scenario
 
 - Supply price: China cost excluding shipping × 1.30 (USD 327,856 a container) + freight USD 9,300 + Egypt import costs → landed USD 380,074 a container (v17). Supplier credit: 10% at order, 90% after 90 days from January 2027.
 - Already invested by the founders **USD 417,616**: pre-op 10,433; first shipment 325,806 at the supply price + 9,300 freight + 26,000 customs; CRM 25,000; Aug–Dec 2026 costs 21,077.
-- Sales: 1 container every 2 months to Aug 2027, then 3 a quarter, +20% a year; October 2027 order cut by 1 (containers sold 7.7, 13.7, 17.3, 20.7, 24.9). Raya (70% of chain sales) pays cash; others 60 days.
+- Sales: 1 container every 2 months to Aug 2027, then 3 a quarter, +20% a year; full October 2027 order (containers sold 8.0, 14.4, 17.3, 20.7, 24.9). Raya (70% of chain sales) pays cash; others 60 days.
 - Staff: CEO USD 6,000, CFO USD 4,000, COO USD 2,500, sales executive EGP 25,000, accountant EGP 15,000. Fixed costs per v17 plus small office (EGP 25,000) and cleaning company (EGP 21,500.0).
-- Revenue **$4.2M → $13.7M** a year (**$46.3M** over 5 years); net profit after tax **$7.1M** (NORCO Egypt only).
+- Revenue **$4.3M → $13.7M** a year (**$46.8M** over 5 years); net profit after tax **$7.2M** (NORCO Egypt only).
 - Funding need (lowest cash, no outside money): **USD 105,090** in Apr-27; the USD 650,000 investment keeps cash above USD 544,910.
 
 ## Market size and share
 
 Egypt battery market USD 728M (2025), +18.4% a year (Next Move Strategy Consulting) → about USD 1.0B in 2027 and USD 2.0B in 2031.
-Lithium storage for homes & businesses assumed at 15% → NORCO's share 2.7% (2027) to 4.5% (2031).
+Lithium storage for homes & businesses assumed at 15% → NORCO's share 2.8% (2027) to 4.5% (2031).
 
 ## The offer
 
-- **Investor: USD 650,000 in December 2026 for 30%** of NORCO Egypt; implied value before the investment USD 1,360,000; 56% IRR, 7.3×.
+- **Investor: USD 650,000 in December 2026 for 30%** of NORCO Egypt; implied value before the investment USD 1,360,000; 56% IRR, 7.4×.
 - Shares after the investment: Nour Al Agha 55%, Mahmoud Sherif 5%, Mohamad Higazi 5%, OjOMoney 5%, investor 30%.
 - **Investor pitch:** one-page pitch at the front of the business plan, and a 13-slide pitch deck (Slides artifact).
 

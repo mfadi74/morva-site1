@@ -115,7 +115,7 @@ A = [
     ("Chains & showrooms (cash wholesale) / dealers / retail (share of units)", "65% / 10% / 25%", "v11 channel split; chains buy at the cash-wholesale price", None),
     ("Wholesale payment", "Within 60 days", "v11 — post-dated cheques", None),
     ("Raya share of chain & showroom sales (cash on delivery)", M.RAYA_SHARE, "Founder; B.TECH, I LOCK network and other showrooms pay within 60 days", PCT0),
-    ("October 2027 order", "Cut by 1 container", "Founder: keeps the cash plan within the USD 650,000 investment", None),
+    ("October 2027 order", "Full order (not cut)", "Founder 19 Dec 2026: supplier credit covers the cash", None),
     ("Registered capital now / required", f"EGP {M.CAPITAL_NOW_EGP:,} / {M.CAPITAL_NEW_EGP:,}", "Founder: needed to import in NORCO Egypt's own name, by end Dec 2026", None),
     ("Lawyer & paperwork for the capital increase", M.LAWYER_USD, f"EGP {M.LAWYER_EGP:,} (founder)", USD),
     ("Factory, product & quality registrations", 8000, "Founder: USD 5,000–8,000; top of range", USD),

@@ -480,9 +480,8 @@ table(["", *YH], [
 ], widths=W5, font_size=9)
 para("Founder's plan: one container sold every two months for the first eight months (January–August 2027), then three "
      "containers every three months, growing 20% a year with market needs and marketing. Orders are placed every three months "
-     "in whole containers; each arrives two months later and covers the next three months of sales. To keep the cash plan within the "
-     "USD 650,000 investment, the October 2027 order is cut by one container, which moves about one container of sales out of "
-     "December 2027 – February 2028. Year-1 orders: "
+     "in whole containers; each arrives two months later and covers the next three months of sales. With supplier credit from "
+     "January 2027 the full October 2027 order fits within the USD 650,000 investment. Year-1 orders: "
      + ", ".join(f"{M.month_label(t)} {c}" for t, c in enumerate(PA['orders'][:12]) if c) + " containers.", space_after=6)
 table(["Step", "What happens", "Timing"], [
     ["1. Order", "NORCO Egypt orders from its supplier every 3 months (China cost + 30%)", "Month 0"],
