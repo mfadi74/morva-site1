@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Generate the NORCO investor brief v9 (standalone HTML; PDF is a Chromium print of it)."""
+"""Generate the NORCO investor brief v10 (standalone HTML; PDF is a Chromium print of it)."""
 import base64, os
 import model as M
 
@@ -43,33 +43,30 @@ EXTRA_CSS = """
 """
 
 def k(v): return f"{v:,.0f}"
-PA, PB = M.PA, M.PB
+PA = M.PA
 RA = M.RET_A["rec"]
+SR = M.SH
 def tr(cells, cls=""):
     c = f' class="{cls}"' if cls else ""
     return f"<tr{c}>" + "".join(f"<td>{x}</td>" for x in cells) + "</tr>"
 pl_rows = "".join([
+    tr(["Containers sold", *[f"{v:.1f}" for v in PA["cont_sold"]]]),
     tr(["Egypt revenue", *[k(v) for v in PA["net_revenue"]]]),
-    tr(["Export revenue (Sudan, Algeria, Libya)", *[k(v) for v in PA["exp_rev_total"]]]),
     tr(["After-sales service revenue", *[k(v) for v in PA["service_rev"]]]),
     tr(["Project revenue", *[k(v) for v in PA["group_revenue"]]], "tot"),
-    tr(["Egypt net profit", *[k(v) for v in PA["egypt_np"]]]),
-    tr(["NOR CO UAE net profit (mark-up + exports)", *[k(v) for v in PA["uae_np"]]]),
+    tr(["NORCO Egypt net profit", *[k(v) for v in PA["egypt_np"]]]),
+    tr(["NOR CO UAE net profit (supply to Egypt)", *[k(v) for v in PA["uae_np"]]]),
     tr(["Project net profit after tax", *[k(v) for v in PA["group_np"]]], "tot"),
     tr(["Cash at year end", *[k(M.SIM_A["cash"][12*y+11]) for y in range(5)]]),
 ])
 val_rows = "".join([
-    tr(["Cost: what founders have put in", "$" + k(M.PRE_MONEY_COST), f"{M.SHARE_COST*100:.1f}%"]),
-    tr(["Earnings: 4 × Year-2 profit", "$" + k(M.PRE_MONEY_EARN), f"{M.SHARE_EARN*100:.1f}%"]),
-    tr(["Suggested: midpoint", "$" + k(M.PRE_MONEY_REC), f"{M.SHARE_REC*100:.1f}%"], "tot"),
+    tr(["Cost: money already invested", "$" + k(M.PRE_COST), f"{SR['cost']['inv']*100:.1f}%"]),
+    tr(["Profit: 4 × Year-2 profit", "$" + k(M.PRE_EARN), f"{SR['earn']['inv']*100:.1f}%"]),
+    tr(["Suggested: midpoint", "$" + k(M.PRE_REC), f"{SR['rec']['inv']*100:.1f}%"], "tot"),
 ])
-tf_rows = "".join(tr(["$" + k(a), k(a * 0.1), k(a * 0.2)]) for a in (250000, 500000, 750000, M.FACILITY_B))
-preop_rows = "".join([
-    tr(["Spending before launch (showroom, licences, staff, branding)", k(M.PRE_OP_TOTAL)]),
-    tr([f"First shipment at UAE price (${M.FIRST_ORDER_CIF:,} CIF Egypt + 35%)", k(M.FIRST_ORDER_UAE_PRICE)]),
-    tr(["Customs & handling, first shipment", k(M.FIRST_ORDER_CUSTOMS)]),
-    tr(["Founders' invested capital", k(M.FOUNDERS_INVESTED)], "tot"),
-])
+cap_rows = "".join(tr([n.replace(" / founding partner", "").split(" (")[0], f"{v*100:.1f}%"]) for n, v in M.CAP_TABLE)
+preop_rows = "".join(tr([n.split(" (")[0].replace(" — table above", ""), k(v)]) for n, v in M.FOUNDERS_CAPITAL) + \
+    tr(["Total already invested", k(M.FOUNDERS_INVESTED)], "tot")
 
 BODY = f"""
 <div class="brief">
@@ -79,31 +76,31 @@ BODY = f"""
       <div class="brand">NORCO<small>EGYPT &nbsp;&middot;&nbsp; UAE</small></div>
       <div class="tag" style="margin-top:22px">
         <span>Vestwoods (Haier Energy) battery storage</span>
-        <span>Egypt &middot; Sudan &middot; Algeria &middot; Libya</span>
+        <span>Egypt &middot; 2027&ndash;2031</span>
         <span>${M.FOUNDERS_INVESTED/1e3:,.0f}K already invested by founders</span>
       </div>
-      <h1>Battery storage, installed and serviced,<br>across four markets.</h1>
-      <p class="lede">NORCO sells Vestwoods lithium batteries and inverters in Egypt, installed and delivered, and
-      wholesale to Sudan, Algeria and Libya. The plan grows revenue from
-      <b style="color:#fff">${PA['group_revenue'][0]/1e6:.1f}M to ${PA['group_revenue'][4]/1e6:.1f}M a year</b> and earns
+      <h1>Battery storage for Egypt,<br>installed and serviced.</h1>
+      <p class="lede">NORCO sells Vestwoods lithium batteries and inverters in Egypt, installed and delivered. Sales start at
+      one container every two months and grow to about {PA['cont_sold'][4]:.0f} containers a year, taking revenue from
+      <b style="color:#fff">${PA['group_revenue'][0]/1e6:.1f}M to ${PA['group_revenue'][4]/1e6:.1f}M a year</b> and earning
       <b style="color:#fff">${sum(PA['group_np'])/1e6:.1f}M after tax</b> over five years.</p>
       <div class="askbox">
         <div>
-          <div class="lbl">Scenario A &middot; Full budget</div>
-          <div class="big num">${M.BUDGET_A/1e6:.2f}M</div>
-          <div class="sub">for {M.SHARE_REC*100:.1f}% of the project &middot; {RA['irr']*100:.0f}% IRR</div>
+          <div class="lbl">The investment &middot; December 2026</div>
+          <div class="big num">${M.BUDGET_A/1e3:,.0f}K</div>
+          <div class="sub">for {M.SHARE_REC*100:.1f}% of NORCO Egypt (new shares)</div>
         </div>
         <div class="divider"></div>
         <div>
-          <div class="lbl">Scenario B &middot; Order finance</div>
-          <div class="big num">${M.FACILITY_B/1e3:,.0f}K</div>
-          <div class="sub">10% after 6 months &middot; 20% after one year</div>
+          <div class="lbl">Expected return</div>
+          <div class="big num">{RA['irr']*100:.0f}% a year</div>
+          <div class="sub">{RA['moic']:.1f}&times; the money over five years</div>
         </div>
         <div class="divider"></div>
         <div>
-          <div class="lbl">Funding need</div>
-          <div class="big num">${M.NEED_A_RAW/1e3:,.0f}K</div>
-          <div class="sub">lowest cash point, month {M.NEED_A_MONTH} (no outside money)</div>
+          <div class="lbl">Already invested</div>
+          <div class="big num">${M.FOUNDERS_INVESTED/1e3:,.0f}K</div>
+          <div class="sub">first shipment, customs, CRM, showroom, licences</div>
         </div>
       </div>
     </div>
@@ -112,30 +109,31 @@ BODY = f"""
   <div class="kpis">
     <div class="kpi"><div class="v num">${sum(PA['group_revenue'])/1e6:.1f}M</div><div class="l">5-yr revenue</div></div>
     <div class="kpi"><div class="v num">${sum(PA['group_np'])/1e6:.1f}M</div><div class="l">5-yr net profit</div></div>
-    <div class="kpi"><div class="v num">4</div><div class="l">markets</div></div>
-    <div class="kpi"><div class="v num">65%</div><div class="l">of Egypt units paid on delivery</div></div>
+    <div class="kpi"><div class="v num">{M.FOUNDERS_INVESTED/(M.FOUNDERS_INVESTED+M.BUDGET_A)*100:.0f}%</div><div class="l">of the money comes from founders</div></div>
+    <div class="kpi"><div class="v num">65%</div><div class="l">of units paid on delivery</div></div>
   </div>
 
   <section class="band">
     <div class="wrap">
       <div class="eyebrow">Why invest</div>
-      <h2 class="sec">Founders invested first; buyers mostly pay in advance</h2>
+      <h2 class="sec">Founders invested first; the start is careful</h2>
       <div class="why">
         <div class="item"><div class="h"><b>Already</b> invested</div>
-          <p>${M.FOUNDERS_INVESTED:,.0f} so far: showroom, licences, the first shipment and its customs. That money
-          counts towards the founders' share.</p></div>
-        <div class="item"><div class="h"><b>Safe</b> payment terms</div>
-          <p>Egyptian cash clients pay on delivery; Sudan pays 50% in advance; Algeria by LC before shipment;
-          Libya in advance.</p></div>
-        <div class="item"><div class="h"><b>Service</b> as well as sales</div>
-          <p>An in-house service team sells maintenance contracts on installed systems and pays for itself from Year 2.</p></div>
+          <p>${M.FOUNDERS_INVESTED:,.0f}: the first container of stock paid and cleared, NORCO's own CRM, the 6th October
+          showroom and licences. That money counts in the company's value.</p></div>
+        <div class="item"><div class="h"><b>Careful</b> start</div>
+          <p>One container sold every two months to August 2027, then three a quarter and +20% a year. The second
+          showroom and its team open only when sales step up.</p></div>
+        <div class="item"><div class="h"><b>Partner</b> paid in shares</div>
+          <p>OjOMoney handles registrations, sales contracts, B2B and B2C set-up for shares, not cash fees.
+          An in-house service team sells maintenance contracts.</p></div>
       </div>
-      <div class="tscroll"><table class="t"><tr><th>Founders' invested capital</th><th>USD</th></tr>{preop_rows}</table></div>
+      <div class="tscroll"><table class="t"><tr><th>Already invested by the founders</th><th>USD</th></tr>{preop_rows}</table></div>
       <div class="figrid" style="margin-top:22px">
-        <figure class="chart"><img alt="Revenue by stream" src="{CH['revenue_streams.png']}">
-          <figcaption>Egypt per the founder's v11 economics; exports wholesale through NOR CO UAE.</figcaption></figure>
+        <figure class="chart"><img alt="Revenue by channel" src="{CH['revenue_streams.png']}">
+          <figcaption>Egypt revenue by channel, on the founder's v11 prices.</figcaption></figure>
         <figure class="chart"><img alt="Profit after tax" src="{CH['profit_trend.png']}">
-          <figcaption>Project profit after tax, Scenario A.</figcaption></figure>
+          <figcaption>Project profit after tax: NORCO Egypt and NOR CO UAE's supply margin.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -159,15 +157,16 @@ BODY = f"""
 
   <section class="band">
     <div class="wrap">
-      <div class="eyebrow">Funding need</div>
-      <h2 class="sec">A budget sized month by month</h2>
-      <p class="sec-lead">With Year-1 orders paid in advance, cash is lowest in month {M.NEED_A_MONTH} at about
-      ${M.NEED_A_RAW/1e3:,.0f}K. Vestwoods credit from month 13 and export advances then let the business fund itself.</p>
+      <div class="eyebrow">The investment</div>
+      <h2 class="sec">Sized month by month</h2>
+      <p class="sec-lead">With Year-1 orders paid in advance, cash is lowest in {M.month_label(M.NEED_A_MONTH-1).replace('-27', ' 2027')} at about
+      ${M.NEED_A_RAW/1e3:,.0f}K. The ${M.BUDGET_A/1e3:,.0f}K investment adds a 10% contingency and a cushion, and pays in the capital
+      increase to EGP 2,000,000 that NORCO Egypt needs to import in its own name.</p>
       <div class="figrid">
         <figure class="chart"><img alt="Cash by month" src="{CH['cash_curve.png']}">
-          <figcaption>Group cash, first 24 months, under each scenario.</figcaption></figure>
+          <figcaption>Group cash, first 24 months, with and without the investment.</figcaption></figure>
         <figure class="chart"><img alt="Use of funds" src="{CH['use_of_funds.png']}">
-          <figcaption>How the ${M.BUDGET_A/1e6:.2f}M Scenario A budget is used.</figcaption></figure>
+          <figcaption>How the ${M.BUDGET_A/1e3:,.0f}K is used.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -175,32 +174,28 @@ BODY = f"""
   <section class="band alt">
     <div class="wrap">
       <div class="eyebrow">The offer</div>
-      <h2 class="sec">Two scenarios</h2>
+      <h2 class="sec">New shares in NORCO Egypt</h2>
       <div class="why two">
         <div class="offer">
-          <div class="eyebrow">Scenario A</div><h3>Full budget for a share</h3>
-          <div class="big num">${M.BUDGET_A/1e6:.2f}M &rarr; {M.SHARE_REC*100:.1f}%</div>
-          <p>The investor funds the whole project (Egypt, three export markets, after-sales unit, marketing, set-up).
-          The share depends on how the project is valued before the investment; the founders' ${M.FOUNDERS_INVESTED/1e3:,.0f}K counts.</p>
+          <div class="eyebrow">The investor</div><h3>${M.BUDGET_A/1e3:,.0f}K for {M.SHARE_REC*100:.1f}%</h3>
+          <p>The share depends on the company's value before the investment. NORCO suggests the midpoint between the money
+          already invested and four times Year-2 profit.</p>
           <ul><li>{RA['irr']*100:.0f}% a year (IRR), {RA['moic']:.1f}&times; over five years</li>
           <li>Share of profits paid each year, plus sale of the stake after Year 5</li></ul>
           <div class="tscroll"><table class="t"><tr><th>Valuation</th><th>Value before</th><th>Investor share</th></tr>{val_rows}</table></div>
         </div>
         <div class="offer b">
-          <div class="eyebrow" style="color:var(--teal)">Scenario B</div><h3>Order finance</h3>
-          <div class="big num">${M.FACILITY_B/1e3:,.0f}K at 10% / 6 months</div>
-          <p>The investor pays for the orders NORCO cannot yet cover from its own sales, as in NORCO's arrangement with
-          Mr. Rashed Al Yafi. No shares; partners fund the ${M.SETUP_TOTAL/1e3:,.0f}K set-up.</p>
-          <ul><li>20% after one year; ${M.TF_RETURN_TOTAL/1e3:,.0f}K over 24 months</li>
-          <li>Capital returned at month {M.REPAY_B}, or rolled for more cycles</li></ul>
-          <div class="tscroll"><table class="t"><tr><th>Amount</th><th>After 6 months</th><th>After 12 months</th></tr>{tf_rows}</table></div>
+          <div class="eyebrow" style="color:var(--teal)">After the investment</div><h3>Who owns NORCO Egypt</h3>
+          <p>OjOMoney receives {M.OJO_MODEL*100:.0f}% for its services, earned over five years. Its own formula values the
+          services at ${M.OJO_VALUE/1e3:,.0f}K. All current partners are diluted equally.</p>
+          <div class="tscroll"><table class="t"><tr><th>Shareholder</th><th>Share</th></tr>{cap_rows}</table></div>
         </div>
       </div>
       <div class="figrid" style="margin-top:22px">
         <figure class="chart"><img alt="Investor returns" src="{CH['investor_returns.png']}">
-          <figcaption>What each investor receives, cumulative.</figcaption></figure>
+          <figcaption>What the investor receives, cumulative.</figcaption></figure>
         <figure class="chart"><img alt="Ownership" src="{CH['ownership.png']}">
-          <figcaption>Partners' shares today and after Scenario A at the suggested value.</figcaption></figure>
+          <figcaption>Shares today and after OjOMoney and the investor.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -208,23 +203,24 @@ BODY = f"""
   <section class="band">
     <div class="wrap">
       <div class="eyebrow">The numbers</div>
-      <h2 class="sec">Five-year plan (Scenario A)</h2>
+      <h2 class="sec">Five-year plan</h2>
       <div class="tscroll"><table class="t"><tr><th>USD</th>{''.join(f'<th>{y}</th>' for y in M.YEARS)}</tr>{pl_rows}</table></div>
-      <p class="note">Points to confirm: prices vs market; first shipment valued at the UAE price; export volumes and margins from
-      earlier plans; Vestwoods credit from month 13; maintenance-contract take-up; valuation subject to a shareholders' agreement.</p>
+      <p class="note">Points to confirm: prices vs market; current partners' registered shares; OjOMoney's final share;
+      Vestwoods credit from month 13; rents until leases are signed; valuation subject to a shareholders' agreement.
+      Exports to Sudan, Algeria and Libya are upside, not in these numbers.</p>
     </div>
   </section>
 
   <section class="cta">
     <div class="wrap">
       <div class="eyebrow" style="color:var(--gold2)">Next step</div>
-      <h2 class="serif">Choose a scenario and NORCO will issue a term sheet</h2>
-      <p>The full business plan (24 pages) and the 18-sheet financial workbook are available on request.</p>
+      <h2 class="serif">Agree the term sheet before the end of December 2026</h2>
+      <p>The full business plan and the 20-sheet financial workbook are available on request.</p>
       <p class="contact">Fadi Jannan &middot; Chairman &amp; CEO, NOR CO General Trading &nbsp;&middot;&nbsp; www.norcotrading.com</p>
     </div>
   </section>
 
-  <div class="foot">NORCO &middot; Haier Energy / Vestwoods Investment Proposal &middot; Version 9.2, December 2026 &middot; plan starts February 2027 &middot; Strictly Private &amp; Confidential</div>
+  <div class="foot">NORCO &middot; Haier Energy / Vestwoods Investment Proposal &middot; Version 10, December 2026 &middot; Strictly Private &amp; Confidential</div>
 </div>
 """
 

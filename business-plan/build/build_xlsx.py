@@ -57,7 +57,7 @@ def widths(ws, d):
 
 YRS = M.YEARS
 YL = M.YEAR_LABELS
-PA, PB, FA = M.PA, M.PB, M.SIM_A["f"]
+PA, FA = M.PA, M.SIM_A["f"]
 
 def note_rows(ws, r, notes, width="H"):
     for n in notes:
@@ -70,56 +70,55 @@ def yrsum(cat, y, f=FA):
 
 # ============================================================ 1. README
 ws = wb.active; ws.title = "ReadMe"
-title(ws, "NORCO — Haier Energy / Vestwoods Investor Model (v9)",
-      "5-year plan, February 2027 – January 2032 (plan years run Feb–Jan) · USD at FX 65 EGP/USD · single source: build/model.py")
+title(ws, "NORCO — Haier Energy / Vestwoods Investor Model (v10)",
+      "5-year plan, January 2027 – December 2031 · Egypt · USD at FX 65 EGP/USD · single source: build/model.py")
 r = 4
 for a, b in [
     ("Built on", "Founder's v11 pricing & cost model (01/12/2026) — prices, landed cost, channels, running costs"),
-    ("Restored from V4", "Pre-operation investment, export markets & terms, supplier credit from Month 13, monthly & 5-year cash flow, staff plan, SWOT, sensitivity"),
-    ("New in v9", "Founders' invested capital (pre-op + first shipment at UAE price + customs & handling), monthly running costs (Operating Costs sheet), market price study, marketing plan, after-sales unit, Scenarios A & B"),
-    ("Scenario A", f"Full budget USD {M.BUDGET_A:,} for an equity share in the Haier Energy project (Egypt + Sudan + Algeria + Libya + after-sales)"),
-    ("Scenario B", f"Order finance USD {M.FACILITY_B:,}: 10% every 6 months (20% a year) on the cost of orders; capital returned month {M.REPAY_B}"),
+    ("Founder interview", "17 Dec 2026: capital already invested, capital increase to EGP 2M, sales plan, phased hiring, OjOMoney services for shares, shares-only offer to the investor, Egypt only"),
+    ("The investment", f"USD {M.BUDGET_A:,} for new shares in NORCO Egypt, paid in December 2026 (it also pays in the EGP {M.CAPITAL_INCREASE_EGP:,} capital increase and the EGP {M.LAWYER_EGP:,} lawyer & paperwork)"),
+    ("Already invested", f"USD {M.FOUNDERS_INVESTED:,} by the founders (see Invested Capital)"),
+    ("OjOMoney", "Registrations, sales contracts, B2B and B2C services in return for new shares (no cash fees) — see OjOMoney sheet"),
+    ("Exports", "Sudan, Algeria and Libya are not in the base plan; shown as upside on the Export Upside sheet"),
 ]:
     cell(ws, f"A{r}", a, F(10, True, NAVY), L); ws.merge_cells(f"B{r}:H{r}"); cell(ws, f"B{r}", b, F(10), L)
     ws.row_dimensions[r].height = 30; r += 1
 r += 1; cell(ws, f"A{r}", "Points to confirm", F(11, True, GOLD), L); r += 1
 r = note_rows(ws, r, [
     "Market check: NORCO's v11 battery and 20 kW inverter prices are about 1.6–2.2× comparable products sold in Egypt (see Market Prices). The plan keeps v11 prices; the Sensitivity sheet shows the effect of lower prices.",
-    f"First shipment: USD {M.FIRST_ORDER_CIF:,} CIF Egypt; at the UAE price (+35% incl. UAE operating cost) it is USD {M.FIRST_ORDER_UAE_PRICE:,}. About {M.FIRST_CONT} containers at current costs.",
-    "Export container numbers (Sudan 4/5/6/8/10, Algeria 3/4/6/7/8, Libya 0/4/5/6/8) and margins (25/20/25%) come from the founder's earlier plans.",
+    f"OjOMoney: by its own formula the services are worth {M.SH['rec']['ojo_raw']*100:.1f}% at the suggested company value; 12–15% matches a company value of USD {M.OJO_PRE_FOR_12/1e6:.2f}M–{M.OJO_PRE_FOR_15/1e6:.2f}M. The cap table uses 12%.",
+    "Current partners' split (Nour Al Agha 76.5%, Mahmoud Sherif 11.8%, Mohamad Higazi 11.8%) is scaled from the earlier 65/10/10; confirm the registered shares.",
+    "Rents for the warehouse and the 5th Settlement showroom are estimates until the leases are signed.",
     "Vestwoods credit (10% at order + 90% at 3 months from Month 13) is expected after a year of prepaid trading; Year 1 is fully prepaid.",
-    "After-sales maintenance contracts (EGP 4,000 a year; 20% of cash-client and 10% of retail systems) are assumptions to test with clients.",
-    "Valuation and share split are illustrative and need a signed shareholders' agreement. OjOMoney is modelled at 15% (range 12–15%).",
+    "Maintenance contracts (EGP 4,000 a year; 20% of cash-client and 10% of retail systems) are assumptions to test with clients.",
 ])
 widths(ws, {"A": 22, **{c: 14 for c in "BCDEFGH"}})
 
 # ============================================================ 2. KEY ASSUMPTIONS
 ws = wb.create_sheet("Key Assumptions")
-title(ws, "Key Assumptions", "Blue = founder inputs. Sources: v11 (Dec 2026), Investor Model V4 / Business Plan V4 (Jul 2026), founder instructions.")
+title(ws, "Key Assumptions", "Blue = founder inputs. Sources: v11 (Dec 2026), founder interview (17 Dec 2026), Investor Model V4 / Business Plan V4.")
 hdr(ws, 4, ["Parameter", "Value", "Source / note"]); ws.merge_cells("C4:H4")
 A = [
+    ("Plan start", M.PLAN_START, "Founder: investor pays in December 2026; trading plan from January 2027", None),
     ("Planning exchange rate (EGP per USD)", M.FX, "v11 — includes a buffer over bank rate (~54)", "0.00"),
-    ("Units per container / per order", "372 / 1,116", "v11 — 3 containers an order, same mix", None),
-    ("Egypt orders", "Every 3 months", "Founder: 2 containers an order in Year 1, rising to 4 by Year 4", None),
+    ("Sales, months 1–8", "1 container every 2 months", "Founder", None),
+    ("Sales, months 9–12", "3 containers every 3 months", "Founder", None),
+    ("Sales growth from Year 2", M.GROWTH, "Founder: +20% a year with market needs and marketing", PCT0),
+    ("Orders", "Every 3 months, whole containers", "2 months' lead time; each order covers the 3 months of sales after it arrives", None),
+    ("Units per container", 372, "v11 — same product mix in each container", "#,##0"),
     ("Shipped cost (CIF) per container", round(M.CIF_PC), "v11 Price Build", USD),
     ("Egypt import costs per container", round(M.IMPORT_PC), "Duty 8.77%, advance tax 1%, importer 2.5%, handling, UAE VAT 5%", USD),
-    ("Landed cost per order (UAE price + Egypt costs)", round(M.LANDED_PER_ORDER), "v11", USD),
     ("UAE price factor on CIF", M.UAE_PRICE_FACTOR, "× 1.025 (UAE costs) × 1.25 (15% mark-up + 10% investor allowance)", "0.0000"),
-    ("Months to sell a container", M.SELL_MONTHS, "Sold over months 2–5 after ordering", "0"),
     ("Supplier terms Year 1", "100% at order", "V4", None),
-    ("Supplier terms from Month 13", "10% + 90% at 3 months", "V4 (Vestwoods / Sinosure credit)", None),
+    ("Supplier terms from Month 13", "10% + 90% at 3 months", "V4 (Vestwoods / Sinosure credit) — expected, not signed", None),
     ("Cash clients / wholesale / retail (share of units)", "65% / 10% / 25%", "v11", None),
     ("Wholesale payment", "Within 60 days", "v11 — post-dated cheques", None),
-    ("Sudan terms / gross margin", "50% advance + 50% delivery / 25%", "V4", None),
-    ("Algeria terms / gross margin", "100% LC before shipment / 20%", "V4", None),
-    ("Libya terms / gross margin", "Advance or confirmed LC / 25%", "V4", None),
-    ("Egypt corporate tax", M.TAX_EGYPT, "Applied from Year 1", PCT),
+    ("Registered capital now / required", f"EGP {M.CAPITAL_NOW_EGP:,} / {M.CAPITAL_NEW_EGP:,}", "Founder: needed to import in NORCO Egypt's own name, by end Dec 2026", None),
+    ("Lawyer & paperwork for the capital increase", M.LAWYER_USD, f"EGP {M.LAWYER_EGP:,} (founder)", USD),
+    ("Factory, product & quality registrations", 8000, "Founder: USD 5,000–8,000; top of range", USD),
+    ("Monthly running costs, Year 1 average (EGP)", round(M.PREMISES_EGP[0]), "Operating Costs sheet; 5th Settlement showroom from Sep 2027", "#,##0"),
+    ("Egypt corporate tax", M.TAX_EGYPT, "Losses carried forward", PCT),
     ("UAE corporate tax", M.TAX_UAE, "Conservative; Meydan FZ qualifying income may be 0%", PCT0),
-    ("Plan start", "February 2027", "Founder: investment not expected before February; plan years run Feb–Jan", None),
-    ("First shipment purchase price (CIF Egypt)", M.FIRST_ORDER_USD, "Founder (PO NORCO-IC-2026-001); +35% = UAE price", USD),
-    ("Monthly running costs, Year 1 (EGP)", M.PREMISES_EGP[0], "Showrooms, warehouse, office, utilities, insurance, audit, car, travel — Operating Costs sheet", "#,##0"),
-    ("Factory registration in Egypt (GOEIC)", 8000, "Founder: USD 5,000–8,000; top of range used", USD),
-    ("Customs & handling, first shipment", M.FIRST_ORDER_CUSTOMS, "Founder", USD),
     ("Maintenance contract price (per system a year)", M.AMC_EGP, "EGP; assumption", "#,##0"),
 ]
 r = 5
@@ -127,12 +126,12 @@ for name, val, note, fmt in A:
     cell(ws, f"A{r}", name, F(10), L, border=True)
     cell(ws, f"B{r}", val, F(10, True, "1F4E9E"), R, fmt=fmt, border=True)
     ws.merge_cells(f"C{r}:H{r}"); cell(ws, f"C{r}", note, F(9, False, MUTED), L, border=True); r += 1
-widths(ws, {"A": 42, "B": 20, **{c: 12 for c in "CDEFGH"}})
+widths(ws, {"A": 44, "B": 26, **{c: 12 for c in "CDEFGH"}})
 
-# ============================================================ 3. PRE-OP INVESTMENT & FOUNDERS' CAPITAL
-ws = wb.create_sheet("Pre-Op Investment")
-title(ws, "Pre-Operation Investment & Founders' Invested Capital",
-      "Already spent before launch. This capital counts towards the founders' share in Scenario A.")
+# ============================================================ 3. INVESTED CAPITAL
+ws = wb.create_sheet("Invested Capital")
+title(ws, "Money Already Invested by the Founders",
+      "Pre-operation costs (V4) plus the first shipment, its customs, the CRM and Aug–Dec 2026 costs (founder, 17 Dec 2026).")
 hdr(ws, 4, ["Item", "Date", "Original amount", "USD", "Category"])
 r = 5; first = r
 for d, dt, orig, usd, cat in M.PRE_OP:
@@ -141,58 +140,90 @@ for d, dt, orig, usd, cat in M.PRE_OP:
     cell(ws, f"E{r}", cat, F(9, False, MUTED), L, border=True); r += 1
 cell(ws, f"A{r}", "Subtotal — pre-operation spending", F(10, True, NAVY), L, border=True, fillc=BAND)
 cell(ws, f"D{r}", f"=SUM(D{first}:D{r-1})", F(10, True, NAVY), R, fmt=USD, border=True, fillc=BAND); sub = r; r += 1
-cell(ws, f"A{r}", f"First shipment at UAE price (USD {M.FIRST_ORDER_CIF:,} CIF + 35%)", F(10), L, border=True)
-cell(ws, f"B{r}", "Nov 2026", F(10), C, border=True); cell(ws, f"C{r}", f"USD {M.FIRST_ORDER_CIF:,} CIF", F(10), C, border=True)
-cell(ws, f"D{r}", f"=ROUND({M.FIRST_ORDER_CIF}*1.35,0)", F(10), R, fmt=USD, border=True)
-cell(ws, f"E{r}", "Stock", F(9, False, MUTED), L, border=True); fo = r; r += 1
-cell(ws, f"A{r}", "Customs & handling, first shipment", F(10), L, border=True)
-cell(ws, f"D{r}", M.FIRST_ORDER_CUSTOMS, F(10), R, fmt=USD, border=True)
-cell(ws, f"E{r}", "Import costs", F(9, False, MUTED), L, border=True); cu = r; r += 1
-cell(ws, f"A{r}", "TOTAL FOUNDERS' INVESTED CAPITAL", F(11, True, WHITE), L, border=True, fillc=NAVY)
-cell(ws, f"D{r}", f"=D{sub}+D{fo}+D{cu}", F(11, True, WHITE), R, fmt=USD, border=True, fillc=NAVY)
+s0 = r
+for (name, v), (dt, orig, cat) in zip(M.FOUNDERS_CAPITAL[1:], [
+        ("Nov 2026", f"USD {M.FIRST_ORDER_CIF:,} CIF", "Stock"), ("Dec 2026", "incl. VAT", "Import costs"),
+        ("2026", "NOR CO UAE", "Software"), ("Aug–Dec 2026", "EGP 50,000", "Rent"),
+        ("Aug–Dec 2026", "5 × USD 4,000", "Salaries"), ("2026", "EGP 20,000", "Legal — Egypt")]):
+    cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", dt, F(10), C, border=True)
+    cell(ws, f"C{r}", orig, F(10), C, border=True); cell(ws, f"D{r}", v, F(10), R, fmt=USD, border=True, fillc="FFF6E0")
+    cell(ws, f"E{r}", cat, F(9, False, MUTED), L, border=True); r += 1
+cell(ws, f"A{r}", "TOTAL ALREADY INVESTED", F(11, True, WHITE), L, border=True, fillc=NAVY)
+cell(ws, f"D{r}", f"=D{sub}+SUM(D{s0}:D{r-1})", F(11, True, WHITE), R, fmt=USD, border=True, fillc=NAVY)
 for col in "BCE": cell(ws, f"{col}{r}", None, fillc=NAVY, border=True)
+INV_TOTAL_REF = f"'Invested Capital'!D{r}"
 r += 2
-cell(ws, f"A{r}", "Readiness summary", F(11, True, GOLD), L); r += 1
+cell(ws, f"A{r}", "Already invested compared with the investment needed", F(11, True, GOLD), L); r += 1
+for a, v in [("Already invested by the founders", f"={INV_TOTAL_REF}"), ("New investment needed", M.BUDGET_A),
+             ("Total capital behind the plan", f"=B{r}+B{r+1}")]:
+    cell(ws, f"A{r}", a, F(10, a.startswith("Total")), L, border=True); cell(ws, f"B{r}", v, F(10, a.startswith("Total")), R, fmt=USD, border=True); r += 1
+cell(ws, f"A{r}", "Founders' part of the total", F(10), L, border=True); cell(ws, f"B{r}", f"=B{r-3}/B{r-1}", F(10), R, fmt=PCT, border=True); r += 2
+cell(ws, f"A{r}", "Readiness", F(11, True, GOLD), L); r += 1
 for a, b in [
-    ("Showroom — 6th October City", "Renovated, furnished, operating; 2-year lease Jun 2026 – Jun 2028 at EGP 10,000/month"),
-    ("Legal", "Egypt company registered; import permits; UAE licence (Meydan Free Zone) active"),
-    ("First shipment", f"Purchased (USD {M.FIRST_ORDER_CIF:,} CIF Egypt) — stock for the first months of sales"),
-    ("Sales partner", "OjOMoney offered to join as partner (12–15%) and run all sales"),
+    ("Showroom — 6th October City", "Renovated, furnished, operating; lease Jun 2026 – Jun 2028 at EGP 10,000/month"),
+    ("Legal", f"Egypt company registered (capital EGP {M.CAPITAL_NOW_EGP:,}); capital increase to EGP {M.CAPITAL_NEW_EGP:,} by end Dec 2026 to import in its own name; UAE licence active"),
+    ("First shipment", f"Paid and customs cleared (USD {M.FIRST_ORDER_UAE_PRICE:,} + USD {M.FIRST_ORDER_CUSTOMS:,}) — about one container of stock"),
+    ("CRM", "Full CRM software developed by NOR CO UAE and owned by NORCO"),
     ("Brand & web", "Logo, stationery and norcotrading.com live"),
 ]:
     cell(ws, f"A{r}", a, F(10, True), L, border=True); ws.merge_cells(f"B{r}:E{r}")
     cell(ws, f"B{r}", b, F(10), L, border=True); ws.row_dimensions[r].height = 28; r += 1
-widths(ws, {"A": 52, "B": 13, "C": 18, "D": 14, "E": 30})
+widths(ws, {"A": 60, "B": 14, "C": 18, "D": 14, "E": 18})
 
-# ============================================================ 4. BUDGET & USE OF FUNDS
-ws = wb.create_sheet("Budget & Use of Funds")
-title(ws, "Budget Needed for the Work", "Funding need from the month-by-month cash plan (Budget A) and the order-finance need (Budget B).")
-hdr(ws, 4, ["Scenario A — full budget", "USD", "Note"]); ws.merge_cells("C4:H4")
+# ============================================================ 4. THE INVESTMENT & USE OF FUNDS
+ws = wb.create_sheet("Investment & Use of Funds")
+title(ws, "The Investment Needed", "From the month-by-month cash plan: lowest cash with no outside money, plus contingency and a cushion.")
+hdr(ws, 4, ["Use of the investment", "USD", "Note"]); ws.merge_cells("C4:H4")
 r = 5; first = r
 for name, v in M.USE_OF_FUNDS:
     cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", v, F(10), R, fmt=USD, border=True)
-    ws.merge_cells(f"C{r}:H{r}"); cell(ws, f"C{r}", "", F(9), L, border=True); r += 1
-cell(ws, f"A{r}", "TOTAL BUDGET — SCENARIO A", F(11, True, WHITE), L, border=True, fillc=NAVY)
+    ws.merge_cells(f"C{r}:H{r}"); cell(ws, f"C{r}", "", F(9), L, border=True); ws.row_dimensions[r].height = 28; r += 1
+cell(ws, f"A{r}", "TOTAL INVESTMENT", F(11, True, WHITE), L, border=True, fillc=NAVY)
 cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(11, True, WHITE), R, fmt=USD, border=True, fillc=NAVY); r += 2
-hdr(ws, r, ["How the budget was sized", "USD", "Note"]); ws.merge_cells(f"C{r}:H{r}"); r += 1
+hdr(ws, r, ["How the amount was sized", "USD", "Note"]); ws.merge_cells(f"C{r}:H{r}"); r += 1
 for a, v, n in [
-    ("Lowest cash with no outside money (full project)", round(M.NEED_A_RAW), f"Month {M.NEED_A_MONTH} ({M.MONTHS_Y1[M.NEED_A_MONTH-1]}); all Year-1 orders prepaid"),
+    ("Lowest cash with no outside money", round(M.NEED_A_RAW), f"Month {M.NEED_A_MONTH} ({M.month_label(M.NEED_A_MONTH-1)}); all Year-1 orders prepaid"),
     ("Plus 10% contingency", round(M.NEED_A_RAW * M.CONTINGENCY), "Delays, FX, price changes"),
     ("Plus safety cushion", M.BUFFER_A, "Minimum cash kept in the bank"),
-    ("Budget A (rounded up to USD 50,000)", M.BUDGET_A, f"Lowest cash after investing: USD {M.CASH_A_LOW:,.0f}"),
-    ("Scenario B: lowest cash, orders only (set-up paid by partners)", round(M.NEED_B_RAW), f"Month {M.NEED_B_MONTH}"),
-    ("Order-finance facility B (incl. 10% + USD 100,000 cushion)", M.FACILITY_B, f"Partners fund the set-up: USD {M.SETUP_TOTAL:,}"),
+    ("Investment (rounded up to USD 50,000)", M.BUDGET_A, f"Lowest cash after investing: USD {M.CASH_A_LOW:,.0f}"),
+    ("of which paid in as registered capital", M.CAPITAL_INCREASE_USD, f"EGP {M.CAPITAL_INCREASE_EGP:,}: stays in NORCO Egypt's bank and funds stock"),
 ]:
-    cell(ws, f"A{r}", a, F(10, a.startswith(("Budget", "Order"))), L, border=True); cell(ws, f"B{r}", v, F(10, a.startswith(("Budget", "Order"))), R, fmt=USD, border=True)
+    b_ = a.startswith("Investment")
+    cell(ws, f"A{r}", a, F(10, b_), L, border=True); cell(ws, f"B{r}", v, F(10, b_), R, fmt=USD, border=True)
     ws.merge_cells(f"C{r}:H{r}"); cell(ws, f"C{r}", n, F(9, False, MUTED), L, border=True); r += 1
 r += 1
-hdr(ws, r, ["One-time set-up items (Year 1)", "USD", "Month"]); r += 1; first = r
+hdr(ws, r, ["One-time set-up items", "USD", "Month"]); r += 1; first = r
 for name, v, mth in M.SETUP:
     cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", v, F(10), R, fmt=USD, border=True)
-    cell(ws, f"C{r}", M.MONTHS_Y1[mth], F(10), C, border=True); r += 1
+    cell(ws, f"C{r}", "Dec-26" if "lawyer" in name.lower() else M.month_label(mth), F(10), C, border=True); r += 1
 cell(ws, f"A{r}", "Total set-up", F(10, True, NAVY), L, border=True, fillc=BAND)
 cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(10, True, NAVY), R, fmt=USD, border=True, fillc=BAND)
-widths(ws, {"A": 62, "B": 14, **{c: 11 for c in "CDEFGH"}})
+widths(ws, {"A": 66, "B": 14, **{c: 11 for c in "CDEFGH"}})
+
+# ============================================================ 4b. SALES & ORDER PLAN
+ws = wb.create_sheet("Sales & Orders")
+title(ws, "Egypt Sales and Order Plan (containers)", "Founder: 1 container every 2 months for 8 months, then 3 every 3 months; +20% a year. Orders every 3 months, whole containers.")
+hdr(ws, 4, ["Month", "Containers sold", "Containers ordered", "Stock at month end", "Units sold"])
+r = 5; stock = M.FIRST_CONT; orders = M.PA["orders"]
+for mth in range(24):
+    if mth >= 2: stock += orders[mth - 2]
+    stock -= M.EGY_SALES[mth]
+    cell(ws, f"A{r}", M.month_label(mth), F(10), C, border=True)
+    cell(ws, f"B{r}", M.EGY_SALES[mth], F(10), R, fmt="0.00", border=True)
+    cell(ws, f"C{r}", orders[mth], F(10), R, fmt="0", border=True)
+    cell(ws, f"D{r}", round(stock, 2), F(10), R, fmt="0.00", border=True)
+    cell(ws, f"E{r}", f"=B{r}*{M.UNITS_PER_CONTAINER}", F(10), R, fmt="#,##0", border=True); r += 1
+r += 1
+hdr(ws, r, ["Year", "Containers sold", "Containers ordered", "", "Units sold"]); r += 1
+for y in range(5):
+    cell(ws, f"A{r}", M.YEAR_LABELS[y], F(10), L, border=True)
+    cell(ws, f"B{r}", round(M.PA["cont_sold"][y], 2), F(10), R, fmt="0.0", border=True)
+    cell(ws, f"C{r}", M.PA["cont_ordered"][y], F(10), R, fmt="0", border=True)
+    cell(ws, f"E{r}", M.PA["units"][y], F(10), R, fmt="#,##0", border=True); r += 1
+r += 1
+r = note_rows(ws, r, [f"Stock at launch: the first shipment, about {M.FIRST_CONT} container, already paid by the founders.",
+                      "Each order arrives 2 months after it is placed and covers the following 3 months of sales; a small stock is carried."], width="E")
+widths(ws, {"A": 22, "B": 16, "C": 18, "D": 18, "E": 14})
 
 # ============================================================ 5. PRICE LIST
 ws = wb.create_sheet("Price List")
@@ -262,15 +293,15 @@ for a, v in [("Vestwoods + freight (CIF)", 784491), ("Egypt import costs", 17823
 widths(ws, {"A": 60, "B": 17, "C": 16, "D": 16})
 
 # ============================================================ 8. EXPORT MARKETS
-ws = wb.create_sheet("Export Markets")
-title(ws, "Export Markets — Sudan, Algeria, Libya (NOR CO UAE, wholesale)",
-      "Per founder: from Year 2, 2 containers every 3 months to each market; terms & margins per V4. Revenue on delivery; cash per terms.")
+ws = wb.create_sheet("Export Upside")
+title(ws, "Export Upside — Sudan, Algeria, Libya (NOT in the base plan)",
+      f"If exports start in Year 2 at 2 containers every 3 months per market (terms & margins per V4): project profit after tax would be USD {sum(M.P_UP['group_np'])/1e6:.1f}M over 5 years instead of USD {sum(PA['group_np'])/1e6:.1f}M.")
 hdr(ws, 4, ["Market / line", *YL, "5-yr total"])
 r = 5
 for mkt, cfg in M.EXPORT.items():
     cell(ws, f"A{r}", f"{mkt} — {cfg['terms']}; gross margin {cfg['gm']*100:.0f}%", F(10, True, GOLD), L); ws.merge_cells(f"A{r}:G{r}"); r += 1
-    for lab, vals, fmt in (("Containers ordered", PA["exp_cont"][mkt], "0"), ("Revenue (USD)", PA["exp_rev"][mkt], USD),
-                           ("Cost (CIF + UAE costs)", [-x for x in PA["exp_cost"][mkt]], USD)):
+    for lab, vals, fmt in (("Containers ordered", M.P_UP["exp_cont"][mkt], "0"), ("Revenue (USD)", M.P_UP["exp_rev"][mkt], USD),
+                           ("Cost (CIF + UAE costs)", [-x for x in M.P_UP["exp_cost"][mkt]], USD)):
         cell(ws, f"A{r}", lab, F(10), L, border=True)
         for i, col in enumerate(COLS5): cell(ws, f"{col}{r}", round(vals[i]), F(10), R, fmt=fmt, border=True)
         cell(ws, f"G{r}", f"=SUM(B{r}:F{r})", F(10, True), R, fmt=fmt, border=True); r += 1
@@ -283,7 +314,7 @@ widths(ws, {"A": 46, **{c: 14 for c in "BCDEFG"}})
 
 # ============================================================ 9. STAFF PLAN
 ws = wb.create_sheet("Staff Plan")
-title(ws, "Staffing Plan", "Per founder (Dec 2026). Management in USD (total cost); Egypt salaries in EGP plus 18.75% employer social insurance.")
+title(ws, "Staffing Plan", "Per founder (Dec 2026). Core team from January 2027; 5th Settlement team from September 2027. Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance.")
 hdr(ws, 4, ["Role", "Start", "Monthly gross", *[f"Y{i+1}" for i in range(5)]])
 r = 5; first = r
 for role, start, sal, hc in M.STAFF_PLAN:
@@ -297,7 +328,7 @@ r += 1
 cell(ws, f"A{r}", "Annual staff cost (USD, incl. social insurance)", F(10, True, NAVY), L, border=True)
 for i, col in enumerate("DEFGH"): cell(ws, f"{col}{r}", M.STAFF_COST_TOTAL[i], F(10, True, NAVY), R, fmt=USD, border=True)
 r += 2
-r = note_rows(ws, r, ["OjOMoney leads sales as partner (paid from its 15% profit share) with NORCO's Sales Manager — no sales commissions.",
+r = note_rows(ws, r, ["Headcount in Year 1 counts from each role's start month. OjOMoney supports registrations, sales contracts, B2B and B2C in return for shares — no sales commissions.",
                       "Installation is subcontracted at EGP 12,500 per installed unit (inside the per-order economics)."])
 widths(ws, {"A": 48, "B": 10, "C": 14, **{c: 8 for c in "DEFGH"}})
 
@@ -305,21 +336,21 @@ widths(ws, {"A": 48, "B": 10, "C": 14, **{c: 8 for c in "DEFGH"}})
 ws = wb.create_sheet("Operating Costs")
 title(ws, "Monthly Running Costs — showrooms, warehouse, office and other costs (NORCO Egypt)",
       "Checked against v11 'Opex' and Investor Model V4 'Monthly P&L Year 1'. EGP a month; USD at FX 65. Salaries are on the Staff Plan sheet.")
-hdr(ws, 4, ["Cost line", "EGP / month", "From year", "USD / month", *[f"Y{i+1} USD" for i in range(5)], "Source", "V4 had (a month)"])
+hdr(ws, 4, ["Cost line", "EGP / month", "Starts month (1 = Jan 2027)", "USD / month", *[f"Y{i+1} USD" for i in range(5)], "Source", "V4 had (a month)"])
 r = 5; first = r
-for name, egp, fy, src, v4 in M.OPEX_LINES:
+for name, egp, st, src, v4 in M.OPEX_LINES:
     cell(ws, f"A{r}", name, F(10), L, border=True)
     cell(ws, f"B{r}", egp, F(10), R, fmt=USD, border=True, fillc="FFF6E0")
-    cell(ws, f"C{r}", fy + 1, F(10), C, border=True, fillc="FFF6E0")
+    cell(ws, f"C{r}", st + 1, F(10), C, border=True, fillc="FFF6E0")
     cell(ws, f"D{r}", f"=B{r}/{M.FX}", F(10), R, fmt=USD, border=True)
     for i, col in enumerate("EFGHI"):
-        cell(ws, f"{col}{r}", f"=IF({i+1}>=C{r},B{r}*12/{M.FX},0)", F(10), R, fmt=USD, border=True)
+        cell(ws, f"{col}{r}", f"=B{r}*MAX(0,MIN(12,{12*(i+1)}-C{r}+1))/{M.FX}", F(10), R, fmt=USD, border=True)
     cell(ws, f"J{r}", src, F(9, False, MUTED), L, border=True); cell(ws, f"K{r}", v4, F(9, False, MUTED), C, border=True)
     r += 1
 OPX_TOT = r
 cell(ws, f"A{r}", "TOTAL RUNNING COSTS", F(10, True, WHITE), L, border=True, fillc=NAVY)
-cell(ws, f"B{r}", f"=SUMIF(C{first}:C{r-1},1,B{first}:B{r-1})", F(10, True, WHITE), R, fmt=USD, border=True, fillc=NAVY)
-cell(ws, f"C{r}", "Year 1", F(9, True, WHITE), C, border=True, fillc=NAVY)
+cell(ws, f"B{r}", f"=SUMIF(C{first}:C{r-1},\"<=9\",B{first}:B{r-1})", F(10, True, WHITE), R, fmt=USD, border=True, fillc=NAVY)
+cell(ws, f"C{r}", "from Sep 2027", F(9, True, WHITE), C, border=True, fillc=NAVY)
 cell(ws, f"D{r}", f"=B{r}/{M.FX}", F(10, True, WHITE), R, fmt=USD, border=True, fillc=NAVY)
 for col in "EFGHI": cell(ws, f"{col}{r}", f"=SUM({col}{first}:{col}{r-1})", F(10, True, WHITE), R, fmt=USD, border=True, fillc=NAVY)
 OPX_COL = dict(zip(COLS5, "EFGHI"))
@@ -338,17 +369,17 @@ cell(ws, f"A{r}", "ONE-TIME SET-UP COSTS (Year 1)", F(10, True, GOLD), L); r += 
 hdr(ws, r, ["Item", "USD", "Month"]); r += 1; s0 = r
 for name, usd, mm in M.SETUP:
     cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", usd, F(10), R, fmt=USD, border=True)
-    cell(ws, f"C{r}", M.MONTHS_Y1[mm], F(10), C, border=True); r += 1
+    cell(ws, f"C{r}", "Dec-26" if "lawyer" in name.lower() else M.month_label(mm), F(10), C, border=True); r += 1
 cell(ws, f"A{r}", "Total set-up", F(10, True, NAVY), L, border=True, fillc=BAND)
 cell(ws, f"B{r}", f"=SUM(B{s0}:B{r-1})", F(10, True, NAVY), R, fmt=USD, border=True, fillc=BAND); r += 2
-r = note_rows(ws, r, ["Yellow cells are inputs. Rents for the 5th Settlement showroom, warehouse and office are estimates until the leases are signed.",
+r = note_rows(ws, r, ["Yellow cells are inputs. Rents for the 5th Settlement showroom and the warehouse are estimates until the leases are signed; the small office is capped at EGP 25,000 (founder).",
                       "V4 priced Cairo rents in USD (showroom USD 2,500, office USD 3,000, warehouse USD 3,000 a month), three to four times current EGP market rates; v11 EGP figures are used instead.",
                       "Delivery to clients (EGP 1,500 a unit) and installation are inside the per-order economics, not here."], width="K")
-widths(ws, {"A": 50, "B": 13, "C": 9, "D": 12, **{c: 11 for c in "EFGHI"}, "J": 40, "K": 14})
+widths(ws, {"A": 50, "B": 13, "C": 14, "D": 12, **{c: 11 for c in "EFGHI"}, "J": 40, "K": 14})
 
 # ============================================================ 10. 5-YEAR P&L (Scenario A)
 ws = wb.create_sheet("5-Year P&L")
-title(ws, "5-Year P&L — Haier Energy project (Egypt + NOR CO UAE line), Scenario A",
+title(ws, "5-Year P&L — Haier Energy project (NORCO Egypt + NOR CO UAE supply line), with the investment",
       "USD. Egypt revenue counted when units sell. Subtotals and taxes are live formulas.")
 hdr(ws, 4, ["USD", *YL, "5-yr total"])
 ROW = {}
@@ -377,23 +408,18 @@ put(r, "ox", "Egypt staff (incl. social insurance)", [-x for x in M.EGYPT_STAFF]
 put(r, "ox2", "Showrooms, warehouse, office & running costs", formula=lambda c: f"=-'Operating Costs'!{OPX_COL[c]}{OPX_TOT}"); r += 1
 put(r, "mk", "Marketing", [-x for x in PA["marketing"]]); r += 1
 put(r, "svc", "After-sales service team & vans", [-x for x in PA["service_cost"]]); r += 1
+put(r, "one", "One-off: capital-increase lawyer & paperwork, registrations", [-x for x in PA["one_off"]]); r += 1
 put(r, "dep", "Depreciation", [-x for x in PA["depreciation"]]); r += 1
 put(r, "ebt", "Egypt profit before tax", formula=lambda c: f"=SUM({c}{ROW['gc']}:{c}{ROW['dep']})", lvl=1); r += 1
 put(r, "tax", "Egypt corporate tax (22.5%)", formula=lambda c: f"=-MAX({c}{ROW['ebt']},0)*{M.TAX_EGYPT}"); r += 1
 put(r, "np", "EGYPT NET PROFIT", formula=lambda c: f"={c}{ROW['ebt']}+{c}{ROW['tax']}", lvl=2); r += 2
-cell(ws, f"A{r}", "NOR CO UAE — HAIER ENERGY LINE (incl. exports)", F(10, True, GOLD), L); r += 1
-put(r, "um", "Mark-up on Egypt sales (15%)", PA["uae_markup"]); r += 1
+cell(ws, f"A{r}", "NOR CO UAE — SUPPLY OF NORCO EGYPT", F(10, True, GOLD), L); r += 1
+put(r, "um", "Mark-up on Egypt supply (15%)", PA["uae_markup"]); r += 1
 put(r, "ia", "10% investor allowance in the Egypt price", PA["uae_inv_allow"]); r += 1
-put(r, "xs", "  Export revenue — Sudan", PA["exp_rev"]["Sudan"]); r += 1
-put(r, "xa", "  Export revenue — Algeria", PA["exp_rev"]["Algeria"]); r += 1
-put(r, "xl", "  Export revenue — Libya", PA["exp_rev"]["Libya"]); r += 1
-put(r, "xc", "  Export cost of goods (CIF + UAE costs)", [-x for x in PA["exp_cost_total"]]); r += 1
-put(r, "xgp", "Export gross profit", formula=lambda c: f"=SUM({c}{ROW['xs']}:{c}{ROW['xc']})", lvl=1); r += 1
-put(r, "xd", "Export desk (coordinator, travel, samples)", [-x for x in PA["export_desk"]]); r += 1
-put(r, "uebt", "UAE profit before tax", formula=lambda c: f"={c}{ROW['um']}+{c}{ROW['ia']}+{c}{ROW['xgp']}+{c}{ROW['xd']}", lvl=1); r += 1
+put(r, "uebt", "UAE profit before tax", formula=lambda c: f"={c}{ROW['um']}+{c}{ROW['ia']}", lvl=1); r += 1
 put(r, "utax", "UAE corporate tax (9%)", formula=lambda c: f"=-MAX({c}{ROW['uebt']},0)*{M.TAX_UAE}"); r += 1
 put(r, "unp", "UAE NET PROFIT", formula=lambda c: f"={c}{ROW['uebt']}+{c}{ROW['utax']}", lvl=2); r += 2
-put(r, "grev", "PROJECT REVENUE (Egypt + exports + service)", formula=lambda c: f"={c}{ROW['rev']}+SUM({c}{ROW['xs']}:{c}{ROW['xl']})+{c}{ROW['svr']}", lvl=1); r += 1
+put(r, "grev", "PROJECT REVENUE (Egypt sales + service)", formula=lambda c: f"={c}{ROW['rev']}+{c}{ROW['svr']}", lvl=1); r += 1
 put(r, "gnp", "PROJECT NET PROFIT AFTER TAX", formula=lambda c: f"={c}{ROW['np']}+{c}{ROW['unp']}", lvl=2); r += 1
 put(r, "gm", "Net margin", formula=lambda c: f"={c}{ROW['gnp']}/{c}{ROW['grev']}", fmt=PCT, total=False); r += 1
 widths(ws, {"A": 56, **{c: 14 for c in "BCDEFG"}}); ws.freeze_panes = "B5"
@@ -404,21 +430,17 @@ CF_LINES = [
     ("CASH IN", None),
     ("Egypt customer collections", ["col_egypt"]),
     ("Import VAT recovered", ["vat_recovered"]),
-    ("Export collections (Sudan, Algeria, Libya)", ["col_export"]),
     ("After-sales service revenue", ["service_rev"]),
-    ("Investor capital", ["investor_in"]),
-    ("Partners' capital", ["partner_in"]),
+    ("Investor capital (paid Dec 2026; incl. EGP 1.9M capital increase)", ["investor_in"]),
     ("CASH OUT", None),
     ("Vestwoods & freight (incl. UAE cost share)", ["pay_supplier"]),
     ("Egypt duties, import costs & import VAT", ["pay_import"]),
     ("Installation, delivery, after-sales provision", ["pay_variable"]),
-    ("Egypt team & premises", ["opex_core"]),
+    ("Egypt staff, showrooms, warehouse, office & running costs", ["opex_core"]),
     ("Marketing", ["opex_marketing"]),
     ("After-sales service team & vans", ["opex_service"]),
-    ("Export desk (UAE)", ["opex_export"]),
     ("Set-up & equipment", ["capex"]),
     ("Corporate taxes (prior year)", ["tax"]),
-    ("Investor returns & repayments", ["investor_out"]),
     ("Profit paid to owners (prior year)", ["dividends"]),
 ]
 def cash_sheet(ws, f, periods, colfn, start_cash_label):
@@ -444,21 +466,21 @@ def cash_sheet(ws, f, periods, colfn, start_cash_label):
     return r
 
 ws = wb.create_sheet("Cash Flow Year 1")
-title(ws, "Monthly Cash Flow — Year 1 (Feb 2027 – Jan 2028), Scenario A",
-      f"Investor capital USD {M.BUDGET_A:,} at month 1. Vestwoods prepaid in Year 1. First shipment already paid by the founders.")
+title(ws, "Monthly Cash Flow — Year 1 (Jan – Dec 2027), with the investment",
+      f"Investment USD {M.BUDGET_A:,} paid in December 2026 (shown in January). Vestwoods prepaid in Year 1. First shipment already paid by the founders.")
 hdr(ws, 4, ["USD", *M.MONTHS_Y1])
 cash_sheet(ws, FA, list(range(12)), lambda cat, m: FA[cat][m], "CLOSING CASH")
 widths(ws, {"A": 42, **{get_column_letter(i): 11 for i in range(2, 14)}}); ws.freeze_panes = "B5"
 
 ws = wb.create_sheet("5Y Cash Flow")
-title(ws, "Five-Year Cash Flow — Scenario A", "Annual. From Month 13 Vestwoods is paid 10% at order and 90% three months later.")
+title(ws, "Five-Year Cash Flow — with the investment", "Annual. From Month 13 Vestwoods is paid 10% at order and 90% three months later.")
 hdr(ws, 4, ["USD", *YL])
 cash_sheet(ws, FA, list(range(5)), lambda cat, y: yrsum(cat, y), "CLOSING CASH")
 widths(ws, {"A": 42, **{c: 15 for c in "BCDEF"}}); ws.freeze_panes = "B5"
 
 # ============================================================ 13. AFTER-SALES SERVICE
 ws = wb.create_sheet("After-Sales Service")
-title(ws, "After-Sales Service & Maintenance — Feasibility (Scenario A)",
+title(ws, "After-Sales Service & Maintenance — Feasibility",
       "NORCO's own service unit: maintenance contracts and call-outs on the installed base. Parts & warranty stay in the 1.5% provision.")
 hdr(ws, 4, ["Line", *YL, "5-yr total"])
 r = 5
@@ -482,93 +504,96 @@ r = note_rows(ws, r, [f"Start-up: van USD 15,000, tools USD 5,000, spare-parts s
                       "Verdict: feasible. The unit costs little in Year 1 and pays for itself from Year 2, once the first systems are installed. It also supports sales: cash clients want one supplier who installs and maintains."])
 widths(ws, {"A": 50, **{c: 13 for c in "BCDEFG"}})
 
-# ============================================================ 14. SCENARIO A
-ws = wb.create_sheet("Scenario A - Equity")
-title(ws, "Scenario A — Full Budget for an Equity Share",
-      f"The investor provides the full budget (USD {M.BUDGET_A:,}) for the whole Haier Energy project in Egypt and export markets, incl. after-sales.")
+# ============================================================ 15. OJOMONEY
+ws = wb.create_sheet("OjOMoney")
+title(ws, "OjOMoney — Services for Shares",
+      "Services requested by NORCO: product & quality registrations, sales contracts, B2B, B2C. Priced from OjOMoney's own fee list (contract 15 Dec 2026, scenarios v26.1).")
+hdr(ws, 4, ["Service", "Value (USD)", "Basis"]); ws.merge_cells("C4:H4")
+r = 5; first = r
+for name, basis, egp in M.OJO_SERVICES:
+    cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", f"={egp}/{M.FX}", F(10), R, fmt=USD, border=True)
+    ws.merge_cells(f"C{r}:H{r}"); cell(ws, f"C{r}", f"{basis} (EGP {egp:,})", F(9, False, MUTED), L, border=True); r += 1
+cell(ws, f"A{r}", "2% success fee on B2B partnership sales (wholesale), 5 years", F(10), L, border=True)
+cell(ws, f"B{r}", round(M.OJO_SUCCESS_USD), F(10), R, fmt=USD, border=True)
+ws.merge_cells(f"C{r}:H{r}"); cell(ws, f"C{r}", "OjOMoney contract: 2% of net sales through partnerships", F(9, False, MUTED), L, border=True); r += 1
+cell(ws, f"A{r}", "VALUE OF OJOMONEY'S SERVICES (V)", F(11, True, WHITE), L, border=True, fillc=NAVY)
+cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(11, True, WHITE), R, fmt=USD, border=True, fillc=NAVY); OJO_TOT = r; r += 2
+cell(ws, f"A{r}", "OjOMoney's formula: share = V ÷ (company value before + V), capped at 25%, earned 20% a year over 5 years", F(10, True, NAVY), L); r += 1
+hdr(ws, r, ["Company value before", "USD", "OjOMoney share"]); r += 1
+for lab, pre in [("Cost basis (money already invested)", M.PRE_COST), ("Suggested value", M.PRE_REC), ("Profit basis", M.PRE_EARN)]:
+    cell(ws, f"A{r}", lab, F(10), L, border=True); cell(ws, f"B{r}", pre, F(10), R, fmt=USD, border=True)
+    cell(ws, f"C{r}", f"=MIN($B${OJO_TOT}/(B{r}+$B${OJO_TOT}),{M.OJO_CAP})", F(10, True, TEAL), R, fmt=PCT, border=True); r += 1
+for pct in (0.12, 0.15):
+    cell(ws, f"A{r}", f"Company value at which the formula gives {pct*100:.0f}%", F(10), L, border=True)
+    cell(ws, f"B{r}", f"=$B${OJO_TOT}/{pct}-$B${OJO_TOT}", F(10), R, fmt=USD, border=True)
+    cell(ws, f"C{r}", pct, F(10), R, fmt=PCT0, border=True); r += 1
+r += 1
+r = note_rows(ws, r, ["Not counted: the CRM (NORCO's own, developed by NOR CO UAE), digital marketing and accounting — NORCO covers these itself.",
+                      "Registrations are not priced in OjOMoney's documents; EGP 250,000 is a NORCO estimate.",
+                      "Replaces the cash services contract of 15 Dec 2026 (EGP 2.75M one-off less EGP 115,000, plus monthly fees): no cash fees in this plan.",
+                      "Suggested terms: shares earned 20% a year against agreed targets (registrations done, partnership contracts signed, B2C process live), with buy-back of unearned shares if the partnership ends early."])
+widths(ws, {"A": 60, **{c: 15 for c in "BCDEFGH"}})
+
+# ============================================================ 14. INVESTOR SHARES
+ws = wb.create_sheet("Investor Shares")
+title(ws, "The Investor's Share — new shares in NORCO Egypt",
+      f"The investor pays USD {M.BUDGET_A:,} in December 2026 for new shares. OjOMoney also receives new shares for its services. All current partners are diluted equally.")
 hdr(ws, 4, ["Item", "USD", "Note"]); ws.merge_cells("C4:H4")
 r = 5
-for a, v, n in [("Investor capital (full budget)", M.BUDGET_A, "Paid at signing"),
-                ("Founders' invested capital", M.FOUNDERS_INVESTED, f"Pre-op USD {M.PRE_OP_TOTAL:,} + first shipment at UAE price + USD {M.FIRST_ORDER_CUSTOMS:,} customs & handling"),
-                ("Project net profit, Year 2 (after tax)", round(M.GROUP_NP_Y2_A), "First full year of exports + Egypt run-rate")]:
+for a, v, n in [("New investment", M.BUDGET_A, "Paid December 2026; includes the EGP 1.9M capital increase"),
+                ("Already invested by the founders", f"={INV_TOTAL_REF}", "Invested Capital sheet"),
+                ("Value of OjOMoney's services (5 years)", f"='OjOMoney'!B{OJO_TOT}", "OjOMoney sheet — priced from OjOMoney's own fee list"),
+                ("Project net profit, Year 2 (after tax)", round(PA["group_np"][1]), "First full year at 3+ containers a quarter")]:
     cell(ws, f"A{r}", a, F(10, True), L, border=True); cell(ws, f"B{r}", v, F(10, True, NAVY), R, fmt=USD, border=True)
     ws.merge_cells(f"C{r}:H{r}"); cell(ws, f"C{r}", n, F(9, False, MUTED), L, border=True); r += 1
-inv_r, fnd_r, np_r = 5, 6, 7
+inv_r, fnd_r, ojo_r, np_r = 5, 6, 7, 8
 r += 1
-hdr(ws, r, ["Valuation method", "Pre-money (USD)", "Investor share", "Founders' side", "5-yr IRR", "Multiple", "", ""]); r += 1
-for lab, pre, key in [("1. Cost basis — what the founders have put in", f"=B{fnd_r}", "cost"),
-                      ("2. Earnings basis — 4 × Year-2 project profit", f"=ROUND(4*B{np_r},-4)", "earn"),
-                      ("3. Suggested — midpoint of 1 and 2", f"=ROUND((B{r-0}+B{r+1})/2,-4)", "rec")]:
+hdr(ws, r, ["Valuation method", "Company value before (USD)", "OjOMoney (own formula)", "Investor share", "Founders after", "5-yr IRR", "Multiple", ""]); r += 1
+mrow = {}
+for lab, pre, key in [("1. Cost basis — money already invested", f"=B{fnd_r}", "cost"),
+                      ("2. Profit basis — 4 × Year-2 profit after tax", f"=ROUND(4*B{np_r},-4)", "earn"),
+                      ("3. Suggested — midpoint of 1 and 2", None, "rec")]:
+    mrow[key] = r
     cell(ws, f"A{r}", lab, F(10, key == "rec"), L, border=True, fillc=BAND if key == "rec" else None)
-    cell(ws, f"B{r}", pre, F(10, key == "rec"), R, fmt=USD, border=True)
-    cell(ws, f"C{r}", f"=$B${inv_r}/(B{r}+$B${inv_r})", F(10, True, TEAL), R, fmt=PCT, border=True)
-    cell(ws, f"D{r}", f"=1-C{r}", F(10), R, fmt=PCT, border=True)
-    cell(ws, f"E{r}", M.RET_A[key]["irr"], F(10), R, fmt=PCT, border=True)
-    cell(ws, f"F{r}", M.RET_A[key]["moic"], F(10), R, fmt=MULT, border=True); r += 1
-# fix midpoint formula to reference the two rows above
-ws[f"B{r-1}"].value = f"=ROUND((B{r-3}+B{r-2})/2,-4)"
-rec_row = r - 1
+    cell(ws, f"B{r}", pre if pre else f"=ROUND((B{mrow['cost']}+B{mrow['earn']})/2,-4)", F(10, key == "rec"), R, fmt=USD, border=True)
+    cell(ws, f"C{r}", f"=MIN(B{ojo_r}/(B{r}+B{ojo_r}),{M.OJO_CAP})", F(10), R, fmt=PCT, border=True)
+    cell(ws, f"D{r}", f"=B{inv_r}/(B{r}+B{ojo_r}+B{inv_r})", F(10, True, TEAL), R, fmt=PCT, border=True)
+    cell(ws, f"E{r}", f"=(1-C{r})*(1-D{r})", F(10), R, fmt=PCT, border=True)
+    cell(ws, f"F{r}", M.RET_A[key]["irr"], F(10), R, fmt=PCT, border=True)
+    cell(ws, f"G{r}", M.RET_A[key]["moic"], F(10), R, fmt=MULT, border=True); r += 1
+rec_row = mrow["rec"]
 r += 1
 cell(ws, f"A{r}", "Investor cash flows at the suggested value", F(10, True, NAVY), L); r += 1
-hdr(ws, r, ["", "At signing", *YL, ""]); r += 1
+hdr(ws, r, ["", "Dec 2026", *YL, ""]); r += 1
 cell(ws, f"A{r}", "Investor cash flow (share of profit paid + Year-5 sale)", F(10), L, border=True)
 for i, v in enumerate(M.RET_A["rec"]["cf"]):
     cell(ws, f"{get_column_letter(2+i)}{r}", round(v), F(10), R, fmt=USD, border=True)
 cf_row = r; r += 1
 cell(ws, f"A{r}", "IRR (live formula)", F(10, True, NAVY), L, border=True)
 cell(ws, f"B{r}", f"=IRR(B{cf_row}:G{cf_row})", F(10, True, TEAL), R, fmt=PCT, border=True); r += 2
-hdr(ws, r, ["Shareholder", "Today", "After Scenario A", "", "", "", "", ""]); r += 1; first = r
-for name, s in M.PARTNERS:
-    cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", s, F(10), R, fmt=PCT0, border=True)
-    cell(ws, f"C{r}", f"=B{r}*(1-$C${rec_row})", F(10), R, fmt=PCT, border=True); r += 1
+hdr(ws, r, ["Shareholder", "Today", "After OjOMoney & investor", "", "", "", "", ""]); r += 1
+cell(ws, f"A{r}", "OjOMoney share used in the cap table (founder's range 12–15%)", F(10), L, border=True)
+cell(ws, f"B{r}", M.OJO_MODEL, F(10, True, "1F4E9E"), R, fmt=PCT0, border=True, fillc="FFF6E0"); ojo_in = r; r += 1; first = r
+for name, w in M.PARTNERS_NOW:
+    cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", w, F(10), R, fmt=PCT, border=True)
+    cell(ws, f"C{r}", f"=B{r}*(1-$B${ojo_in})*(1-$D${rec_row})", F(10), R, fmt=PCT, border=True); r += 1
+cell(ws, f"A{r}", "OjOMoney (earned 20% a year over 5 years)", F(10), L, border=True); cell(ws, f"B{r}", 0, F(10), R, fmt=PCT0, border=True)
+cell(ws, f"C{r}", f"=$B${ojo_in}*(1-$D${rec_row})", F(10), R, fmt=PCT, border=True); r += 1
 cell(ws, f"A{r}", "New investor", F(10, True, TEAL), L, border=True); cell(ws, f"B{r}", 0, F(10), R, fmt=PCT0, border=True)
-cell(ws, f"C{r}", f"=C{rec_row}", F(10, True, TEAL), R, fmt=PCT, border=True); r += 1
+cell(ws, f"C{r}", f"=D{rec_row}", F(10, True, TEAL), R, fmt=PCT, border=True); r += 1
 cell(ws, f"A{r}", "Total", F(10, True, NAVY), L, border=True, fillc=BAND)
 cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(10, True), R, fmt=PCT0, border=True, fillc=BAND)
 cell(ws, f"C{r}", f"=SUM(C{first}:C{r-1})", F(10, True), R, fmt=PCT0, border=True, fillc=BAND); r += 2
-r = note_rows(ws, r, ["Profit paid out: each year's project profit after tax is paid in June of the next plan year, keeping USD 250,000 in the bank.",
+r = note_rows(ws, r, ["Profit paid out: each year's project profit after tax is paid in May of the next year, keeping USD 250,000 in the bank.",
                       "Exit: the investor's share sold at 5 × Year-5 profit. Illustrative, for discussion; subject to the shareholders' agreement.",
-                      f"Counting the USD {M.FOUNDERS_INVESTED:,} already invested in the pre-money value raises the founders' side, as the founders asked."])
-widths(ws, {"A": 52, **{c: 15 for c in "BCDEFGH"}})
+                      "Today's split is scaled from the earlier 65 / 10 / 10 — confirm the registered shares.",
+                      "The investor's share is calculated on the company value including OjOMoney's services, so OjOMoney's share does not change the investor's percentage."])
+widths(ws, {"A": 54, **{c: 16 for c in "BCDEFGH"}})
 
-# ============================================================ 15. SCENARIO B
-ws = wb.create_sheet("Scenario B - Order Finance")
-title(ws, "Scenario B — Order Finance: 10% after 6 months, 20% after one year",
-      "The investor pays for the orders NORCO cannot cover from its own sales. No shares. Same structure as with Mr. Rashed Al Yafi.")
-cell(ws, "A4", "Facility (cost of orders needed)", F(10, True, NAVY), L); cell(ws, "B4", M.FACILITY_B, F(12, True, GOLD), R, fmt=USD0)
-cell(ws, "A5", "Return every 6 months", F(10, True, NAVY), L); cell(ws, "B5", 0.10, F(12, True, GOLD), R, fmt=PCT0)
-cell(ws, "A6", "Capital returned (month)", F(10, True, NAVY), L); cell(ws, "B6", M.REPAY_B, F(12, True, GOLD), R)
-hdr(ws, 8, ["Amount", "After 6 months (10%)", "After 12 months (20%)", "Over 24 months (40%)", "", "", "", ""])
-r = 9
-for amt in [250000, 500000, 750000, M.FACILITY_B]:
-    cell(ws, f"A{r}", amt, F(10, True), R, fmt=USD0, border=True, fillc=BAND)
-    for col, mult in (("B", 0.10), ("C", 0.20), ("D", 0.40)):
-        cell(ws, f"{col}{r}", f"=A{r}*{mult}", F(10, True, TEAL), R, fmt=USD, border=True)
-    r += 1
-r += 1
-cell(ws, f"A{r}", "Cost of orders (at the v11 UAE price + Egypt costs)", F(10, True, NAVY), L); r += 1
-hdr(ws, r, ["Order", "Cost (USD)", "10% at 6 months", "20% at 12 months", "", "", "", ""]); r += 1
-for name, v in M.ORDER_COST_UAE.items():
-    cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", round(v), F(10), R, fmt=USD, border=True)
-    cell(ws, f"C{r}", f"=B{r}*0.1", F(10), R, fmt=USD, border=True); cell(ws, f"D{r}", f"=B{r}*0.2", F(10), R, fmt=USD, border=True); r += 1
-r += 1
-cell(ws, f"A{r}", "Project results under Scenario B", F(10, True, NAVY), L); r += 1
-hdr(ws, r, ["USD", *YL, "5-yr total"]); r += 1
-for lab, vals in [("Paid to the order-finance investor", PB["fin_cost"]), ("Project net profit after tax", PB["group_np"]),
-                  ("Cash at year end", [M.SIM_B["cash"][12*y+11] for y in range(5)])]:
-    cell(ws, f"A{r}", lab, F(10), L, border=True)
-    for i, c_ in enumerate(COLS5): cell(ws, f"{c_}{r}", round(vals[i]), F(10), R, fmt=USD, border=True)
-    if "Cash" not in lab: cell(ws, f"G{r}", f"=SUM(B{r}:F{r})", F(10, True), R, fmt=USD, border=True)
-    r += 1
-r += 1
-r = note_rows(ws, r, [f"Partners fund the one-time set-up themselves (USD {M.SETUP_TOTAL:,}). Lowest cash with the facility: USD {M.CASH_B_LOW:,.0f} (month {M.CASH_B_LOW_M}).",
-                      "Each order's price already carries a 10% investor allowance (about USD 80,000 an order), which more than covers the return.",
-                      "The investor can roll the money for further 6-month cycles if NORCO wants to grow faster."])
-widths(ws, {"A": 50, **{c: 16 for c in "BCDEFGH"}})
 
 # ============================================================ 16. SENSITIVITY
 ws = wb.create_sheet("Sensitivity")
-title(ws, "Sensitivity — Egypt prices and volumes (Scenario A)", "All other assumptions unchanged.")
+title(ws, "Sensitivity — Egypt prices and volumes (with the investment)", "All other assumptions unchanged.")
 hdr(ws, 4, ["Egypt price change", "Egypt net profit Y2", "5-yr project profit", "Lowest cash", "", "", "", ""])
 r = 5
 for cut, e, g, lo in M.SENS_PRICE:
@@ -578,10 +603,11 @@ for cut, e, g, lo in M.SENS_PRICE:
 cell(ws, f"A{r+1}", f"Egypt stops making a profit at a price cut of about {M.BREAKEVEN_PRICE_CUT*100:.0f}%. The market check suggests prices may need to fall further — costs must come down too.", F(9, False, MUTED, True), L)
 ws.merge_cells(f"A{r+1}:H{r+1}"); ws.row_dimensions[r+1].height = 28
 r += 3
-hdr(ws, r, ["Egypt volume", "Egypt net profit Y2", "5-yr project profit", "", "", "", "", ""]); r += 1
-for v, e, g in M.SENS_VOLUME:
+hdr(ws, r, ["Egypt volume", "Egypt net profit Y2", "5-yr project profit", "Lowest cash", "", "", "", ""]); r += 1
+for v, e, g, lo in M.SENS_VOLUME:
     cell(ws, f"A{r}", f"{v*100:.0f}% of plan", F(10, True), C, border=True)
-    cell(ws, f"B{r}", round(e), F(10), R, fmt=USD, border=True); cell(ws, f"C{r}", round(g), F(10), R, fmt=USD, border=True); r += 1
+    for col, x in (("B", e), ("C", g), ("D", lo)): cell(ws, f"{col}{r}", round(x), F(10), R, fmt=USD, border=True)
+    r += 1
 widths(ws, {"A": 20, **{c: 18 for c in "BCDEFGH"}})
 
 # ============================================================ 17. MARKETING BUDGET
@@ -608,15 +634,15 @@ widths(ws, {"A": 70, **{c: 13 for c in "BCDEFGH"}})
 
 # ============================================================ 18. DASHBOARD
 ws = wb.create_sheet("Dashboard")
-title(ws, "Dashboard — Investment Committee", "Headline numbers, Scenario A unless stated. USD at FX 65.")
+title(ws, "Dashboard — Investment Committee", "Headline numbers with the investment. USD at FX 65.")
 kpis = [
-    ("5-year project revenue", f"${sum(PA['group_revenue'])/1e6:,.1f}M"),
+    ("5-year revenue (Egypt)", f"${sum(PA['group_revenue'])/1e6:,.1f}M"),
     ("5-year net profit after tax", f"${sum(PA['group_np'])/1e6:,.1f}M"),
     ("Founders already invested", f"${M.FOUNDERS_INVESTED/1e3:,.0f}K"),
-    ("Funding need (lowest cash)", f"${M.NEED_A_RAW/1e3:,.0f}K"),
-    ("Scenario A budget", f"${M.BUDGET_A/1e6:,.2f}M → {M.SHARE_REC*100:.1f}%"),
-    ("Scenario A investor return", f"{M.RET_A['rec']['irr']*100:.0f}% IRR · {M.RET_A['rec']['moic']:.1f}×"),
-    ("Scenario B order finance", f"${M.FACILITY_B/1e3:,.0f}K at 20%/yr"),
+    ("Funding need (lowest cash)", f"${M.NEED_A_RAW/1e3:,.0f}K in {M.month_label(M.NEED_A_MONTH-1)}"),
+    ("Investment (Dec 2026)", f"${M.BUDGET_A/1e3:,.0f}K → {M.SHARE_REC*100:.1f}%"),
+    ("Investor return", f"{M.RET_A['rec']['irr']*100:.0f}% IRR · {M.RET_A['rec']['moic']:.1f}×"),
+    ("OjOMoney (services for shares)", f"{M.OJO_MODEL*100:.0f}% in cap table · formula {M.SH['rec']['ojo_raw']*100:.1f}%"),
     ("Market check (batteries)", "1.6–2.2× market"),
 ]
 r = 4

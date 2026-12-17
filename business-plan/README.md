@@ -1,45 +1,44 @@
-# NORCO — Haier Energy / Vestwoods Business Plan & Investor Package (v9)
+# NORCO — Haier Energy / Vestwoods Business Plan & Investor Package (v10)
 
-Five-year plan (February 2027 – January 2032; plan years run February–January) for the Haier Energy / Vestwoods project: NORCO Egypt (installed,
-delivered and serviced sales through cash clients, wholesale dealers and showrooms) and NOR CO General Trading
-L.L.C. (UAE, Meydan Free Zone), which supplies Egypt and sells wholesale to Sudan, Algeria and Libya.
+Five-year plan (January 2027 – December 2031) for the Haier Energy / Vestwoods project in Egypt: NORCO Egypt (installed,
+delivered and serviced sales through cash clients, wholesale dealers and showrooms), supplied by NOR CO General Trading
+L.L.C. (UAE, Meydan Free Zone). Exports to Sudan, Algeria and Libya are shown as upside only.
 
-**Sources, in order of precedence:** the founder's v11 pricing & cost model (Dec 2026); the founder's Dec 2026
-instructions (OjOMoney 12–15%, first shipment, customs & handling, Scenarios A and B); the earlier V4 plan and
-models (pre-operation investment, export markets and terms, supplier credit, cash-flow layout); the founder's
-Dec 2026 instructions on staffing, first order, order cadence and export start.
+**Sources, in order of precedence:** the founder's v11 pricing & cost model (Dec 2026); the founder interview of
+17 Dec 2026 (capital already invested, capital increase, sales plan, phased hiring, OjOMoney services for shares,
+shares-only offer); OjOMoney's services contract (15 Dec 2026) and partnership scenarios (v26.1); the earlier V4 plan
+and models (pre-operation investment, supplier credit, cash-flow layout).
 
 ## Deliverables
 
 | File | What it is |
 |------|------------|
-| **NORCO_Vestwoods_Business_Plan.docx** | 24-page plan in 15 sections: summary, ownership & readiness, pre-operation investment, markets & SWOT, Egypt market price study, products & channels, marketing plan, operations & supplier terms, after-sales service, staffing, financial plan (P&L, Year-1 monthly and 5-year cash flow, sensitivity), budget, Scenarios A & B, risks, roadmap. |
-| **NORCO_Vestwoods_Investor_Model.xlsx** | 18 formula-driven sheets, incl. Pre-Op Investment, Budget & Use of Funds, Market Prices, Export Markets, Staff Plan, 5-Year P&L, Cash Flow Year 1, 5Y Cash Flow, After-Sales Service, Scenario A, Scenario B, Sensitivity, Marketing Plan. |
+| **NORCO_Vestwoods_Business_Plan.docx** | 26-page plan in 15 sections: summary, ownership, capital increase & readiness, money already invested, market & SWOT (exports as upside), Egypt market price study, products & channels, marketing plan, sales plan & supplier terms, after-sales service, staffing & running costs, financial plan (P&L, Year-1 monthly and 5-year cash flow, sensitivity), the investment needed, the investor's share & OjOMoney, risks, roadmap. |
+| **NORCO_Vestwoods_Investor_Model.xlsx** | 20 formula-driven sheets, incl. Invested Capital, Investment & Use of Funds, Sales & Orders, Market Prices, Export Upside, Staff Plan, Operating Costs, 5-Year P&L, Cash Flow Year 1, 5Y Cash Flow, After-Sales Service, OjOMoney, Investor Shares, Sensitivity, Marketing Plan. |
 | **NORCO_Vestwoods_Investor_Brief.html / .pdf** | Short visual brief (light/dark, phone-friendly; 4-page A4 PDF). |
 | **assets/** | Eight charts. |
 
-## Headline numbers (Scenario A)
+## Headline numbers (with the investment)
 
-- Founders' invested capital **USD 438,409** = pre-op 14,517 + first shipment at UAE price 350,892 (USD 259,920 CIF Egypt + 35%) + customs & handling 73,000.
-- Egypt orders every 3 months: 2 containers in Year 1 rising to 4 by Year 4 (containers ordered 7.0, 12.0, 14.0, 16.0, 16.0).
-- Sudan, Algeria, Libya from Year 2 (Feb 2028): 2 containers every 3 months each (24 a year).
-- Staff: CEO USD 6,000, CFO 4,000, Sales Manager 2,500, Operations Manager 2,500 a month + Egypt team incl. receptionist (15 people in Year 1; USD 212,227 a year).
-- Monthly running costs (showrooms, warehouse, office, utilities, insurance, audit, car, travel): EGP 223,000 a month in Year 1 (USD 41,169 a year) — Operating Costs sheet.
-- One-time set-up USD 110,846, including USD 8,000 factory registration (GOEIC).
-- Revenue **$3.2M → $17.9M** a year (**$68.6M** over 5 years); net profit after tax **$15.2M**.
-- Funding need (lowest cash, no outside money): **USD 577,206** in month 7 (Aug-27).
+- Already invested by the founders **USD 434,231** = pre-op 14,517 + first shipment 347,637 (UAE price) + customs incl. VAT 26,000 + CRM 25,000 + Aug–Dec 2026 rent, manager salary and licences 21,077.
+- Capital increase EGP 100,000 → 2,000,000 by end Dec 2026 (+ EGP 665,000 lawyer & paperwork), paid by the investor.
+- Plan Jan 2027 – Dec 2031, Egypt only. Sales: 1 container every 2 months to Aug 2027, then 3 a quarter, +20% a year (containers sold 8.0, 14.4, 17.3, 20.7, 24.9).
+- Staff phased: core team from Jan 2027; 5th Settlement showroom, its staff and rent from Sep 2027; small office EGP 25,000 a month.
+- Revenue **$4.7M → $14.7M** a year (**$50.1M** over 5 years); net profit after tax **$12.3M**.
+- Funding need (lowest cash, no outside money): **USD 444,617** in Oct-27.
 
-## Scenarios
+## The offer (shares only)
 
-- **A — full budget USD 800,000 for a share of the project.** Suggested pre-money USD 6,110,000 (midpoint of cost basis 438,409 and 4× Year-2 profit 11,790,000) → **11.6%**; 40% IRR, 4.6×.
-- **B — order finance USD 650,000:** 10% after 6 months, 20% after a year (USD 260,000 over 24 months), capital returned month 24; partners fund the USD 110,846 set-up.
+- **Investor: USD 650,000 in December 2026 for 12.8%** of NORCO Egypt at a suggested pre-money of USD 4,260,000 (midpoint of cost basis 434,231 and 4× Year-2 profit 8,080,000); 45% IRR, 5.4×.
+- **OjOMoney:** registrations, sales contracts, B2B, B2C for new shares (no cash fees). Services valued at USD 160,224 from OjOMoney's own fee list; its formula gives 3.6% at the suggested value. Cap table uses 12%.
+- Exports (Sudan, Algeria, Libya) are upside only: 5-year profit would be $19.0M.
 
 ## Important finding — market prices
 
 Egypt prices collected online and on social media (Ultra Solar Egypt list 27 Nov 2026, Solar Market Egypt, Power
 Shop EG) show NORCO's v11 battery and 20 kW inverter prices at **about 1.6–2.2× comparable products** even after
 removing installation and delivery. The plan keeps v11 prices; Egypt profit reaches zero at a price cut of about
-16%. Cost and pricing actions are in Section 5.3 of the plan.
+18%. Cost and pricing actions are in Section 5.3 of the plan.
 
 ## Rebuilding
 
