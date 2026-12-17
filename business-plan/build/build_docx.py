@@ -211,7 +211,7 @@ bullet([("A lean team. ", True), ("Five people (CEO, CFO, COO, a sales executive
         "and step up to three a quarter from September 2027.", False)])
 bullet([("Profit on every container. ", True), (f"Each container sold earns about USD {K(M.PC['gross_contrib'])} after installation, "
         "delivery and warranty cover; Year 1 is profitable after all running costs.", False)])
-bullet([("Mostly cash sales. ", True), ("65% of units go to retail chains and electrical showrooms at the cash-wholesale price, paid on delivery; dealer cheques clear within 60 days.", False)])
+bullet([("Paid quickly. ", True), ("65% of units go to retail chains and electrical showrooms at the cash-wholesale price. Raya (70% of these) pays on delivery; B.TECH and the showrooms within 60 days; dealer cheques within 60 days.", False)])
 bullet([("A partner for market entry. ", True), ("OjOMoney handles registrations, sales contracts, B2B and B2C set-up in return for "
         "shares instead of cash fees.", False)])
 h2("An important finding from the market check")
@@ -350,7 +350,7 @@ table(["Code", "Product", "Spec", "Cash wholesale", "Wholesale", "Retail"],
       [[c_ + (" *" if ino else ""), p_, s_, K(a), K(b), K(r__)] for c_, p_, s_, a, b, r__, ino in M.PRICE_LIST],
       widths=[0.8, 1.5, 1.45, 0.95, 0.95, 0.95], align_right_from=3, font_size=7.5)
 table(["Channel", "Share of units", "NORCO margin", "Payment", "Who sells"], [
-    ["Cash wholesale: retail chains & electrical showrooms (Raya, B.TECH, I LOCK network)", "65%", "8% of pre-VAT price", "On delivery", "COO and sales executive; OjOMoney contracts"],
+    ["Cash wholesale: retail chains & electrical showrooms (Raya, B.TECH, I LOCK network)", "65%", "8% of pre-VAT price", "Raya (70%) on delivery; others 60 days", "COO and sales executive; OjOMoney contracts"],
     ["Wholesale on cheques: dealers & installers", "10%", "12%", "Cheques within 60 days", "Sales executive"],
     ["NORCO retail (6th October showroom, online)", "25%", "35% above the higher channel price", "At sale", "Sales executive"],
 ], widths=[1.8, 1.0, 1.4, 1.3, 1.1], align_right_from=9, font_size=8.5)
@@ -419,9 +419,9 @@ table(["", *YH], [["Marketing budget (USD)", *[K(v) for v in M.MARKETING]],
       widths=W5, font_size=9)
 table(["KPI", "Month 3", "Month 6", "Month 12"], [list(r_) for r_ in M.MARKETING_KPI],
       widths=[3.4, 1.05, 1.05, 1.1], font_size=8.5)
-para("Payment terms: the plan follows the price list, where chains and showrooms buy at the cash-wholesale price and pay on "
-     "delivery. Large chains often ask for 60–90 days or sale-or-return; any credit given to them must be agreed against the "
-     "cash plan (Section 12), because it would raise the money needed.", 9, False, MUTED, italic=True)
+para(f"Payment terms (founder, December 2026): Raya pays cash on delivery and takes {P0(M.RAYA_SHARE)} of chain and showroom sales; "
+     "B.TECH, the I LOCK network and other showrooms pay within 60 days. If Raya's share is lower, or terms are longer, more money "
+     "is needed (Section 12).", 9, False, MUTED, italic=True)
 
 # =====================================================================
 # 8. OPERATIONS & SUPPLIER TERMS
@@ -436,7 +436,9 @@ table(["", *YH], [
 ], widths=W5, font_size=9)
 para("Founder's plan: one container sold every two months for the first eight months (January–August 2027), then three "
      "containers every three months, growing 20% a year with market needs and marketing. Orders are placed every three months "
-     "in whole containers; each arrives two months later and covers the next three months of sales. Year-1 orders: "
+     "in whole containers; each arrives two months later and covers the next three months of sales. To keep the cash plan within the "
+     "USD 650,000 investment, the October 2027 order is cut by one container, which moves about one container of sales out of "
+     "December 2027 – February 2028. Year-1 orders: "
      + ", ".join(f"{M.month_label(t)} {c}" for t, c in enumerate(PA['orders'][:12]) if c) + " containers.", space_after=6)
 table(["Step", "What happens", "Timing"], [
     ["1. Order", "NOR CO UAE orders from Vestwoods every 3 months", "Month 0"],
@@ -647,7 +649,7 @@ table(["Risk", "Impact", "How it is managed"], [
     ["Prices above the market (Section 5)", "High", f"Sell through chains with instalments; negotiate FOB; review UAE price layers; Egypt still profitable with prices up to ~{P0(M.BREAKEVEN_PRICE_CUT)} lower"],
     ["Egyptian pound weakens", "High", "Planning rate 65 vs bank ~54; prices reviewed with each order"],
     ["Year-1 prepayment to Vestwoods", "Medium", f"Investment covers the lowest cash point with a USD {K(M.BUDGET_A - M.NEED_A_RAW)} cushion; credit from month 13"],
-    ["Retail chains ask for credit or sale-or-return", "High", "Price list is cash wholesale; credit terms only within the cash plan; start with pilots"],
+    ["Retail chains ask for credit or sale-or-return", "High", f"Raya ({P0(M.RAYA_SHARE)} of chain sales) pays cash; others 60 days, as planned; longer terms only within the cash plan; start with pilots"],
     ["Sales slower than planned", "Medium", "Orders follow sales every 3 months; lean fixed costs (5 staff, outsourced service)"],
     ["Capital increase or registration delayed", "Medium", "Investor pays in December 2026; OjOMoney handles registrations; first shipment already cleared"],
     ["Late payment on wholesale cheques", "Medium", "Wholesale only 10% of units; cheques within 60 days"],

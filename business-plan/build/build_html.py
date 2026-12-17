@@ -110,7 +110,7 @@ BODY = f"""
     <div class="kpi"><div class="v num">${sum(PA['group_revenue'])/1e6:.1f}M</div><div class="l">5-yr revenue</div></div>
     <div class="kpi"><div class="v num">${sum(PA['group_np'])/1e6:.1f}M</div><div class="l">5-yr net profit</div></div>
     <div class="kpi"><div class="v num">{M.FOUNDERS_INVESTED/(M.FOUNDERS_INVESTED+M.BUDGET_A)*100:.0f}%</div><div class="l">of the money comes from founders</div></div>
-    <div class="kpi"><div class="v num">65%</div><div class="l">of units to chains & showrooms, paid on delivery</div></div>
+    <div class="kpi"><div class="v num">65%</div><div class="l">of units to chains & showrooms (Raya pays cash)</div></div>
   </div>
 
   <section class="band">

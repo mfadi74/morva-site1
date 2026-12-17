@@ -138,6 +138,9 @@ GROWTH = 0.20
 LEAD = 2
 ORDER_INTERVAL = 3
 WHOLESALE_LAG = 2
+# Founder 18 Dec 2026: Raya pays cash on delivery; B.TECH, I LOCK-network and other showrooms on 60-day credit.
+RAYA_SHARE = 0.70                    # founder 18 Dec 2026: 70% of chain & showroom units through Raya (cash)
+CHAIN_CREDIT_LAG = 2                 # 60 days for the other chains and showrooms
 CREDIT_FROM = 12                     # from Month 13: 10% at PO + 90% at 3-month credit (V4)
 
 def egypt_sales_plan(scale=1.0, months=72):
@@ -145,7 +148,13 @@ def egypt_sales_plan(scale=1.0, months=72):
     y = 1
     while len(s) < months:
         s += [(1 + GROWTH) ** min(y, 4)] * 12; y += 1   # Year 6+ held at the Year-5 rate (stock only)
-    return [x * scale for x in s[:months]]
+    s = s[:months]
+    # Founder 18 Dec 2026: order one container less in October 2027; the sales it covered
+    # (December 2027 to February 2028) fall by one container, spread over those three months.
+    cover = s[11:14]; tot = sum(cover)
+    for i, v in enumerate(cover): s[11 + i] = v - OCT_CUT * v / tot
+    return [x * scale for x in s]
+OCT_CUT = 1
 EGY_SALES = egypt_sales_plan()
 
 def order_plan(sales, first_stock=FIRST_CONT, months=60):
@@ -313,7 +322,8 @@ def simulate(exports=False, service=True, funding=None, dividends=True, sales=No
     for s in range(months):
         q = sales[s]; sold[s] = q
         sold_cash_units[s] = q * PC["units_cash"]; sold_ret_units[s] = q * PC["units_retail"]
-        f["col_egypt"][s] += q * (PC["rev_cash"] + PC["rev_retail"]) * price_factor
+        f["col_egypt"][s] += q * (RAYA_SHARE * PC["rev_cash"] + PC["rev_retail"]) * price_factor
+        f["col_egypt"][s + CHAIN_CREDIT_LAG] += q * (1 - RAYA_SHARE) * PC["rev_cash"] * price_factor
         f["col_egypt"][s + wh_lag] += q * PC["rev_wholesale"] * price_factor
         f["pay_variable"][s] -= q * VAR_COST_PC
     # ---- Exports (upside case only)
