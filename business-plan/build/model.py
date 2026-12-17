@@ -13,7 +13,8 @@ Built on the founder's information, in this order of precedence:
        paid by the investor in December 2026.
      - plan starts January 2027; Egypt only (exports shown as upside).
      - sales: 1 container every 2 months for 8 months, then 3 every 3 months; +20% a year.
-     - staff and the 5th Settlement showroom phased in from September 2027; small office <= EGP 25,000.
+     - extra staff from September 2027; small office <= EGP 25,000; no 5th Settlement showroom (18 Dec 2026).
+     - new price list (18 Dec 2026); shares after the investment 55 / 5 / 5 / OjOMoney 5 / investor 30.
      - OjOMoney: registrations, sales contracts, B2B, B2C for shares (no cash fees); share calculated
        with OjOMoney's own formula. Investor: shares only (no order finance). New shares dilute all.
   3. Earlier founder material (V4 plan & models): pre-op table, supplier credit from month 13, export terms.
@@ -51,6 +52,27 @@ ORD = {
     "egypt_opex_2mo": 9767.31, "egypt_np_pretax": 362158.80, "uae_markup": 120615.49,
     "group_pretax": 482774.29, "landed_value": 1183360.43,
 }
+ORD_V11 = dict(ORD)                                   # v11 Annual Plan, kept for the self-check
+# Founder's new price list (18 Dec 2026): same order mix (v11 Price Build qty per order) and channel split;
+# cost side unchanged; revenue and the 1.5% after-sales provision re-priced.
+ORDER_QTY = {"VW002": 210, "VW003": 72, "VW004": 96, "VW005-01": 72, "VW006-01": 306, "VW007": 120, "VW008": 240}
+CHANNEL_SHARE = (0.65, 0.10, 0.25)
+NEW_PRICES_EGP = {  # cash clients, wholesale, retail (EGP incl. VAT)
+    "VW002": (94750, 101900, 125000), "VW003": (174250, 187450, 230000), "VW004": (212200, 228200, 280000),
+    "VW005-01": (255700, 275050, 300000), "VW006-01": (85250, 91700, 100000), "VW007": (22800, 26400, 30000),
+    "VW008": (51550, 57450, 68000)}
+def _order_revenue(prices):
+    out = [0.0, 0.0, 0.0]
+    for code, q in ORDER_QTY.items():
+        for i in range(3): out[i] += q * CHANNEL_SHARE[i] * prices[code][i] / 1.14 / FX
+    return out
+ORD["rev_cash"], ORD["rev_wholesale"], ORD["rev_retail"] = _order_revenue(NEW_PRICES_EGP)
+ORD["net_revenue"] = ORD["rev_cash"] + ORD["rev_wholesale"] + ORD["rev_retail"]
+ORD["aftersales"] = ORD_V11["aftersales"] * ORD["net_revenue"] / ORD_V11["net_revenue"]
+ORD["gross_contrib"] = ORD["net_revenue"] - ORD["landed_cogs"] - ORD["installation"] - ORD["delivery"] - ORD["aftersales"]
+ORD["egypt_np_pretax"] = ORD["gross_contrib"] - ORD["egypt_opex_2mo"]
+ORD["group_pretax"] = ORD["egypt_np_pretax"] + ORD["uae_markup"]
+PRICE_CHANGE = ORD["net_revenue"] / ORD_V11["net_revenue"] - 1
 CPO = CONTAINERS_PER_ORDER
 PC = {k: v / CPO for k, v in ORD.items()}             # per container
 
@@ -169,10 +191,9 @@ STAFF = [
     ("Sales executive", 0, 10000, "EGP", [1, 1, 2, 2, 3], False),
     ("Accountant (ETA e-invoicing, VAT)", 0, 15000, "EGP", [1, 1, 1, 2, 2], False),
     ("Office boy", 0, 6000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Showroom manager — 5th Settlement", SEP, 22000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Sales executive — 5th Settlement", SEP, 10000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Receptionist", SEP, 18000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Office boy — 5th Settlement", SEP, 6000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Sales executive (second)", SEP, 10000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Receptionist (office)", SEP, 18000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Office boy (second)", SEP, 6000, "EGP", [1, 1, 1, 1, 1], False),
     ("Service technician", 0, 15000, "EGP", [1, 1, 2, 3, 3], True),
     ("Service supervisor", 24, 25000, "EGP", [0, 0, 1, 1, 1], True),
 ]
@@ -190,7 +211,6 @@ OPEX_LINES = [
     ("Showroom rent — 6th October City", 10000, 0, "Lease Jun 2026 – Jun 2028 (confirmed)", "EGP 10,000"),
     ("Warehouse rent (300–400 sqm)", 30000, 0, "v11 (to confirm when signed)", "USD 3,000"),
     ("Small office (first period)", 25000, 0, "Founder: up to EGP 25,000 a month", "USD 3,000"),
-    ("Showroom rent — 5th Settlement (from Sep 2027)", 40000, SEP, "v11 (to confirm when signed)", "USD 2,500"),
     ("Electricity & water (all sites)", 12000, 0, "v11 utilities; V4 USD 700", "USD 700"),
     ("Internet & phones", 6000, 0, "V4 communication", "USD 400"),
     ("Insurance — stock & premises", 6000, 0, "v11", "USD 200"),
@@ -216,7 +236,7 @@ def core_opex_m(m):
 MARKETING      = [60000, 75000, 90000, 105000, 120000]     # marketing plan (incl. 2 exhibitions/yr)
 EXPORT_DESK    = [0, 24000, 30000, 30000, 36000]           # only in the export upside case
 # After-sales service unit
-TECHS = STAFF[14][4]; SUPERVISOR = STAFF[15][4]
+TECHS = [r for r in STAFF if r[0] == "Service technician"][0][4]; SUPERVISOR = [r for r in STAFF if r[0] == "Service supervisor"][0][4]
 VANS = [1, 1, 1, 2, 2]; VAN_RUN_EGP = 10000
 AMC_EGP = 4000
 AMC_UPTAKE_CASH, AMC_UPTAKE_RETAIL = 0.20, 0.10
@@ -234,8 +254,6 @@ SETUP = [  # one-time (item, USD, month index). Month 0 = January 2027; the capi
     ("Service van (used, light commercial)", 15000, 2),
     ("Technician tools & diagnostic kits", 5000, 2),
     ("Spare-parts starter stock", 10000, 3),
-    ("5th Settlement showroom fit-out", 20000, SEP - 1),
-    ("Rent deposit — 5th Settlement showroom (3 months)", round(3 * 40000 / FX), SEP - 1),
 ]
 SETUP_TOTAL = sum(s[1] for s in SETUP)
 def _svc(name): return any(w in name.lower() for w in ("van", "tools", "spare"))
@@ -246,7 +264,7 @@ MARKETING_Y1 = [   # Year-1 marketing budget (USD) — totals MARKETING[0]
     ("Exhibitions: 2 Cairo energy shows (booth, demo systems, travel)", 15000),
     ("Digital ads: Meta lead ads (USD 900/mo) + Google Arabic search (USD 300/mo)", 14400),
     ("Installer & dealer programme: training days, certification, starter kits", 8000),
-    ("Showroom branding & point-of-sale: demo walls, AR/EN brochures (2 showrooms)", 7000),
+    ("Showroom branding & point-of-sale: demo walls, AR/EN brochures (6th October showroom)", 7000),
     ("Content production: photography, Kling AI video, Canva kit, case studies", 6000),
     ("Key-account demos for multi-branch cash clients", 4800),
     ("PR & launch event (Haier Energy / Vestwoods co-branding)", 3000),
@@ -430,7 +448,7 @@ assert BUDGET >= CAPITAL_INCREASE_USD
 _setup_main = sum(s[1] for s in SETUP if not _svc(s[0]))
 _setup_svc = sum(s[1] for s in SETUP if _svc(s[0]))
 USE_OF_FUNDS = [
-    ["Lawyer & paperwork for the capital increase, registrations, deposits, warehouse, office, 5th Settlement fit-out", _setup_main],
+    ["Lawyer & paperwork for the capital increase, registrations, deposits, warehouse and office set-up", _setup_main],
     ["After-sales unit: van, tools, spare-parts stock", _setup_svc],
     ["Working capital: stock ordered ahead of sales (Year 1 prepaid) and running costs until sales catch up",
      round(NEED_RAW) - _setup_main - _setup_svc],
@@ -462,10 +480,10 @@ def shares(pre):
 SH = {"cost": shares(PRE_COST), "earn": shares(PRE_EARN), "rec": None}
 OJO_PRE_FOR_12 = OJO_VALUE / 0.12 - OJO_VALUE                  # company value at which OjOMoney's formula gives 12%
 OJO_PRE_FOR_15 = OJO_VALUE / 0.15 - OJO_VALUE
-# Agreed shares (founder, 17 Dec 2026): whole numbers after OjOMoney and the investor
-SHARE_REC = 0.12                                               # investor: 12% for the investment
-OJO_MODEL = 0.09                                               # OjOMoney: 9% (services for shares)
-CAP_TABLE = [("Nour Al Agha / founding partner", 0.65), ("Mahmoud Sherif", 0.07), ("Mohamad Higazi", 0.07),
+# Agreed shares (founder, 18 Dec 2026): whole numbers after OjOMoney and the investor
+SHARE_REC = 0.30                                               # investor: 30% for the investment (founder, 18 Dec 2026)
+OJO_MODEL = 0.05                                               # OjOMoney: 5% (services for shares)
+CAP_TABLE = [("Nour Al Agha / founding partner", 0.55), ("Mahmoud Sherif", 0.05), ("Mohamad Higazi", 0.05),
              ("OjOMoney (services for shares, earned over 5 years)", OJO_MODEL), ("New investor", SHARE_REC)]
 assert abs(sum(v for _, v in CAP_TABLE) - 1) < 1e-9
 PRE_REC = BUDGET / SHARE_REC - BUDGET - OJO_VALUE              # company value before, implied by 12% for the investment
@@ -539,27 +557,56 @@ MARKET_PRICES = [   # (class, product, capacity, EGP, seller, date)
 ]
 INSTALL_DELIVERY_EGP = 14000
 PRICE_COMPARE = [   # (NORCO model, class, NORCO cash-client EGP, includes install?, market low, market high)
-    ("VE51100L 5.12 kWh", "5 kWh battery", 118000, True, 45000, 50650),
-    ("VE51200L 10.24 kWh", "10 kWh battery", 176950, True, 95260, 102355),
-    ("VE51314L 16.07 kWh", "15–16 kWh battery", 227450, True, 129500, 137000),
-    ("HEH-S6KB3-LV 6 kW", "Hybrid inverter 6–8 kW", 76200, True, 57778, 78345),
-    ("VEH-T20KA3-LV 20 kW", "Hybrid inverter 20 kW", 286850, True, 140556, 148000),
-    ("S6-EH3P50K-H 50 kW (not in current order)", "Hybrid inverter 50 kW", 554000, False, 327967, 327967),
+    ("VE51100L 5.12 kWh", "5 kWh battery", 94750, True, 45000, 50650),
+    ("VE51200L 10.24 kWh", "10 kWh battery", 174250, True, 95260, 102355),
+    ("VE51314L 16.07 kWh", "15–16 kWh battery", 212200, True, 129500, 137000),
+    ("HEH-S6KB3-LV 6 kW", "Hybrid inverter 6–8 kW", 85250, True, 57778, 78345),
+    ("VEH-T20KA3-LV 20 kW", "Hybrid inverter 20 kW", 255700, True, 140556, 148000),
+    ("S6-EH3P50K-H 50 kW (not in current order)", "Hybrid inverter 50 kW", 495150, False, 327967, 327967),
 ]
 def compare_ratio(row):
     norco = row[2] - (INSTALL_DELIVERY_EGP if row[3] else 0)
     mid = (row[4] + row[5]) / 2
     return norco, norco / mid
 
-# ============================================================ PRICE LIST (v11, EGP incl VAT)
-PRICE_LIST = [
-    ("VW002", "VE51100L", "5.12 kWh", 118000, 126900, 155750, "Yes", "Yes"),
-    ("VW003", "VE51200L", "10.24 kWh", 176950, 190300, 233550, "Yes", "Yes"),
-    ("VW004", "VE51314L", "16.07 kWh", 227450, 244600, 300150, "Yes", "Yes"),
-    ("VW005-01", "VEH-T20KA3-LV", "20kW / PV40kW", 286850, 308500, 378600, "Yes", "Yes"),
-    ("VW006-01", "HEH-S6KB3-LV", "Hybrid 6kW", 76200, 81950, 100550, "Yes", "Yes"),
-    ("VW007", "VEP500W", "RESCUBE 0.5kW / 1kWh", 24350, 28400, 32100, "No", "Yes"),
-    ("VW008", "VEP1K20", "RESCUBE 1kW / 2kWh", 52500, 58600, 69250, "No", "Yes"),
+_ratios = [compare_ratio(r)[1] for r in PRICE_COMPARE if "6 kW" not in r[0]]
+MARKET_RANGE = f"{min(_ratios):.1f}–{max(_ratios):.1f}×"
+
+# ============================================================ PRICE LIST (founder, 18 Dec 2026; EGP incl VAT)
+PRICE_LIST = [  # founder's new price list (18 Dec 2026), EGP incl. 14% VAT: (code, product, spec, cash, wholesale, retail, in current order)
+    ("VW001", "VT48100E-W", "5.12 kWh", 79350, 85350, 104700, False),
+    ("VW002", "VE51100L", "5.12 kWh", 94750, 101900, 125000, True),
+    ("VW003", "VE51200L", "10.24 kWh", 174250, 187450, 230000, True),
+    ("VW004", "VE51314L", "16.07 kWh", 212200, 228200, 280000, True),
+    ("VW005-01", "VEH-T20KA3-LV", "20kW / PV40kW", 255700, 275050, 300000, True),
+    ("VW005-02", "VEH-T5KA3-LV", "5kW / PV10kW", 178550, 192000, 209450, False),
+    ("VW005-03", "VEH-T6KA3-LV", "6kW / PV12kW", 183600, 197400, 215350, False),
+    ("VW005-04", "VEH-T8KA3-LV", "8kW / PV16kW", 194950, 209650, 228750, False),
+    ("VW005-05", "VEH-T10KA3-LV", "10kW / PV20kW", 202600, 217900, 237700, False),
+    ("VW005-06", "VEH-T12KA3-LV", "12kW / PV24kW", 224300, 241250, 263150, False),
+    ("VW005-07", "VEH-T15KA3-LV", "15kW / PV30kW", 224300, 241250, 263150, False),
+    ("VW005-08", "VEH-T17KA3-LV", "17kW / PV34kW", 255700, 275050, 300000, False),
+    ("VW006-01", "HEH-S6KB3-LV", "Hybrid 6kW", 85250, 91700, 100000, True),
+    ("VW006-02", "HEH-S8KB3-LV", "Hybrid 8kW", 112100, 120550, 131450, False),
+    ("VW006-03", "HEH-S10KB3-LV", "Hybrid 10kW", 133600, 143600, 156650, False),
+    ("VW023-01", "VEH-S5KA3-LV", "Hybrid 5kW / PV10kW", 114650, 123300, 134500, False),
+    ("VW023-02", "VEH-S6KA3-LV", "Hybrid 6kW / PV12kW", 115650, 124400, 135700, False),
+    ("VW023-03", "VEH-S8KA3-LV", "Hybrid 8kW / PV16kW", 163600, 176000, 191950, False),
+    ("VW007", "VEP500W", "RESCUBE 500W / 1kWh all-in-one", 22800, 26400, 30000, True),
+    ("VW008", "VEP1K20", "RESCUBE 1kW / 2kWh all-in-one", 51550, 57450, 68000, True),
+    ("VW009", "VCCU200-F05-SE", "64314, 20 kWh battery", 192750, 207300, 254400, False),
+    ("VW011", "VEC64314SE (5~13)", "", 21900, 23600, 28950, False),
+    ("VW012", "VEB 704-221KWh", "221 kWh", 3452850, 3713800, 4557800, False),
+    ("VW013", "VEB 832-261KWh", "261 kWh", 3962650, 4262100, 5230750, False),
+    ("VW014", "S6-EH3P50K-H", "50 kW", 495150, 532550, 580950, False),
+    ("VW015", "S6-EH3P125K10-NV-YD-H", "125 kW", 1102950, 1186300, 1294100, False),
+    ("VW016", "Integrated power system", "36 kW", 321950, 346200, 424900, False),
+    ("VW017", "GPS, Bluetooth, Gyro, LCD", "", 14900, 16000, 19600, False),
+    ("VW018", "VT48100E", "48V 100Ah", 72600, 78100, 95850, False),
+    ("VW019", "Outdoor cabinet-1", "", 361250, 388500, 476850, False),
+    ("VW020", "Outdoor cabinet-2", "", 338150, 363650, 446300, False),
+    ("VW021", "ZHS484KG-2", "4 kW", 23550, 25300, 31000, False),
+    ("VW022", "ZHS483KG", "3 kW", 24450, 26300, 32250, False),
 ]
 CHANNEL_MIX = [("Cash clients (multi-branch)", 0.65, 0.08),
                ("Wholesale (PDCs <=60 days)", 0.10, 0.12),
@@ -576,7 +623,7 @@ BRAND = {
 
 # ============================================================ SELF-CHECK
 if __name__ == "__main__":
-    assert abs(6 * ORD["net_revenue"] - 10470749.67) < 2
+    assert abs(6 * ORD_V11["net_revenue"] - 10470749.67) < 2
     assert abs((CIF_PC + IMPORT_PC + MARKUP_PC + INV_ALLOW_PC + UAE_RUN_PC) * 3 - ORD["landed_cogs"]) < 2
     k = lambda xs: [round(x / 1000) for x in xs]
     print("Founders invested:", FOUNDERS_INVESTED, [v for _, v in FOUNDERS_CAPITAL], "| first stock", FIRST_CONT)

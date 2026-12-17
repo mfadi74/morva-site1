@@ -85,9 +85,9 @@ for a, b in [
     ws.row_dimensions[r].height = 30; r += 1
 r += 1; cell(ws, f"A{r}", "Points to confirm", F(11, True, GOLD), L); r += 1
 r = note_rows(ws, r, [
-    "Market check: NORCO's v11 battery and 20 kW inverter prices are about 1.6–2.2× comparable products sold in Egypt (see Market Prices). The plan keeps v11 prices; the Sensitivity sheet shows the effect of lower prices.",
+    f"Market check: NORCO's battery and 20 kW inverter prices (new price list) are about {M.MARKET_RANGE} comparable products sold in Egypt (see Market Prices); the Sensitivity sheet shows the effect of lower prices.",
     f"OjOMoney: by its own formula the services are worth {M.SH['rec']['ojo_raw']*100:.0f}% at the agreed company value; 12–15% matches a company value of USD {M.OJO_PRE_FOR_12/1e6:.2f}M–{M.OJO_PRE_FOR_15/1e6:.2f}M. The cap table uses {M.OJO_MODEL*100:.0f}% (founder's decision).",
-    "Rents for the warehouse and the 5th Settlement showroom are estimates until the leases are signed.",
+    "The warehouse rent is an estimate until the lease is signed. Installed prices are assumed to include installation and delivery as in v11.",
     "Vestwoods credit (10% at order + 90% at 3 months from Month 13) is expected after a year of prepaid trading; Year 1 is fully prepaid.",
     "Maintenance contracts (EGP 4,000 a year; 20% of cash-client and 10% of retail systems) are assumptions to test with clients.",
 ])
@@ -115,7 +115,7 @@ A = [
     ("Registered capital now / required", f"EGP {M.CAPITAL_NOW_EGP:,} / {M.CAPITAL_NEW_EGP:,}", "Founder: needed to import in NORCO Egypt's own name, by end Dec 2026", None),
     ("Lawyer & paperwork for the capital increase", M.LAWYER_USD, f"EGP {M.LAWYER_EGP:,} (founder)", USD),
     ("Factory, product & quality registrations", 8000, "Founder: USD 5,000–8,000; top of range", USD),
-    ("Monthly running costs, Year 1 average (EGP)", round(M.PREMISES_EGP[0]), "Operating Costs sheet; 5th Settlement showroom from Sep 2027", "#,##0"),
+    ("Monthly running costs, Year 1 average (EGP)", round(M.PREMISES_EGP[0]), "Operating Costs sheet; no 5th Settlement showroom", "#,##0"),
     ("Egypt corporate tax", M.TAX_EGYPT, "Losses carried forward", PCT),
     ("UAE corporate tax", M.TAX_UAE, "Conservative; Meydan FZ qualifying income may be 0%", PCT0),
     ("Maintenance contract price (per system a year)", M.AMC_EGP, "EGP; assumption", "#,##0"),
@@ -226,12 +226,12 @@ widths(ws, {"A": 22, "B": 16, "C": 18, "D": 18, "E": 14})
 
 # ============================================================ 5. PRICE LIST
 ws = wb.create_sheet("Price List")
-title(ws, "Vestwoods Price List — Egypt (EGP, incl. 14% VAT)", "v11. Installed prices include EGP 12,500 installation and EGP 1,500 delivery.")
-hdr(ws, 4, ["Code", "Product", "Spec", "Cash clients", "Wholesale", "Retail", "Installed", "USD cash"])
+title(ws, "Vestwoods Price List — Egypt (EGP, incl. 14% VAT)", "Founder's new price list (Dec 2026). Installed prices assumed to include EGP 12,500 installation and EGP 1,500 delivery, as in v11.")
+hdr(ws, 4, ["Code", "Product", "Spec", "Cash clients", "Wholesale", "Retail", "In current order", "USD cash"])
 r = 5
-for code, prod, spec, cash, whole, retail, inst, ino in M.PRICE_LIST:
+for code, prod, spec, cash, whole, retail, ino in M.PRICE_LIST:
     for col, v, fm in (("A", code, None), ("B", prod, None), ("C", spec, None), ("D", cash, "#,##0"),
-                       ("E", whole, "#,##0"), ("F", retail, "#,##0"), ("G", inst, None)):
+                       ("E", whole, "#,##0"), ("F", retail, "#,##0"), ("G", "Yes" if ino else "", None)):
         cell(ws, f"{col}{r}", v, F(9, col == "B"), R if fm else L, fmt=fm, border=True)
     cell(ws, f"H{r}", f"=D{r}/{M.FX}", F(9), R, fmt=USD0, border=True); r += 1
 widths(ws, {"A": 11, "B": 17, "C": 20, "D": 13, "E": 13, "F": 13, "G": 10, "H": 12})
@@ -267,7 +267,7 @@ widths(ws, {"A": 24, "B": 26, "C": 15, "D": 16, "E": 18, "F": 13, "G": 14, "H": 
 
 # ============================================================ 7. UNIT ECONOMICS
 ws = wb.create_sheet("Unit Economics")
-title(ws, "Per-Order Economics — Egypt (1,116 units, 3 containers)", "Ties 1:1 to the v11 Annual Plan. USD at FX 65.")
+title(ws, "Per-Order Economics — Egypt (1,116 units, 3 containers)", "New price list (Dec 2026) with v11 costs and order mix. USD at FX 65.")
 hdr(ws, 4, ["Line", "Per order (USD)", "Per unit (USD)", "% of net revenue"])
 O = M.ORD; unit = O["units"]
 lines = [("Revenue — cash clients (65% of units)", O["rev_cash"], 0), ("Revenue — wholesale (10%)", O["rev_wholesale"], 0),
@@ -313,7 +313,7 @@ widths(ws, {"A": 46, **{c: 14 for c in "BCDEFG"}})
 
 # ============================================================ 9. STAFF PLAN
 ws = wb.create_sheet("Staff Plan")
-title(ws, "Staffing Plan", "Per founder (Dec 2026). Core team from January 2027; 5th Settlement team from September 2027. Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance.")
+title(ws, "Staffing Plan", "Per founder (Dec 2026). Core team from January 2027; extra sales and office staff from September 2027. Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance.")
 hdr(ws, 4, ["Role", "Start", "Monthly gross", *[f"Y{i+1}" for i in range(5)]])
 r = 5; first = r
 for role, start, sal, hc in M.STAFF_PLAN:
@@ -371,7 +371,7 @@ for name, usd, mm in M.SETUP:
     cell(ws, f"C{r}", "Dec-26" if "lawyer" in name.lower() else M.month_label(mm), F(10), C, border=True); r += 1
 cell(ws, f"A{r}", "Total set-up", F(10, True, NAVY), L, border=True, fillc=BAND)
 cell(ws, f"B{r}", f"=SUM(B{s0}:B{r-1})", F(10, True, NAVY), R, fmt=USD, border=True, fillc=BAND); r += 2
-r = note_rows(ws, r, ["Yellow cells are inputs. Rents for the 5th Settlement showroom and the warehouse are estimates until the leases are signed; the small office is capped at EGP 25,000 (founder).",
+r = note_rows(ws, r, ["Yellow cells are inputs. The warehouse rent is an estimate until the lease is signed; no 5th Settlement showroom; the small office is capped at EGP 25,000 (founder).",
                       "V4 priced Cairo rents in USD (showroom USD 2,500, office USD 3,000, warehouse USD 3,000 a month), three to four times current EGP market rates; v11 EGP figures are used instead.",
                       "Delivery to clients (EGP 1,500 a unit) and installation are inside the per-order economics, not here."], width="K")
 widths(ws, {"A": 50, "B": 13, "C": 14, "D": 12, **{c: 11 for c in "EFGHI"}, "J": 40, "K": 14})
@@ -536,7 +536,7 @@ widths(ws, {"A": 60, **{c: 15 for c in "BCDEFGH"}})
 # ============================================================ 14. INVESTOR SHARES
 ws = wb.create_sheet("Investor Shares")
 title(ws, "The Investor's Share — new shares in NORCO Egypt",
-      f"The investor pays USD {M.BUDGET_A:,} in December 2026 for new shares. OjOMoney also receives new shares for its services. Shares after the investment: Nour Al Agha 65%, Mahmoud Sherif 7%, Mohamad Higazi 7%, OjOMoney 9%, investor 12%.")
+      f"The investor pays USD {M.BUDGET_A:,} in December 2026 for new shares. OjOMoney also receives new shares for its services. Shares after the investment: Nour Al Agha 55%, Mahmoud Sherif 5%, Mohamad Higazi 5%, OjOMoney 5%, investor 30%.")
 hdr(ws, 4, ["Item", "USD", "Note"]); ws.merge_cells("C4:H4")
 r = 5
 for a, v, n in [("New investment", M.BUDGET_A, "Paid December 2026; includes the EGP 1.9M capital increase"),
@@ -551,7 +551,7 @@ hdr(ws, r, ["Valuation method", "Company value before (USD)", "OjOMoney (own for
 mrow = {}
 for lab, pre, key in [("1. Cost basis — money already invested", f"=B{fnd_r}", "cost"),
                       ("2. Profit basis — 4 × Year-2 profit after tax", f"=ROUND(4*B{np_r},-4)", "earn"),
-                      ("3. Agreed offer — 12% for the investment", None, "rec")]:
+                      (f"3. Agreed offer — {M.SHARE_REC*100:.0f}% for the investment", None, "rec")]:
     mrow[key] = r
     cell(ws, f"A{r}", lab, F(10, key == "rec"), L, border=True, fillc=BAND if key == "rec" else None)
     cell(ws, f"B{r}", pre if pre else f"=B{inv_r}/{M.SHARE_REC}-B{inv_r}-B{ojo_r}", F(10, key == "rec"), R, fmt=USD, border=True)
@@ -562,7 +562,7 @@ for lab, pre, key in [("1. Cost basis — money already invested", f"=B{fnd_r}",
     cell(ws, f"G{r}", M.RET_A[key]["moic"], F(10), R, fmt=MULT, border=True); r += 1
 rec_row = mrow["rec"]
 r += 1
-cell(ws, f"A{r}", "Investor cash flows at the agreed 12%", F(10, True, NAVY), L); r += 1
+cell(ws, f"A{r}", f"Investor cash flows at the agreed {M.SHARE_REC*100:.0f}%", F(10, True, NAVY), L); r += 1
 hdr(ws, r, ["", "Dec 2026", *YL, ""]); r += 1
 cell(ws, f"A{r}", "Investor cash flow (share of profit paid + Year-5 sale)", F(10), L, border=True)
 for i, v in enumerate(M.RET_A["rec"]["cf"]):
@@ -584,7 +584,7 @@ cell(ws, f"C{r}", f"=SUM(C{first}:C{r-1})", F(10, True), R, fmt=PCT0, border=Tru
 r = note_rows(ws, r, ["Profit paid out: each year's project profit after tax is paid in May of the next year, keeping USD 250,000 in the bank.",
                       "Exit: the investor's share sold at 5 × Year-5 profit. Illustrative, for discussion; subject to the shareholders' agreement.",
                       "Today's split is as registered: Nour Al Agha 80%, Mahmoud Sherif 10%, Mohamad Higazi 10%.",
-                      "Shares after the investment are the founder's agreed whole numbers (17 Dec 2026); 12% for the investment implies the company value in method 3."])
+                      f"Shares after the investment are as agreed by the founder (18 Dec 2026); {M.SHARE_REC*100:.0f}% for the investment implies the company value in method 3."])
 widths(ws, {"A": 54, **{c: 16 for c in "BCDEFGH"}})
 
 
@@ -594,7 +594,7 @@ title(ws, "Sensitivity — Egypt prices and volumes (with the investment)", "All
 hdr(ws, 4, ["Egypt price change", "Egypt net profit Y2", "5-yr project profit", "Lowest cash", "", "", "", ""])
 r = 5
 for cut, e, g, lo in M.SENS_PRICE:
-    cell(ws, f"A{r}", f"−{cut*100:.0f}%" if cut else "v11 prices", F(10, True), C, border=True)
+    cell(ws, f"A{r}", f"−{cut*100:.0f}%" if cut else "Price list", F(10, True), C, border=True)
     for col, v in (("B", e), ("C", g), ("D", lo)): cell(ws, f"{col}{r}", round(v), F(10), R, fmt=USD, border=True)
     r += 1
 cell(ws, f"A{r+1}", f"Egypt stops making a profit at a price cut of about {M.BREAKEVEN_PRICE_CUT*100:.0f}%. The market check suggests prices may need to fall further — costs must come down too.", F(9, False, MUTED, True), L)
@@ -640,7 +640,7 @@ kpis = [
     ("Investment (Dec 2026)", f"${M.BUDGET_A/1e3:,.0f}K → {M.SHARE_REC*100:.0f}%"),
     ("Investor return", f"{M.RET_A['rec']['irr']*100:.0f}% IRR · {M.RET_A['rec']['moic']:.1f}×"),
     ("OjOMoney (services for shares)", f"{M.OJO_MODEL*100:.0f}% in cap table · formula {M.SH['rec']['ojo_raw']*100:.0f}%"),
-    ("Market check (batteries)", "1.6–2.2× market"),
+    ("Market check (batteries)", f"{M.MARKET_RANGE} market"),
 ]
 r = 4
 for i, (label, val) in enumerate(kpis):

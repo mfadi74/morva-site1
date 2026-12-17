@@ -23,23 +23,23 @@ and models (pre-operation investment, supplier credit, cash-flow layout).
 - Already invested by the founders **USD 434,231** = pre-op 14,517 + first shipment 347,637 (UAE price) + customs incl. VAT 26,000 + CRM 25,000 + Aug–Dec 2026 rent, manager salary and licences 21,077.
 - Capital increase EGP 100,000 → 2,000,000 by end Dec 2026 (+ EGP 665,000 lawyer & paperwork), paid by the investor.
 - Plan Jan 2027 – Dec 2031, Egypt only. Sales: 1 container every 2 months to Aug 2027, then 3 a quarter, +20% a year (containers sold 8.0, 14.4, 17.3, 20.7, 24.9).
-- Staff phased: core team from Jan 2027; 5th Settlement showroom, its staff and rent from Sep 2027; small office EGP 25,000 a month.
-- Revenue **$4.7M → $14.7M** a year (**$50.1M** over 5 years); net profit after tax **$12.3M**.
-- Funding need (lowest cash, no outside money): **USD 444,617** in Oct-27.
+- Staff phased: core team from Jan 2027; second sales executive, receptionist and second office boy from Sep 2027; no 5th Settlement showroom; small office EGP 25,000 a month.
+- New price list (18 Dec 2026): about 6.7% less revenue per order than v11. Revenue **$4.3M → $13.7M** a year (**$46.8M** over 5 years); net profit after tax **$9.9M**.
+- Funding need (lowest cash, no outside money): **USD 643,801** in Oct-27.
 
 ## The offer (shares only)
 
-- **Investor: USD 650,000 in December 2026 for 12%** of NORCO Egypt (implied company value before the investment USD 4,610,000; cost basis gives 52%, profit basis 7%); 43% IRR, 5.1×.
-- **OjOMoney:** registrations, sales contracts, B2B, B2C for new shares (no cash fees). Services valued at USD 160,224 from OjOMoney's own fee list (its formula gives 3%).
-- **Shares after the investment (agreed whole numbers):** Nour Al Agha 65%, Mahmoud Sherif 7%, Mohamad Higazi 7%, OjOMoney 9%, investor 12%. Registered today: 80 / 10 / 10.
-- Exports (Sudan, Algeria, Libya) are upside only: 5-year profit would be $19.0M.
+- **Investor: USD 900,000 in December 2026 for 30%** of NORCO Egypt (implied company value before the investment USD 1,950,000; cost basis gives 60%, profit basis 12%); 56% IRR, 7.3×.
+- **OjOMoney:** registrations, sales contracts, B2B, B2C for new shares (no cash fees). Services valued at USD 154,874 from OjOMoney's own fee list (its formula gives 7%).
+- **Shares after the investment (agreed 18 Dec 2026):** Nour Al Agha 55%, Mahmoud Sherif 5%, Mohamad Higazi 5%, OjOMoney 5%, investor 30%. Registered today: 80 / 10 / 10.
+- Exports (Sudan, Algeria, Libya) are upside only: 5-year profit would be $16.6M.
 
 ## Important finding — market prices
 
 Egypt prices collected online and on social media (Ultra Solar Egypt list 27 Nov 2026, Solar Market Egypt, Power
-Shop EG) show NORCO's v11 battery and 20 kW inverter prices at **about 1.6–2.2× comparable products** even after
-removing installation and delivery. The plan keeps v11 prices; Egypt profit reaches zero at a price cut of about
-18%. Cost and pricing actions are in Section 5.3 of the plan.
+Shop EG) show NORCO's battery and 20 kW inverter prices at **about 1.5–1.7× comparable products** even after
+removing installation and delivery. The plan uses the new price list (Dec 2026); Egypt profit reaches zero at a price cut of about
+12%. Cost and pricing actions are in Section 5.3 of the plan.
 
 ## Rebuilding
 

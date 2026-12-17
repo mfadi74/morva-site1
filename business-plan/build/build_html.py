@@ -122,8 +122,8 @@ BODY = f"""
           <p>${M.FOUNDERS_INVESTED:,.0f}: the first container of stock paid and cleared, NORCO's own CRM, the 6th October
           showroom and licences. That money counts in the company's value.</p></div>
         <div class="item"><div class="h"><b>Careful</b> start</div>
-          <p>One container sold every two months to August 2027, then three a quarter and +20% a year. The second
-          showroom and its team open only when sales step up.</p></div>
+          <p>One container sold every two months to August 2027, then three a quarter and +20% a year. Extra staff start only
+          when sales step up.</p></div>
         <div class="item"><div class="h"><b>Partner</b> paid in shares</div>
           <p>OjOMoney handles registrations, sales contracts, B2B and B2C set-up for shares, not cash fees.
           An in-house service team sells maintenance contracts.</p></div>
@@ -131,7 +131,7 @@ BODY = f"""
       <div class="tscroll"><table class="t"><tr><th>Already invested by the founders</th><th>USD</th></tr>{preop_rows}</table></div>
       <div class="figrid" style="margin-top:22px">
         <figure class="chart"><img alt="Revenue by channel" src="{CH['revenue_streams.png']}">
-          <figcaption>Egypt revenue by channel, on the founder's v11 prices.</figcaption></figure>
+          <figcaption>Egypt revenue by channel, at the new price list.</figcaption></figure>
         <figure class="chart"><img alt="Profit after tax" src="{CH['profit_trend.png']}">
           <figcaption>Project profit after tax: NORCO Egypt and NOR CO UAE's supply margin.</figcaption></figure>
       </div>
@@ -143,12 +143,12 @@ BODY = f"""
       <div class="eyebrow">Market check</div>
       <h2 class="sec">How NORCO's prices compare in Egypt</h2>
       <p class="sec-lead">Prices found online and on social media (Ultra Solar Egypt list of 27 Nov 2026, Solar Market Egypt,
-      Power Shop EG) show comparable batteries and 20 kW inverters at about half of NORCO's v11 price.</p>
+      Power Shop EG) show NORCO's batteries and 20 kW inverter at {M.MARKET_RANGE} the price of comparable products.</p>
       <div class="figrid">
         <figure class="chart full"><img alt="Market price comparison" src="{CH['market_prices.png']}">
           <figcaption>Market: box price. NORCO: cash-client price less EGP 14,000 for installation and delivery.</figcaption></figure>
       </div>
-      <div class="alert">The plan keeps the v11 prices. Egypt stays profitable with prices up to about
+      <div class="alert">The plan uses NORCO's new price list. Egypt stays profitable with prices up to about
       {M.BREAKEVEN_PRICE_CUT*100:.0f}% lower. Before scaling, NORCO will negotiate Vestwoods prices, review the UAE price layers on
       Egypt sales, use a planning exchange rate closer to the bank rate, and lead with multi-branch and project clients
       who value installation and service.</div>
@@ -178,7 +178,7 @@ BODY = f"""
       <div class="why two">
         <div class="offer">
           <div class="eyebrow">The investor</div><h3>${M.BUDGET_A/1e3:,.0f}K for {M.SHARE_REC*100:.0f}%</h3>
-          <p>The share depends on the company's value before the investment. NORCO offers 12%, between a value based on the money
+          <p>The share depends on the company's value before the investment. NORCO offers {M.SHARE_REC*100:.0f}%, between a value based on the money
           already invested and one based on four times Year-2 profit.</p>
           <ul><li>{RA['irr']*100:.0f}% a year (IRR), {RA['moic']:.1f}&times; over five years</li>
           <li>Share of profits paid each year, plus sale of the stake after Year 5</li></ul>
@@ -187,7 +187,7 @@ BODY = f"""
         <div class="offer b">
           <div class="eyebrow" style="color:var(--teal)">After the investment</div><h3>Who owns NORCO Egypt</h3>
           <p>OjOMoney receives {M.OJO_MODEL*100:.0f}% for its services, earned over five years. Its own formula values the
-          services at ${M.OJO_VALUE/1e3:,.0f}K. Shares after the investment are whole numbers agreed by the partners.</p>
+          services at ${M.OJO_VALUE/1e3:,.0f}K. Shares after the investment are as agreed by the partners.</p>
           <div class="tscroll"><table class="t"><tr><th>Shareholder</th><th>Share</th></tr>{cap_rows}</table></div>
         </div>
       </div>

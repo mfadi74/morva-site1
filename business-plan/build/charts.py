@@ -67,7 +67,7 @@ def chart_revenue():
     style(ax); ax.yaxis.set_major_formatter(musd); ax.set_ylim(0, max(PA["group_revenue"]) * 1.32)
     ax.yaxis.set_major_locator(MultipleLocator(3_000_000))
     title(ax, f"Revenue grows to {m(PA['group_revenue'][4])} by Year 5",
-          "USD, ex-VAT · Egypt only · v11 prices · 8 containers sold in 2027, then +20% a year")
+          "USD, ex-VAT · Egypt only · new price list · 8 containers sold in 2027, then +20% a year")
     ax.legend(loc="upper left", frameon=False, ncol=3, fontsize=9.5)
     save(fig, "revenue_streams.png")
 
@@ -105,8 +105,8 @@ def chart_waterfall():
     ax.set_xticks(range(len(steps))); ax.set_xticklabels([s[0] for s in steps], fontsize=10)
     style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M" if v else "0"))
     ax.set_ylim(0, O["net_revenue"] * 1.12); ax.yaxis.set_major_locator(MultipleLocator(500_000))
-    title(ax, "One Egypt order: $1.75M of sales, $362K of profit",
-          "USD per 1,116-unit order (3 containers) · ties to the founder's v11 Annual Plan · 20.8% before tax")
+    title(ax, f"One Egypt order: ${O['net_revenue']/1e6:.2f}M of sales, {m(O['egypt_np_pretax'])} of profit",
+          f"USD per 1,116-unit order (3 containers) · new price list, v11 costs · {O['egypt_np_pretax']/O['net_revenue']*100:.1f}% before tax")
     save(fig, "order_waterfall.png")
 
 # 4. Monthly cash, first 24 months ------------------------------------------------
@@ -158,7 +158,7 @@ def chart_market():
     style(ax, ygrid=False, xgrid=True)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"EGP {v/1000:.0f}K" if v else "0"))
     ax.set_xlim(0, 320000)
-    title(ax, "Market check: most NORCO prices are 1.6–2.2× comparable products",
+    title(ax, f"Market check: most NORCO prices are {M.MARKET_RANGE} comparable products",
           "EGP incl. VAT · market = Felicity, Dyness, MUST, Eastman, Solis, Hoymiles (Ultra Solar list 27 Nov 2026)")
     ax.legend(loc="upper right", frameon=False, fontsize=9)
     save(fig, "market_prices.png")
