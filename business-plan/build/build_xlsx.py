@@ -86,7 +86,7 @@ for a, b in [
 r += 1; cell(ws, f"A{r}", "Points to confirm", F(11, True, GOLD), L); r += 1
 r = note_rows(ws, r, [
     "Market check: NORCO's v11 battery and 20 kW inverter prices are about 1.6–2.2× comparable products sold in Egypt (see Market Prices). The plan keeps v11 prices; the Sensitivity sheet shows the effect of lower prices.",
-    f"OjOMoney: by its own formula the services are worth {M.SH['rec']['ojo_raw']*100:.1f}% at the suggested company value; 12–15% matches a company value of USD {M.OJO_PRE_FOR_12/1e6:.2f}M–{M.OJO_PRE_FOR_15/1e6:.2f}M. The cap table uses 12%.",
+    f"OjOMoney: by its own formula the services are worth {M.SH['rec']['ojo_raw']*100:.1f}% at the suggested company value; 12–15% matches a company value of USD {M.OJO_PRE_FOR_12/1e6:.2f}M–{M.OJO_PRE_FOR_15/1e6:.2f}M. The cap table uses {M.OJO_MODEL*100:.0f}% (founder's decision).",
     "Current partners' split (Nour Al Agha 76.5%, Mahmoud Sherif 11.8%, Mohamad Higazi 11.8%) is scaled from the earlier 65/10/10; confirm the registered shares.",
     "Rents for the warehouse and the 5th Settlement showroom are estimates until the leases are signed.",
     "Vestwoods credit (10% at order + 90% at 3 months from Month 13) is expected after a year of prepaid trading; Year 1 is fully prepaid.",
@@ -572,7 +572,7 @@ cf_row = r; r += 1
 cell(ws, f"A{r}", "IRR (live formula)", F(10, True, NAVY), L, border=True)
 cell(ws, f"B{r}", f"=IRR(B{cf_row}:G{cf_row})", F(10, True, TEAL), R, fmt=PCT, border=True); r += 2
 hdr(ws, r, ["Shareholder", "Today", "After OjOMoney & investor", "", "", "", "", ""]); r += 1
-cell(ws, f"A{r}", "OjOMoney share used in the cap table (founder's range 12–15%)", F(10), L, border=True)
+cell(ws, f"A{r}", "OjOMoney share used in the cap table (founder's decision)", F(10), L, border=True)
 cell(ws, f"B{r}", M.OJO_MODEL, F(10, True, "1F4E9E"), R, fmt=PCT0, border=True, fillc="FFF6E0"); ojo_in = r; r += 1; first = r
 for name, w in M.PARTNERS_NOW:
     cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", w, F(10), R, fmt=PCT, border=True)

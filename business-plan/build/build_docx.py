@@ -601,10 +601,10 @@ table(["Service", "Basis", "USD"],
       widths=[3.0, 2.6, 1.0], align_right_from=2, total_row=True, font_size=8.5)
 para(f"OjOMoney's own formula gives a share of V ÷ (company value + V), capped at 25% and earned 20% a year over five years. "
      f"At the suggested company value that is {P(SR['rec']['ojo_raw'])}; at the cost value it reaches the 25% cap. "
-     f"The 12–15% range the founders propose matches a company value of USD {K(M.OJO_PRE_FOR_15)} – {K(M.OJO_PRE_FOR_12)}.", space_after=6)
+     f"The 12–15% first discussed would match a company value of only USD {K(M.OJO_PRE_FOR_15)} – {K(M.OJO_PRE_FOR_12)}; the founders have set OjOMoney's share at {P0(M.OJO_MODEL)}.", space_after=6)
 bullet([("Recommendation: ", True), (f"offer {P0(M.OJO_MODEL)}, earned 20% a year against agreed targets — registrations "
         "completed, partnership contracts signed, the B2C process running — with buy-back of unearned shares if the "
-        "partnership ends early. The cap table in this plan uses 12%.", False)])
+        "partnership ends early. The cap table in this plan uses this share.", False)])
 add_chart("ownership.png", 6.0)
 
 # =====================================================================

@@ -464,7 +464,7 @@ SH = {"cost": shares(PRE_COST), "earn": shares(PRE_EARN), "rec": shares(PRE_REC)
 OJO_PRE_FOR_12 = OJO_VALUE / 0.12 - OJO_VALUE                  # company value at which OjOMoney's formula gives 12%
 OJO_PRE_FOR_15 = OJO_VALUE / 0.15 - OJO_VALUE
 SHARE_REC = SH["rec"]["inv"]
-OJO_MODEL = 0.12                                               # bottom of the founder's 12-15% range, used in the cap table
+OJO_MODEL = 0.10                                               # founder 17/12/2026: 10% in the cap table
 CAP_TABLE = [(n, w * (1 - OJO_MODEL) * (1 - SHARE_REC)) for n, w in [
     ("Nour Al Agha / founding partner", 65 / 85), ("Mahmoud Sherif", 10 / 85), ("Mohamad Higazi", 10 / 85)]] + [
     ("OjOMoney (services for shares, earned over 5 years)", OJO_MODEL * (1 - SHARE_REC)),

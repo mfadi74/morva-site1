@@ -30,7 +30,7 @@ and models (pre-operation investment, supplier credit, cash-flow layout).
 ## The offer (shares only)
 
 - **Investor: USD 650,000 in December 2026 for 12.8%** of NORCO Egypt at a suggested pre-money of USD 4,260,000 (midpoint of cost basis 434,231 and 4× Year-2 profit 8,080,000); 45% IRR, 5.4×.
-- **OjOMoney:** registrations, sales contracts, B2B, B2C for new shares (no cash fees). Services valued at USD 160,224 from OjOMoney's own fee list; its formula gives 3.6% at the suggested value. Cap table uses 12%.
+- **OjOMoney:** registrations, sales contracts, B2B, B2C for new shares (no cash fees). Services valued at USD 160,224 from OjOMoney's own fee list; its formula gives 3.6% at the suggested value. Cap table uses 10% (founder's decision, 17 Dec 2026).
 - Exports (Sudan, Algeria, Libya) are upside only: 5-year profit would be $19.0M.
 
 ## Important finding — market prices
