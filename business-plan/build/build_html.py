@@ -50,7 +50,7 @@ def tr(cells, cls=""):
     c = f' class="{cls}"' if cls else ""
     return f"<tr{c}>" + "".join(f"<td>{x}</td>" for x in cells) + "</tr>"
 pl_rows = "".join([
-    tr(["Containers sold", *[f"{v:.1f}" for v in PA["cont_sold"]]]),
+    tr(["Containers sold", *[f"{v:.0f}" for v in PA["cont_sold"]]]),
     tr(["Egypt revenue", *[k(v) for v in PA["net_revenue"]]]),
     tr(["After-sales service revenue", *[k(v) for v in PA["service_rev"]]]),
     tr(["Total revenue", *[k(v) for v in PA["group_revenue"]]], "tot"),
@@ -79,7 +79,7 @@ BODY = f"""
       </div>
       <h1>Battery storage for Egypt,<br>installed and serviced.</h1>
       <p class="lede">NORCO sells Vestwoods lithium batteries and inverters in Egypt, installed and delivered. Sales start at
-      one container every two months and grow to about {PA['cont_sold'][4]:.0f} containers a year, taking revenue from
+      one container every two months and grow to {PA['cont_sold'][4]:.0f} containers a year, taking revenue from
       <b style="color:#fff">${PA['group_revenue'][0]/1e6:.1f}M to ${PA['group_revenue'][4]/1e6:.1f}M a year</b> and earning
       <b style="color:#fff">${sum(PA['group_np'])/1e6:.1f}M after tax</b> over five years.</p>
       <div class="askbox">

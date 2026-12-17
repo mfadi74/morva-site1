@@ -474,14 +474,15 @@ doc.add_page_break()
 h1("8", "Sales Plan, Operations & Supplier Terms")
 h2("Sales and order plan")
 table(["", *YH], [
-    ["Containers sold", *[f"{v:.1f}" for v in PA["cont_sold"]]],
+    ["Containers sold", *[f"{v:.0f}" for v in PA["cont_sold"]]],
     ["Containers ordered", *[str(v) for v in PA["cont_ordered"]]],
     ["Units sold", *[K(v) for v in PA["units"]]],
 ], widths=W5, font_size=9)
 para("Founder's plan: one container sold every two months for the first eight months (January–August 2027), then three "
      "containers every three months, growing 20% a year with market needs and marketing. Orders are placed every three months "
-     "in whole containers; each arrives two months later and covers the next three months of sales. With supplier credit from "
-     "January 2027 the full October 2027 order fits within the USD 650,000 investment. Year-1 orders: "
+     "in whole containers; each arrives two months later and covers the next three months of sales. Sales are planned in whole "
+     "containers: " + ", ".join(f"{round(v)} in {2027 + i}" for i, v in enumerate(PA["cont_sold"])) + ", with each year's extra "
+     "containers in its later quarters (2028: 3, 3, 4 and 4 a quarter). Year-1 orders: "
      + ", ".join(f"{M.month_label(t)} {c}" for t, c in enumerate(PA['orders'][:12]) if c) + " containers.", space_after=6)
 table(["Step", "What happens", "Timing"], [
     ["1. Order", "NORCO Egypt orders from its supplier every 3 months (China cost + 30%)", "Month 0"],
@@ -563,7 +564,7 @@ h2("11.1 Profit per container")
 add_chart("order_waterfall.png", 6.0, "One container (372 units) at the new price list; costs from the founder's v17 cost model.")
 h2("11.2 Five-year profit and loss (with the investment)")
 pl = [
-    ["Egypt containers sold", *[f"{v:.1f}" for v in PA["cont_sold"]]],
+    ["Egypt containers sold", *[f"{v:.0f}" for v in PA["cont_sold"]]],
     ["Egypt net revenue", *[K(v) for v in PA["net_revenue"]]],
     ["Egypt gross contribution", *[K(v) for v in PA["gross_contrib"]]],
     ["After-sales service revenue", *[K(v) for v in PA["service_rev"]]],
@@ -707,7 +708,7 @@ table(["When", "Milestone"], [
     ["Jan – Mar 2027", "Sales from the first shipment; second order (2 containers) placed in January; installer programme and digital campaigns live"],
     ["Apr – Aug 2027", "One container sold every two months; first Raya and B.TECH branches; I LOCK dealer network"],
     ["Sep – Dec 2027", f"Extra sales staff start; sales step up to 3 containers a quarter; lowest cash point ({M.month_label(M.NEED_A_MONTH-1)}); supplier review terms agreed"],
-    ["2028", "About 14 containers sold (+20%); first profit paid to shareholders in May"],
+    ["2028", "14 containers sold (+20%); first profit paid to shareholders in May"],
     ["2029–2031", "+20% a year to about 25 containers in 2031; Alexandria point of sale from 2029"],
 ], widths=[1.5, 5.1], align_right_from=9, font_size=9)
 h2("Points to confirm")

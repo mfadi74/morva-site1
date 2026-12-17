@@ -164,11 +164,24 @@ RAYA_SHARE = 0.70                    # founder 18 Dec 2026: 70% of chain & showr
 CHAIN_CREDIT_LAG = 2                 # 60 days for the other chains and showrooms
 CREDIT_FROM = 0                      # founder 19 Dec 2026: NOR CO UAE supplies on 10% at order + 90% after 90 days from day one
 
+def egypt_year_containers(y):
+    """Whole containers sold in plan year y (0 = 2027). Founder 19 Dec 2026: round to whole containers."""
+    if y == 0:
+        return 8                                            # 1 every 2 months Jan-Aug, then 3 a quarter
+    return round(12 * (1 + GROWTH) ** min(y, 4))           # 14, 17, 21, 25; Year 6+ held at Year 5 (stock only)
+
+def quarter_split(n):
+    """Split n whole containers over 4 quarters, the extra ones in the later quarters (sales grow in the year)."""
+    base, extra = divmod(n, 4)
+    return [base + (1 if q >= 4 - extra else 0) for q in range(4)]
+
 def egypt_sales_plan(scale=1.0, months=72):
-    s = [0.5] * 8 + [1.0] * 4
+    s = [0.5] * 8 + [1.0] * 4                               # 2027: 8 containers
     y = 1
     while len(s) < months:
-        s += [(1 + GROWTH) ** min(y, 4)] * 12; y += 1   # Year 6+ held at the Year-5 rate (stock only)
+        for q in quarter_split(egypt_year_containers(y)):
+            s += [q / 3] * 3                                # each quarter's whole containers sold evenly over 3 months
+        y += 1
     s = s[:months]
     # Founder 18 Dec 2026 cut the October 2027 order by one container; restored 19 Dec 2026
     # (supplier credit covers the cash). OCT_CUT = 1 would take it out again.

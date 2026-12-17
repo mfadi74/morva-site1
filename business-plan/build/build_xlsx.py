@@ -204,7 +204,7 @@ widths(ws, {"A": 66, "B": 14, **{c: 11 for c in "CDEFGH"}})
 
 # ============================================================ 4b. SALES & ORDER PLAN
 ws = wb.create_sheet("Sales & Orders")
-title(ws, "Egypt Sales and Order Plan (containers)", "Founder: 1 container every 2 months for 8 months, then 3 every 3 months; +20% a year. Orders every 3 months, whole containers.")
+title(ws, "Egypt Sales and Order Plan (containers)", "Founder: 1 container every 2 months for 8 months, then 3 every 3 months; +20% a year rounded to whole containers (8, 14, 17, 21, 25). Orders every 3 months, whole containers.")
 hdr(ws, 4, ["Month", "Containers sold", "Containers ordered", "Stock at month end", "Units sold"])
 r = 5; stock = M.FIRST_CONT; orders = M.PA["orders"]
 for mth in range(24):
@@ -219,7 +219,7 @@ r += 1
 hdr(ws, r, ["Year", "Containers sold", "Containers ordered", "", "Units sold"]); r += 1
 for y in range(5):
     cell(ws, f"A{r}", M.YEAR_LABELS[y], F(10), L, border=True)
-    cell(ws, f"B{r}", round(M.PA["cont_sold"][y], 2), F(10), R, fmt="0.0", border=True)
+    cell(ws, f"B{r}", round(M.PA["cont_sold"][y]), F(10), R, fmt="0", border=True)
     cell(ws, f"C{r}", M.PA["cont_ordered"][y], F(10), R, fmt="0", border=True)
     cell(ws, f"E{r}", M.PA["units"][y], F(10), R, fmt="#,##0", border=True); r += 1
 r += 1
@@ -399,7 +399,7 @@ def put(r, key, label, vals=None, formula=None, fmt=USD, lvl=0, total=True):
     cell(ws, f"G{r}", f"=SUM(B{r}:F{r})" if total else None, F(10, lvl > 0, col), R, fmt=fmt, border=True, fillc=fc)
 r = 5
 cell(ws, f"A{r}", "NORCO EGYPT", F(10, True, GOLD), L); r += 1
-put(r, "cs", "Containers sold", PA["cont_sold"], fmt="0.0"); r += 1
+put(r, "cs", "Containers sold", PA["cont_sold"], fmt="0"); r += 1
 put(r, "u", "Units sold", PA["units"], fmt="#,##0"); r += 1
 put(r, "rc", "  Cash wholesale (chains & showrooms)", PA["rev_cash"]); r += 1
 put(r, "rw", "  Wholesale", PA["rev_wholesale"]); r += 1
