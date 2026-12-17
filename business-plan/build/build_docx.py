@@ -248,7 +248,7 @@ table(["Shareholder", "Today", f"After OjOMoney ({P0(M.OJO_MODEL)}) and the inve
       [[n, P(w), P(a)] for (n, w), (_, a) in zip(M.PARTNERS_NOW, M.CAP_TABLE)] +
       [["OjOMoney (services for shares)", "—", P(M.CAP_TABLE[3][1])], ["New investor", "—", P(M.CAP_TABLE[4][1])]],
       widths=[3.0, 1.2, 2.4], align_right_from=1, font_size=9.5)
-para("Today's split is scaled from the earlier 65 / 10 / 10 and must be confirmed against the commercial register. "
+para("Today's shares are as registered (80 / 10 / 10). "
      "OjOMoney and the investor both receive new shares, so every current partner is diluted equally.", 9, False, MUTED, italic=True)
 h2("Ready to trade")
 table(["Item", "Status"], [
@@ -638,7 +638,6 @@ table(["When", "Milestone"], [
 h2("Points to confirm")
 for n in [
     "Prices: the market check shows most v11 prices are 1.6–2.2× comparable products. Agree the pricing and cost actions in Section 5.3 before scaling.",
-    "Current partners' registered shares (the plan scales the earlier 65 / 10 / 10 to 76.5 / 11.8 / 11.8).",
     f"OjOMoney's share: {P0(M.OJO_MODEL)} in the cap table; its own formula gives {P(M.SH['rec']['ojo_raw'])} at the suggested value. Registrations are not priced by OjOMoney (EGP 250,000 estimate).",
     "Vestwoods credit from month 13 is expected, not yet signed.",
     "Rents for the warehouse and the 5th Settlement showroom are estimates until the leases are signed (Section 10.1).",

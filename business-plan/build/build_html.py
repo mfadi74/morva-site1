@@ -205,7 +205,7 @@ BODY = f"""
       <div class="eyebrow">The numbers</div>
       <h2 class="sec">Five-year plan</h2>
       <div class="tscroll"><table class="t"><tr><th>USD</th>{''.join(f'<th>{y}</th>' for y in M.YEARS)}</tr>{pl_rows}</table></div>
-      <p class="note">Points to confirm: prices vs market; current partners' registered shares; OjOMoney's final share;
+      <p class="note">Points to confirm: prices vs market; OjOMoney's agreement and targets;
       Vestwoods credit from month 13; rents until leases are signed; valuation subject to a shareholders' agreement.
       Exports to Sudan, Algeria and Libya are upside, not in these numbers.</p>
     </div>

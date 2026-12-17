@@ -87,7 +87,6 @@ r += 1; cell(ws, f"A{r}", "Points to confirm", F(11, True, GOLD), L); r += 1
 r = note_rows(ws, r, [
     "Market check: NORCO's v11 battery and 20 kW inverter prices are about 1.6–2.2× comparable products sold in Egypt (see Market Prices). The plan keeps v11 prices; the Sensitivity sheet shows the effect of lower prices.",
     f"OjOMoney: by its own formula the services are worth {M.SH['rec']['ojo_raw']*100:.1f}% at the suggested company value; 12–15% matches a company value of USD {M.OJO_PRE_FOR_12/1e6:.2f}M–{M.OJO_PRE_FOR_15/1e6:.2f}M. The cap table uses {M.OJO_MODEL*100:.0f}% (founder's decision).",
-    "Current partners' split (Nour Al Agha 76.5%, Mahmoud Sherif 11.8%, Mohamad Higazi 11.8%) is scaled from the earlier 65/10/10; confirm the registered shares.",
     "Rents for the warehouse and the 5th Settlement showroom are estimates until the leases are signed.",
     "Vestwoods credit (10% at order + 90% at 3 months from Month 13) is expected after a year of prepaid trading; Year 1 is fully prepaid.",
     "Maintenance contracts (EGP 4,000 a year; 20% of cash-client and 10% of retail systems) are assumptions to test with clients.",
@@ -586,7 +585,7 @@ cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(10, True), R, fmt=PCT0, border=Tru
 cell(ws, f"C{r}", f"=SUM(C{first}:C{r-1})", F(10, True), R, fmt=PCT0, border=True, fillc=BAND); r += 2
 r = note_rows(ws, r, ["Profit paid out: each year's project profit after tax is paid in May of the next year, keeping USD 250,000 in the bank.",
                       "Exit: the investor's share sold at 5 × Year-5 profit. Illustrative, for discussion; subject to the shareholders' agreement.",
-                      "Today's split is scaled from the earlier 65 / 10 / 10 — confirm the registered shares.",
+                      "Today's split is as registered: Nour Al Agha 80%, Mahmoud Sherif 10%, Mohamad Higazi 10%.",
                       "The investor's share is calculated on the company value including OjOMoney's services, so OjOMoney's share does not change the investor's percentage."])
 widths(ws, {"A": 54, **{c: 16 for c in "BCDEFGH"}})
 

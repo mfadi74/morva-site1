@@ -466,7 +466,7 @@ OJO_PRE_FOR_15 = OJO_VALUE / 0.15 - OJO_VALUE
 SHARE_REC = SH["rec"]["inv"]
 OJO_MODEL = 0.10                                               # founder 17/12/2026: 10% in the cap table
 CAP_TABLE = [(n, w * (1 - OJO_MODEL) * (1 - SHARE_REC)) for n, w in [
-    ("Nour Al Agha / founding partner", 65 / 85), ("Mahmoud Sherif", 10 / 85), ("Mohamad Higazi", 10 / 85)]] + [
+    ("Nour Al Agha / founding partner", 0.80), ("Mahmoud Sherif", 0.10), ("Mohamad Higazi", 0.10)]] + [
     ("OjOMoney (services for shares, earned over 5 years)", OJO_MODEL * (1 - SHARE_REC)),
     ("New investor", SHARE_REC)]
 TERMINAL_MULTIPLE = 5
@@ -479,10 +479,10 @@ def equity_returns(share, inv=BUDGET, P=P_):
     return dict(cf=cf, irr=irr(cf), moic=sum(cf[1:]) / inv, exit=exit_v, divs=sum(cf[1:]) - exit_v)
 RET = {k: equity_returns(v["inv"]) for k, v in SH.items()}
 
-PARTNERS_NOW = [  # current partners, proportions of the earlier split (65 / 10 / 10) — to confirm
-    ("Nour Al Agha / founding partner", 65 / 85),
-    ("Mahmoud Sherif", 10 / 85),
-    ("Mohamad Higazi", 10 / 85),
+PARTNERS_NOW = [  # registered shares (founder, 17 Dec 2026)
+    ("Nour Al Agha / founding partner", 0.80),
+    ("Mahmoud Sherif", 0.10),
+    ("Mohamad Higazi", 0.10),
 ]
 
 # aliases used by the build scripts
