@@ -72,21 +72,41 @@ ORD["aftersales"] = ORD_V11["aftersales"] * ORD["net_revenue"] / ORD_V11["net_re
 ORD["gross_contrib"] = ORD["net_revenue"] - ORD["landed_cogs"] - ORD["installation"] - ORD["delivery"] - ORD["aftersales"]
 ORD["egypt_np_pretax"] = ORD["gross_contrib"] - ORD["egypt_opex_2mo"]
 ORD["group_pretax"] = ORD["egypt_np_pretax"] + ORD["uae_markup"]
-PRICE_CHANGE = ORD["net_revenue"] / ORD_V11["net_revenue"] - 1
-CPO = CONTAINERS_PER_ORDER
-PC = {k: v / CPO for k, v in ORD.items()}             # per container
-
-# cash split of the landed cost (v11 Price Build): only CIF + Egypt import costs leave the group
-CIF_PC        = 784491 / CPO                          # Vestwoods FOB + freight & insurance
-IMPORT_PC     = 178231 / CPO                          # duty 8.77%, advance tax 1%, importer 2.5%, handling, UAE VAT 5%
-IMPORT_VAT_PC = 0.14 * (1005129 + 88180) / CPO        # recoverable; paid at clearance, offset as sold
-MARKUP_PC     = 120615.49 / CPO
-INV_ALLOW_PC  = 80410 / CPO                           # 10% investor allowance inside the UAE price
-UAE_RUN_PC    = 19612 / CPO                           # Haier line's 2.5% share of UAE running costs
+PRICE_CHANGE = sum(_order_revenue(NEW_PRICES_EGP)) / ORD_V11["net_revenue"] - 1
+# ---- Cost base from the founder's v17 pricing & cost model (17 Dec 2026), per container of 372 units.
+#      NORCO Egypt buys from its supplier NOR CO UAE at China cost (FOB, excluding shipping) x 1.30 and pays
+#      sea freight and Egypt import costs itself. Selling prices: the founder's December 2026 price list.
+V17 = dict(units=372.0, units_cash=241.8, units_wholesale=37.2, units_retail=93.0,
+           rev_cash=328712.28, rev_wholesale=54710.93, rev_retail=159480.43, net_revenue=542903.64,
+           fob=252197.0, freight=9300.0, landed=380073.73, installation=24230.77, delivery=6092.31,
+           aftersales=8143.55, opex_2mo=6807.69)
+CPO = 1                                               # figures below are per container
+FREIGHT_PO    = V17["freight"]
+FOB_PO        = V17["fob"]                            # China cost excluding shipping
+SUPPLY_MARGIN = 0.30
+SUPPLY_PRICE_PO = FOB_PO * (1 + SUPPLY_MARGIN)        # NOR CO UAE supply price to NORCO Egypt
+CUSTOMS_PO    = SUPPLY_PRICE_PO + FREIGHT_PO          # customs value
+LANDED_PO     = V17["landed"]                         # v17: + duty 9%, advance tax 1%, importer 2.5%, handling EGP 100,000
+IMPORT_PO     = LANDED_PO - CUSTOMS_PO
+IMPORT_VAT_PO = 0.14 * (CUSTOMS_PO + 0.09 * CUSTOMS_PO)   # recoverable import VAT
+ORD = {"units": V17["units"], "units_cash": V17["units_cash"], "units_wholesale": V17["units_wholesale"],
+       "units_retail": V17["units_retail"], "rev_cash": V17["rev_cash"], "rev_wholesale": V17["rev_wholesale"],
+       "rev_retail": V17["rev_retail"], "net_revenue": V17["net_revenue"], "landed_cogs": LANDED_PO,
+       "landed_value": LANDED_PO, "installation": V17["installation"], "delivery": V17["delivery"],
+       "aftersales": V17["aftersales"], "egypt_opex_2mo": V17["opex_2mo"], "uae_markup": 0.0}
+ORD["gross_contrib"] = ORD["net_revenue"] - ORD["landed_cogs"] - ORD["installation"] - ORD["delivery"] - ORD["aftersales"]
+ORD["egypt_np_pretax"] = ORD["gross_contrib"] - ORD["egypt_opex_2mo"]
+ORD["group_pretax"] = ORD["egypt_np_pretax"]
+assert abs(_order_revenue(NEW_PRICES_EGP)[0] / 3 - V17["rev_cash"]) < 1     # new price list ties to v17
+PC = dict(ORD)                                        # per container
+CIF_PC        = SUPPLY_PRICE_PO + FREIGHT_PO          # paid to the supplier and the shipping line
+IMPORT_PC     = IMPORT_PO
+IMPORT_VAT_PC = IMPORT_VAT_PO
+MARKUP_PC = INV_ALLOW_PC = UAE_RUN_PC = 0.0
 VAR_COST_PC   = PC["installation"] + PC["delivery"] + PC["aftersales"]
-CASH_OUT_PER_ORDER = 784491 + 178231
-LANDED_PER_ORDER = ORD["landed_value"]
-UAE_PRICE_FACTOR = 1.025 * 1.25                        # v11: UAE price = CIF x (1+2.5%) x (1+15%+10%)
+CASH_OUT_PER_ORDER = LANDED_PO
+LANDED_PER_ORDER = LANDED_PO
+CIF_V11_PO = 784491
 
 # ============================================================ FOUNDERS' INVESTED CAPITAL
 PRE_OP = [  # from Investor Model V4 'Pre-Op Investment' (already spent)
@@ -96,7 +116,6 @@ PRE_OP = [  # from Investor Model V4 'Pre-Op Investment' (already spent)
     ("Additional setup & equipment", "Jun 2026", "EGP 50,000", 1000, "Equipment"),
     ("Legal & licensing — Egypt company registration", "Jul 2025", "EGP 87,000", 1740, "Legal — Egypt"),
     ("Legal & licensing — import permits Egypt", "Jun 2026", "EGP 80,000", 1600, "Legal — Egypt"),
-    ("UAE business licence — NOR CO General Trading", "2025–2026", "AED 15,000", 4084, "Legal — UAE"),
     ("Showroom rent — pre-operations (2 months)", "Jun–Jul 2026", "EGP 20,000", 400, "Rent"),
     ("Sales representative — 2 months pre-launch", "Jun–Jul 2026", "2 × USD 500", 1000, "Salaries"),
     ("Pre-launch trading stock (bought & sold in showroom)", "Jun–Jul 2026", "EGP 31,948.50", 603, "Inventory"),
@@ -105,7 +124,8 @@ PRE_OP = [  # from Investor Model V4 'Pre-Op Investment' (already spent)
 ]
 PRE_OP_TOTAL = sum(r[3] for r in PRE_OP)                       # 14,517
 FIRST_ORDER_CIF = 259920                                       # CIF Egypt (PO NORCO-IC-2026-001)
-FIRST_ORDER_UAE_PRICE = 347637                                 # founder 17/12/2026: product cost paid (UAE price)
+FIRST_ORDER_FREIGHT = 9300                                     # one container, freight incl. insurance (v11)
+FIRST_ORDER_UAE_PRICE = round((FIRST_ORDER_CIF - FIRST_ORDER_FREIGHT) * (1 + SUPPLY_MARGIN))  # supply price: China cost x 1.30
 FIRST_ORDER_USD = FIRST_ORDER_UAE_PRICE
 FIRST_ORDER_CUSTOMS = 26000                                    # customs & handling incl. VAT (founder 17/12/2026)
 CRM_COST = 25000                                               # CRM developed by NOR CO UAE, owned by NORCO
@@ -116,12 +136,13 @@ SINCE_AUG = [  # founder 17/12/2026: spent Aug-Dec 2026, after the pre-operation
 ]
 FOUNDERS_CAPITAL = [
     ("Pre-operation costs (showroom, licences, branding — table above)", PRE_OP_TOTAL),
-    (f"First shipment — product cost at the UAE price (USD {FIRST_ORDER_CIF:,} CIF Egypt + UAE costs)", FIRST_ORDER_UAE_PRICE),
+    (f"First shipment — products at the supply price (China cost USD {FIRST_ORDER_CIF - FIRST_ORDER_FREIGHT:,} × 1.30)", FIRST_ORDER_UAE_PRICE),
+    ("First shipment — sea freight & insurance to Alexandria", FIRST_ORDER_FREIGHT),
     ("Customs & handling, first shipment (incl. VAT)", FIRST_ORDER_CUSTOMS),
-    ("CRM software — developed by NOR CO UAE, owned by NORCO", CRM_COST),
+    ("CRM software (owned by NORCO Egypt)", CRM_COST),
 ] + [(f"{n} ({o})", v) for n, o, v in SINCE_AUG]
 FOUNDERS_INVESTED = sum(v for _, v in FOUNDERS_CAPITAL)       # ~434,231
-FIRST_CONT = round(FIRST_ORDER_CIF / CIF_PC, 2)                # ~0.99 container in stock at launch
+FIRST_CONT = round(FIRST_ORDER_CIF / (CIF_V11_PO / 3), 2)                # ~0.99 container in stock at launch
 
 # Capital increase (required to import in NORCO Egypt's own name) — paid by the investor in December 2026
 CAPITAL_NOW_EGP, CAPITAL_NEW_EGP = 100000, 2000000
@@ -141,7 +162,7 @@ WHOLESALE_LAG = 2
 # Founder 18 Dec 2026: Raya pays cash on delivery; B.TECH, I LOCK-network and other showrooms on 60-day credit.
 RAYA_SHARE = 0.70                    # founder 18 Dec 2026: 70% of chain & showroom units through Raya (cash)
 CHAIN_CREDIT_LAG = 2                 # 60 days for the other chains and showrooms
-CREDIT_FROM = 12                     # from Month 13: 10% at PO + 90% at 3-month credit (V4)
+CREDIT_FROM = 0                      # founder 19 Dec 2026: NOR CO UAE supplies on 10% at order + 90% after 90 days from day one
 
 def egypt_sales_plan(scale=1.0, months=72):
     s = [0.5] * 8 + [1.0] * 4
@@ -213,22 +234,16 @@ CLEANER_FT_EGP = round(MIN_WAGE_2027 * (1 + SI) * 1.30 * 1.14, -2)
 CLEANER_OFFICE_EGP = 52 * 125
 CLEANING_EGP = CLEANER_FT_EGP + CLEANER_OFFICE_EGP
 # Monthly running costs (EGP): (item, EGP a month, start month index, source, V4 had)
-OPEX_LINES = [
-    ("Showroom rent — 6th October City", 10000, 0, "Lease Jun 2026 – Jun 2028 (confirmed)", "EGP 10,000"),
-    ("Warehouse rent (300–400 sqm)", 30000, 0, "v11 (to confirm when signed)", "USD 3,000"),
-    ("Small office (first period)", 25000, 0, "Founder: up to EGP 25,000 a month", "USD 3,000"),
-    ("Electricity & water (all sites)", 12000, 0, "v11 utilities; V4 USD 700", "USD 700"),
-    ("Internet & phones", 6000, 0, "V4 communication", "USD 400"),
-    ("Insurance — stock & premises", 6000, 0, "v11", "USD 200"),
-    ("External auditor & legal", 15000, 0, "v11 auditor EGP 10,000 + legal", "USD 1,000"),
-    ("Licences, ETA e-invoicing, bank charges, government fees", 6000, 0, "v11", "USD 600"),
-    ("Car & fuel (sales visits, transfers between sites)", 20000, 0, "V4 vehicles & fuel (unit delivery is in the price)", "USD 1,500"),
-    ("Travel & business entertainment (Egypt)", 25000, 0, "V4", "USD 800"),
-    ("Cleaning company (6th October showroom & warehouse full-time; office 3 half-days a week)", CLEANING_EGP, 0,
+OPEX_LINES = [  # v17 Opex sheet (17 Dec 2026) + the small office and cleaning company set by the founder
+    ("Showroom rent — 6th October City", 10000, 0, "v17 (confirmed lease)", "EGP 10,000"),
+    ("Warehouse rent (smaller or shared)", 15000, 0, "v17: budget limit 15,000", "USD 3,000"),
+    ("Small office", 25000, 0, "Founder: up to EGP 25,000 a month", "USD 3,000"),
+    ("Utilities, internet, phones (all sites)", 5000, 0, "v17", "USD 1,100"),
+    ("Insurance — stock & premises", 5000, 0, "v17", "USD 200"),
+    ("Admin, licences, ETA e-invoicing, bank charges", 5000, 0, "v17", "USD 600"),
+    ("Cleaning company (showroom & warehouse full-time; office 3 half-days a week)", CLEANING_EGP, 0,
      "Official minimum wage EGP 8,500 (Jan 2027) + insurance, company margin, 14% VAT", "—"),
-    ("Office supplies, software & miscellaneous", 10000, 0, "V4 miscellaneous", "USD 500"),
-    ("Alexandria point of sale — rent & running (from Year 3)", 30000, 24, "Earlier plan: Alexandria from Year 3", "—"),
-    ("Larger warehouse (from Year 5)", 20000, 48, "Volume growth", "—"),
+    ("Larger warehouse (from Year 3)", 15000, 24, "Volume growth (assumption)", "—"),
 ]
 def opex_month_egp(m):
     return sum(v for _, v, st, *_ in OPEX_LINES if m >= st)
@@ -457,7 +472,7 @@ _setup_main = sum(s[1] for s in SETUP if not _svc(s[0]))
 _setup_svc = sum(s[1] for s in SETUP if _svc(s[0]))
 USE_OF_FUNDS = [
     ["Lawyer & paperwork for the capital increase, registrations, deposits, warehouse and office set-up", _setup_main],
-    ["Working capital: stock ordered ahead of sales (Year 1 prepaid) and running costs until sales catch up",
+    ["Working capital: stock bought ahead of sales and running costs until sales catch up",
      round(NEED_RAW) - _setup_main - _setup_svc],
     ["Cushion above the lowest cash point", BUDGET - round(NEED_RAW)],
 ]
@@ -540,6 +555,21 @@ SENS_PRICE = _price_sens()
 SENS_VOLUME = _volume_sens()
 BREAKEVEN_PRICE_CUT = max(P_["egypt_ebt"][1], 0) / P_["net_revenue"][1]
 
+
+# ============================================================ MARKET SIZE & MARKET SHARE
+# Egypt battery market USD 727.96M in 2025, 18.4% a year to USD 4,341M by 2035 (Next Move Strategy Consulting, 2026).
+# Egypt solar capacity 3.59 GW (2025) -> 4.28 GW (2026) -> 10.28 GW (2031) (Mordor Intelligence via ResearchAndMarkets).
+# Egypt major home appliances USD 2.83B in 2026 (Mordor Intelligence) — the retail chains NORCO sells through.
+BATTERY_MKT_2025 = 727.96e6
+BATTERY_CAGR = 0.184
+STORAGE_SHARE = 0.15            # assumption: lithium storage for homes & businesses as a share of the battery market
+SOLAR_GW = {2025: 3.59, 2026: 4.28, 2031: 10.28}
+MARKET = []
+for _y in range(5):
+    tam = BATTERY_MKT_2025 * (1 + BATTERY_CAGR) ** (2 + _y)
+    sam = tam * STORAGE_SHARE
+    MARKET.append(dict(year=2027 + _y, tam=tam, sam=sam, norco=P_["net_revenue"][_y],
+                       share_sam=P_["net_revenue"][_y] / sam, share_tam=P_["net_revenue"][_y] / tam))
 
 # ============================================================ MARKET PRICE RESEARCH (Egypt, Nov–Dec 2026)
 MARKET_PRICES = [   # (class, product, capacity, EGP, seller, date)
@@ -631,7 +661,7 @@ BRAND = {
 # ============================================================ SELF-CHECK
 if __name__ == "__main__":
     assert abs(6 * ORD_V11["net_revenue"] - 10470749.67) < 2
-    assert abs((CIF_PC + IMPORT_PC + MARKUP_PC + INV_ALLOW_PC + UAE_RUN_PC) * 3 - ORD["landed_cogs"]) < 2
+    assert abs(CIF_PC + IMPORT_PC - ORD["landed_cogs"]) < 2
     k = lambda xs: [round(x / 1000) for x in xs]
     print("Founders invested:", FOUNDERS_INVESTED, [v for _, v in FOUNDERS_CAPITAL], "| first stock", FIRST_CONT)
     print("Sales Y:", [round(x, 1) for x in P_["cont_sold"]], "orders Y:", P_["cont_ordered"], "orders Y1:", P_["orders"][:12])

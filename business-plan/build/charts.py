@@ -75,14 +75,12 @@ def chart_revenue():
 def chart_profit():
     fig, ax = plt.subplots(figsize=(9, 4.6))
     ax.bar(YRS, PA["egypt_np"], color=B["navy"], width=0.62, label="NORCO Egypt", zorder=3, edgecolor="white")
-    ax.bar(YRS, PA["uae_np"], bottom=PA["egypt_np"], color=B["gold"], width=0.62,
-           label="NOR CO UAE (mark-up and allowance on Egypt supply)", zorder=3, edgecolor="white")
     for i, g in enumerate(PA["group_np"]):
         ax.text(i, g + 100_000, m(g), ha="center", va="bottom", fontsize=11, fontweight="bold")
-    style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.0f}M" if v else "0"))
-    ax.set_ylim(0, max(PA["group_np"]) * 1.2); ax.yaxis.set_major_locator(MultipleLocator(1_000_000))
+    style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M" if v else "0"))
+    ax.set_ylim(0, max(PA["group_np"]) * 1.2); ax.yaxis.set_major_locator(MultipleLocator(500_000))
     title(ax, f"Net profit after tax: {m(sum(PA['group_np']))} over five years",
-          "USD · with the investment · Egypt after 22.5% tax · UAE after 9% tax")
+          "USD · NORCO Egypt · after 22.5% corporate tax")
     ax.legend(loc="upper left", frameon=False, ncol=2, fontsize=9.5)
     save(fig, "profit_trend.png")
 
@@ -97,16 +95,16 @@ def chart_waterfall():
     for i, (lab, v, kind) in enumerate(steps):
         if kind == "total":
             ax.bar(i, v, color=B["navy"] if i == 0 else B["teal"], width=0.6, zorder=3); run = v
-            ax.text(i, v + 25_000, f"${v/1e6:.2f}M" if v > 950_000 else m(v), ha="center", fontsize=10.5, fontweight="bold")
+            ax.text(i, v + 8_000, m(v), ha="center", fontsize=10.5, fontweight="bold")
         else:
             ax.bar(i, -v, bottom=run + v, color=B["gold"], width=0.6, zorder=3)
-            ax.text(i, run + 25_000, "−" + (f"${-v/1e6:.2f}M" if -v > 950_000 else m(-v)), ha="center", fontsize=10, color=B["muted"])
+            ax.text(i, run + 8_000, "−" + m(-v), ha="center", fontsize=10, color=B["muted"])
             run += v
     ax.set_xticks(range(len(steps))); ax.set_xticklabels([s[0] for s in steps], fontsize=10)
-    style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e6:.1f}M" if v else "0"))
-    ax.set_ylim(0, O["net_revenue"] * 1.12); ax.yaxis.set_major_locator(MultipleLocator(500_000))
-    title(ax, f"One Egypt order: ${O['net_revenue']/1e6:.2f}M of sales, {m(O['egypt_np_pretax'])} of profit",
-          f"USD per 1,116-unit order (3 containers) · new price list, v11 costs · {O['egypt_np_pretax']/O['net_revenue']*100:.1f}% before tax")
+    style(ax); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1e3:.0f}K" if v else "0"))
+    ax.set_ylim(0, O["net_revenue"] * 1.15); ax.yaxis.set_major_locator(MultipleLocator(100_000))
+    title(ax, f"One container: {m(O['net_revenue'])} of sales, {m(O['egypt_np_pretax'])} of profit",
+          f"USD per 372-unit container · new price list, v17 costs · {O['egypt_np_pretax']/O['net_revenue']*100:.1f}% before tax")
     save(fig, "order_waterfall.png")
 
 # 4. Monthly cash, first 24 months ------------------------------------------------
@@ -124,7 +122,7 @@ def chart_cash():
     ax.set_xlim(1, n); ax.set_ylim(min(raw) * 1.6, max(M.SIM_A["cash"][:n] + raw) * 1.25)
     ax.yaxis.set_major_locator(MultipleLocator(1_000_000))
     title(ax, f"Funding need: about {m(M.NEED_A_RAW)} at the lowest point",
-          "Group cash by month · first shipment already paid by the founders · Year-1 orders prepaid · supplier credit from month 13")
+          "NORCO Egypt cash by month · first shipment already paid by the founders · supplier credit: 10% at order, 90% after 90 days")
     ax.legend(loc="upper left", frameon=False, fontsize=9.5)
     save(fig, "cash_curve.png")
 

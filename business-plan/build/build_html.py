@@ -53,10 +53,8 @@ pl_rows = "".join([
     tr(["Containers sold", *[f"{v:.1f}" for v in PA["cont_sold"]]]),
     tr(["Egypt revenue", *[k(v) for v in PA["net_revenue"]]]),
     tr(["After-sales service revenue", *[k(v) for v in PA["service_rev"]]]),
-    tr(["Project revenue", *[k(v) for v in PA["group_revenue"]]], "tot"),
-    tr(["NORCO Egypt net profit", *[k(v) for v in PA["egypt_np"]]]),
-    tr(["NOR CO UAE net profit (supply to Egypt)", *[k(v) for v in PA["uae_np"]]]),
-    tr(["Project net profit after tax", *[k(v) for v in PA["group_np"]]], "tot"),
+    tr(["Total revenue", *[k(v) for v in PA["group_revenue"]]], "tot"),
+    tr(["Net profit after tax", *[k(v) for v in PA["group_np"]]], "tot"),
     tr(["Cash at year end", *[k(M.SIM_A["cash"][12*y+11]) for y in range(5)]]),
 ])
 val_rows = "".join([
@@ -73,7 +71,7 @@ BODY = f"""
 
   <header class="hero">
     <div class="wrap">
-      <div class="brand">NORCO<small>EGYPT &nbsp;&middot;&nbsp; UAE</small></div>
+      <div class="brand">NORCO<small>EGYPT</small></div>
       <div class="tag" style="margin-top:22px">
         <span>Vestwoods (Haier Energy) battery storage</span>
         <span>Egypt &middot; 2027&ndash;2031</span>
@@ -133,7 +131,7 @@ BODY = f"""
         <figure class="chart"><img alt="Revenue by channel" src="{CH['revenue_streams.png']}">
           <figcaption>Egypt revenue by channel, at the new price list.</figcaption></figure>
         <figure class="chart"><img alt="Profit after tax" src="{CH['profit_trend.png']}">
-          <figcaption>Project profit after tax: NORCO Egypt and NOR CO UAE's supply margin.</figcaption></figure>
+          <figcaption>NORCO Egypt profit after 22.5% corporate tax.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -149,9 +147,8 @@ BODY = f"""
           <figcaption>Market: box price. NORCO: cash-client price less EGP 14,000 for installation and delivery.</figcaption></figure>
       </div>
       <div class="alert">The plan uses NORCO's new price list. Egypt stays profitable with prices up to about
-      {M.BREAKEVEN_PRICE_CUT*100:.0f}% lower. Before scaling, NORCO will negotiate Vestwoods prices, review the UAE price layers on
-      Egypt sales, use a planning exchange rate closer to the bank rate, and sell through chains with instalment offers
-      who value installation and service.</div>
+      {M.BREAKEVEN_PRICE_CUT*100:.0f}% lower. Before scaling, NORCO will ask for better factory prices, negotiate the 30% supply margin,
+      use a planning exchange rate closer to the bank rate, and sell through chains whose buyers value installation, service and instalments.</div>
     </div>
   </section>
 
@@ -206,8 +203,7 @@ BODY = f"""
       <h2 class="sec">Five-year plan</h2>
       <div class="tscroll"><table class="t"><tr><th>USD</th>{''.join(f'<th>{y}</th>' for y in M.YEARS)}</tr>{pl_rows}</table></div>
       <p class="note">Points to confirm: prices vs market; OjOMoney's agreement and targets;
-      Vestwoods credit from month 13; rents until leases are signed; valuation subject to a shareholders' agreement.
-      Exports to Sudan, Algeria and Libya are upside, not in these numbers.</p>
+      Vestwoods credit from month 13; rents until leases are signed; valuation subject to a shareholders' agreement.</p>
     </div>
   </section>
 
@@ -216,11 +212,11 @@ BODY = f"""
       <div class="eyebrow" style="color:var(--gold2)">Next step</div>
       <h2 class="serif">Agree the term sheet before the end of December 2026</h2>
       <p>The full business plan and the 20-sheet financial workbook are available on request.</p>
-      <p class="contact">Fadi Jannan &middot; Chairman &amp; CEO, NOR CO General Trading &nbsp;&middot;&nbsp; www.norcotrading.com</p>
+      <p class="contact">NORCO Egypt (Norco Trade and Export) &middot; 6th October City, Giza &nbsp;&middot;&nbsp; www.norcotrading.com</p>
     </div>
   </section>
 
-  <div class="foot">NORCO &middot; Haier Energy / Vestwoods Investment Proposal &middot; Version 10, December 2026 &middot; Strictly Private &amp; Confidential</div>
+  <div class="foot">NORCO &middot; Haier Energy / Vestwoods Investment Proposal &middot; Version 11, December 2026 &middot; NORCO Egypt only &middot; Strictly Private &amp; Confidential</div>
 </div>
 """
 
