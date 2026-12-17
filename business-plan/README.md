@@ -12,19 +12,20 @@ Raya/chain payment terms); OjOMoney's services contract and partnership scenario
 
 | File | What it is |
 |------|------------|
-| **NORCO_Vestwoods_Business_Plan.docx** | 28-page plan: one-page investor pitch, summary, ownership & capital increase, money already invested, market analysis with market size & share, Egypt price study, products & channels, marketing strategy (Raya, B.TECH, I LOCK, showrooms), sales plan & supplier terms, installation & after-sales contract, staffing & running costs, financial plan, the investment, investor share & OjOMoney, risks, roadmap. |
+| **NORCO_Vestwoods_Business_Plan.docx** | 28-page plan: one-page investor pitch, summary, ownership & capital increase, money already invested, market analysis with market size & share, Egypt price study, products & channels, marketing strategy (Raya, B.TECH, I LOCK, showrooms) with a Year-1 monthly budget, sales plan & supplier terms, installation & after-sales contract, staffing & running costs, financial plan, the investment, investor share & OjOMoney, risks, roadmap. |
 | **NORCO_Vestwoods_Investor_Model.xlsx** | 20 formula-driven sheets, incl. Invested Capital, Investment & Use of Funds, Sales & Orders, Price List, Market Prices, Unit Economics (per container), Market Size & Share, Staff Plan, Operating Costs, 5-Year P&L, Cash Flow Year 1, 5Y Cash Flow, After-Sales Service, OjOMoney, Investor Shares, Sensitivity, Marketing Plan. |
+| **NORCO_Egypt_Marketing_Plan_AR.docx** | Arabic marketing plan (right-to-left, 4 pages): strategy, target partners (Raya, B.TECH, I LOCK, electrical showrooms), partner offer, Year-1 calendar, budget by activity and by month, budget by year, KPIs. Built by `build/build_marketing_ar.py` from the same model. |
 | **NORCO_Vestwoods_Investor_Brief.html / .pdf** | Short visual brief (light/dark, phone-friendly; 4-page A4 PDF). |
 | **assets/** | Eight charts. |
 
 ## Headline numbers (with the investment)
 
-- Supply price: China cost excluding shipping × 1.30 (USD 327,856 a container) + freight USD 9,300 + Egypt import costs → landed USD 380,074 a container (v17). Supplier credit: 10% at order, 90% after 90 days from January 2027.
-- Already invested by the founders **USD 417,616**: pre-op 10,433; first shipment 325,806 at the supply price + 9,300 freight + 26,000 customs; CRM 25,000; Aug–Dec 2026 costs 21,077.
+- FOB cost (supplier price) USD 327,856 a container + freight USD 9,300 = CIF cost USD 337,156; + Egypt import costs → landed USD 380,074 a container (v17). Supplier credit: 10% at order, 90% after 90 days from January 2027.
+- Already invested by the founders **USD 491,616**: pre-op 10,433; first shipment 325,806 FOB + 9,300 freight (335,106 CIF) + 70,000 customs (incl. VAT) + 10,000 handling; other one-time costs 20,000; CRM 25,000; Aug–Dec 2026 costs 21,077.
 - Sales: 1 container every 2 months to Aug 2027, then 3 a quarter, +20% a year rounded to whole containers (containers sold 8, 14, 17, 21, 25). Raya (70% of chain sales) pays cash; others 60 days.
 - Staff: CEO USD 6,000, CFO USD 4,000, COO USD 2,500, sales executive EGP 25,000, accountant EGP 15,000. Fixed costs per v17 plus small office (EGP 25,000) and cleaning company (EGP 21,500.0).
 - Revenue **$4.3M → $13.8M** a year (**$46.7M** over 5 years); net profit after tax **$7.2M** (NORCO Egypt only).
-- Funding need (lowest cash, no outside money): **USD 105,090** in Apr-27; the USD 650,000 investment keeps cash above USD 544,910.
+- Funding need (lowest cash, no outside money): **USD 102,690** in Apr-27; the USD 650,000 investment keeps cash above USD 547,310.
 
 ## Market size and share
 

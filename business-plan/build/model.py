@@ -6,8 +6,8 @@ Built on the founder's information, in this order of precedence:
   1. v11 pricing & cost model (01/12/2026, FX 65): Egypt prices, landed cost build, channel mix,
      running costs, 10% investor allowance inside the UAE price.
   2. Founder interview (17 Dec 2026):
-     - already invested: pre-op USD 14,517; first shipment USD 347,637 (UAE price) + USD 26,000 customs
-       incl. VAT; CRM USD 25,000 (NOR CO UAE, owned by NORCO); Aug-Dec 2026 rent EGP 50,000, manager
+     - already invested: pre-op USD 14,517; first shipment at the supply price + freight; first-shipment customs
+       USD 70,000 incl. VAT and handling USD 10,000; other one-time costs USD 20,000 (founder 20 Dec 2026); CRM USD 25,000 (NOR CO UAE, owned by NORCO); Aug-Dec 2026 rent EGP 50,000, manager
        salary 5 x USD 4,000, licence registrations EGP 20,000.
      - capital increase EGP 100,000 -> 2,000,000 by end Dec 2026 + EGP 665,000 lawyer & paperwork,
        paid by the investor in December 2026.
@@ -127,7 +127,9 @@ FIRST_ORDER_CIF = 259920                                       # CIF Egypt (PO N
 FIRST_ORDER_FREIGHT = 9300                                     # one container, freight incl. insurance (v11)
 FIRST_ORDER_UAE_PRICE = round((FIRST_ORDER_CIF - FIRST_ORDER_FREIGHT) * (1 + SUPPLY_MARGIN))  # supply price: China cost x 1.30
 FIRST_ORDER_USD = FIRST_ORDER_UAE_PRICE
-FIRST_ORDER_CUSTOMS = 26000                                    # customs & handling incl. VAT (founder 17/12/2026)
+FIRST_ORDER_CUSTOMS = 70000                                    # customs incl. VAT, first shipment (founder 20/12/2026; was 26,000)
+FIRST_ORDER_HANDLING = 10000                                   # clearance & handling, first shipment (founder 20/12/2026)
+OTHER_ONE_TIME_PAID = 20000                                    # other one-time costs already paid (founder 20/12/2026)
 CRM_COST = 25000                                               # CRM developed by NOR CO UAE, owned by NORCO
 SINCE_AUG = [  # founder 17/12/2026: spent Aug-Dec 2026, after the pre-operation table
     ("Showroom rent, Aug–Dec 2026", "EGP 50,000", round(50000 / FX)),
@@ -136,12 +138,14 @@ SINCE_AUG = [  # founder 17/12/2026: spent Aug-Dec 2026, after the pre-operation
 ]
 FOUNDERS_CAPITAL = [
     ("Pre-operation costs (showroom, licences, branding — table above)", PRE_OP_TOTAL),
-    (f"First shipment — products at the supply price (China cost USD {FIRST_ORDER_CIF - FIRST_ORDER_FREIGHT:,} × 1.30)", FIRST_ORDER_UAE_PRICE),
-    ("First shipment — sea freight & insurance to Alexandria", FIRST_ORDER_FREIGHT),
-    ("Customs & handling, first shipment (incl. VAT)", FIRST_ORDER_CUSTOMS),
+    ("First shipment — FOB cost (supplier price)", FIRST_ORDER_UAE_PRICE),
+    ("First shipment — sea freight & insurance to Alexandria (FOB to CIF)", FIRST_ORDER_FREIGHT),
+    ("First shipment — customs (incl. VAT)", FIRST_ORDER_CUSTOMS),
+    ("First shipment — clearance & handling", FIRST_ORDER_HANDLING),
+    ("Other one-time costs already paid", OTHER_ONE_TIME_PAID),
     ("CRM software (owned by NORCO Egypt)", CRM_COST),
 ] + [(f"{n} ({o})", v) for n, o, v in SINCE_AUG]
-FOUNDERS_INVESTED = sum(v for _, v in FOUNDERS_CAPITAL)       # ~434,231
+FOUNDERS_INVESTED = sum(v for _, v in FOUNDERS_CAPITAL)       # 491,616
 FIRST_CONT = round(FIRST_ORDER_CIF / (CIF_V11_PO / 3), 2)                # ~0.99 container in stock at launch
 
 # Capital increase (required to import in NORCO Egypt's own name) — paid by the investor in December 2026
@@ -305,6 +309,28 @@ MARKETING_Y1 = [   # Year-1 marketing budget (USD) — channel plan: retail chai
     ("I LOCK dealer-network launch: dealer meetings and sample kits", 3400),
 ]
 assert sum(v for _, v in MARKETING_Y1) == MARKETING[0]
+# Year-1 monthly marketing budget (USD), Jan-Dec 2027, by activity in MARKETING_Y1 order — timed to the Year-1 calendar:
+# I LOCK launch Jan-Mar, first Raya / B.TECH displays from March, summer power-cut campaign May-Aug,
+# roll-out with 3 containers a quarter in Sep-Oct, Cairo exhibition in October.
+MARKETING_SHORT = ["Displays & demo units", "Co-op ads with partners", "Digital ads", "Staff training & incentives",
+                   "Point-of-sale material", "Exhibition", "I LOCK dealer launch"]
+MARKETING_MONTHLY_Y1 = [
+    [0, 0, 2500, 2500, 2000, 1500, 1000, 1000, 4000, 3500, 1000, 1000],   # displays & demo units
+    [0, 0, 500, 1000, 1500, 1500, 1500, 1000, 1000, 1000, 500, 500],      # co-op advertising
+    [800] * 12,                                                         # digital ads
+    [0, 0, 1000, 1000, 500, 500, 500, 500, 1500, 1500, 500, 500],         # training & incentives
+    [0, 1500, 1000, 500, 500, 0, 0, 0, 1000, 500, 0, 0],                  # point-of-sale material
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 4000, 0, 0],                              # exhibition
+    [400, 1500, 1000, 0, 500, 0, 0, 0, 0, 0, 0, 0],                       # I LOCK dealer launch
+]
+for (_n, _v), _row in zip(MARKETING_Y1, MARKETING_MONTHLY_Y1):
+    assert sum(_row) == _v and len(_row) == 12, _n
+MARKETING_MONTH_TOTAL_Y1 = [sum(r[m] for r in MARKETING_MONTHLY_Y1) for m in range(12)]
+assert sum(MARKETING_MONTH_TOTAL_Y1) == MARKETING[0]
+
+def marketing_month(m):
+    """Marketing spend in plan month m (0 = Jan 2027): Year 1 by the monthly plan, later years spread evenly."""
+    return MARKETING_MONTH_TOTAL_Y1[m] if m < 12 else MARKETING[min(m // 12, 4)] / 12
 MARKETING_KPI = [  # KPI, month 3, month 6, month 12
     ("Retail chains signed (Raya, B.TECH, others)", "1", "2", "4"),
     ("Partner branches with a NORCO display", "5", "20", "50"),
@@ -368,7 +394,7 @@ def simulate(exports=False, service=True, funding=None, dividends=True, sales=No
     for m in range(months):
         y = m // 12
         f["opex_core"][m] -= core_opex_m(m)
-        f["opex_marketing"][m] -= MARKETING[y] / 12
+        f["opex_marketing"][m] -= marketing_month(m)
         if exports: f["opex_export"][m] -= EXPORT_DESK[y] / 12
     # ---- Set-up & later capex
     capex_y = [0.0] * 5; spare = 0.0; expensed = 0.0

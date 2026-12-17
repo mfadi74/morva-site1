@@ -98,7 +98,7 @@ BODY = f"""
         <div>
           <div class="lbl">Already invested</div>
           <div class="big num">${M.FOUNDERS_INVESTED/1e3:,.0f}K</div>
-          <div class="sub">first shipment, customs, CRM, showroom, licences</div>
+          <div class="sub">first shipment, customs &amp; handling, CRM, showroom, licences, other costs</div>
         </div>
       </div>
     </div>
@@ -147,7 +147,7 @@ BODY = f"""
           <figcaption>Market: box price. NORCO: cash-client price less EGP 14,000 for installation and delivery.</figcaption></figure>
       </div>
       <div class="alert">The plan uses NORCO's new price list. Egypt stays profitable with prices up to about
-      {M.BREAKEVEN_PRICE_CUT*100:.0f}% lower. Before scaling, NORCO will ask for better factory prices, negotiate the 30% supply margin,
+      {M.BREAKEVEN_PRICE_CUT*100:.0f}% lower. Before scaling, NORCO will ask for better factory prices, negotiate the FOB price,
       use a planning exchange rate closer to the bank rate, and sell through chains whose buyers value installation, service and instalments.</div>
     </div>
   </section>

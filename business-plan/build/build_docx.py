@@ -225,12 +225,12 @@ doc.add_page_break()
 # =====================================================================
 h1("1", "Executive Summary")
 para("NORCO imports Vestwoods (Haier Energy) lithium batteries, hybrid inverters and all-in-one power units. "
-     "NORCO Egypt (Norco Trade and Export) buys them from its supplier at China cost plus 30% and sells them "
+     "NORCO Egypt (Norco Trade and Export) buys them from its supplier at an agreed FOB price and sells them "
      "installed and delivered, mainly through retail chains and electrical showrooms (Raya, B.TECH, the I LOCK dealer network), and to dealers and its own showroom. The plan covers Egypt "
      "from January 2027 to December 2031. The investment is in NORCO Egypt only.", space_after=6)
 para(f"The founders have already put USD {K(M.FOUNDERS_INVESTED)} into the business: the first shipment (USD "
-     f"{K(M.FIRST_ORDER_UAE_PRICE)} at the supply price, USD {K(M.FIRST_ORDER_FREIGHT)} freight and USD {K(M.FIRST_ORDER_CUSTOMS)} customs), the CRM (USD {K(M.CRM_COST)}), the "
-     f"6th October showroom, licences and the costs of August–December 2026. A month-by-month cash plan shows the "
+     f"{K(M.FIRST_ORDER_UAE_PRICE)} FOB plus USD {K(M.FIRST_ORDER_FREIGHT)} freight, USD {K(M.FIRST_ORDER_UAE_PRICE + M.FIRST_ORDER_FREIGHT)} CIF; USD {K(M.FIRST_ORDER_CUSTOMS)} customs and USD {K(M.FIRST_ORDER_HANDLING)} handling), the CRM (USD {K(M.CRM_COST)}), the "
+     f"6th October showroom, licences, other one-time costs (USD {K(M.OTHER_ONE_TIME_PAID)}) and the costs of August–December 2026. A month-by-month cash plan shows the "
      f"business needs about USD {K(M.NEED_A_RAW)} of outside money at its lowest point ({M.month_label(M.NEED_A_MONTH-1).replace('-27', ' 2027')}). "
      f"NORCO asks for USD {K(M.BUDGET_A)} in December 2026, for new shares. It covers that need with a cushion of "
      f"USD {K(M.BUDGET_A - M.NEED_A_RAW)}, and it pays in the capital increase to EGP {M.CAPITAL_NEW_EGP:,} that NORCO Egypt needs to import in its own name.", space_after=8)
@@ -284,7 +284,7 @@ para("Today's shares are as registered (80 / 10 / 10). "
 h2("Ready to trade")
 table(["Item", "Status"], [
     ["Showroom — 6th October City", "Renovated, furnished and trading; lease June 2026 – June 2028 at EGP 10,000 a month"],
-    ["First shipment", f"Paid and cleared: USD {K(M.FIRST_ORDER_UAE_PRICE)} of product at the supply price, USD {K(M.FIRST_ORDER_FREIGHT)} freight and USD {K(M.FIRST_ORDER_CUSTOMS)} customs; about one container of stock"],
+    ["First shipment", f"Paid and cleared: USD {K(M.FIRST_ORDER_UAE_PRICE)} FOB plus USD {K(M.FIRST_ORDER_FREIGHT)} freight (USD {K(M.FIRST_ORDER_UAE_PRICE + M.FIRST_ORDER_FREIGHT)} CIF), USD {K(M.FIRST_ORDER_CUSTOMS)} customs and USD {K(M.FIRST_ORDER_HANDLING)} handling; about one container of stock"],
     ["CRM", "Full CRM software, owned by NORCO Egypt"],
     ["Legal", "Egypt company registered and licences in place; capital increase and import registration by end December 2026"],
     ["Office — 5th Settlement", "Small office for management and admin, up to EGP 25,000 a month"],
@@ -308,8 +308,8 @@ table(["Already invested compared with the investment needed", "USD"], [
     ["Total money behind the plan", K(M.FOUNDERS_INVESTED + M.BUDGET_A)],
     ["Founders' part of the total", P0(M.FOUNDERS_INVESTED / (M.FOUNDERS_INVESTED + M.BUDGET_A))],
 ], widths=[5.2, 1.4], total_row=False, font_size=9)
-para("The first shipment is counted at the supply price (China cost excluding shipping × 1.30) plus freight, as for every "
-     "later order. Customs of USD 26,000 include VAT.", 9, False, MUTED, italic=True)
+para("The first shipment is counted at its FOB cost (the supplier's price) plus sea freight, which gives its CIF cost, as for every "
+     f"later order. Customs of USD {K(M.FIRST_ORDER_CUSTOMS)} include VAT; clearance and handling were USD {K(M.FIRST_ORDER_HANDLING)}.", 9, False, MUTED, italic=True)
 
 # =====================================================================
 # 4. MARKET ANALYSIS
@@ -376,7 +376,7 @@ para(f"NORCO's landed cost for the 5.12 kWh battery is USD 1,122 "
 h2("5.3 Actions before scaling")
 for b in [
     "Ask the supplier to negotiate Vestwoods factory prices against Felicity and Dyness, starting with the 5 kWh and 10 kWh batteries.",
-    f"Negotiate the supply margin (China cost + 30%) as volumes grow; each 5 points less adds about USD {K(M.FOB_PO*0.05)} of profit a container.",
+    f"Negotiate the FOB price as volumes grow; each 5% off the FOB price adds about USD {K(M.SUPPLY_PRICE_PO*0.05)} of profit a container.",
     "Price in EGP at a planning rate closer to the bank rate (about 54 in November 2026) plus a smaller buffer than 65.",
     "Lead with chains, showrooms and projects, where installation, service and one supplier matter more than box price.",
     "Test real prices in Year 1: track win/loss against Felicity, Dyness and MUST quotes for every lead.",
@@ -458,7 +458,22 @@ table(["When", "Activity"], [
 h2("7.6 Budget and targets")
 table(["Year-1 activity", "USD"], [[a, K(v)] for a, v in M.MARKETING_Y1] + [["Total Year 1", K(M.MARKETING[0])]],
       widths=[5.4, 1.2], total_row=True, font_size=8.5)
+para("Year-1 budget by month (USD). Spending follows the calendar in 7.5: the I LOCK launch in January–March, the first "
+     "Raya and B.TECH displays from March, the summer power-cut campaign in May–August, the roll-out in September–October "
+     "and the Cairo exhibition in October.", 9.5, space_after=4)
+_mh = ["Displays", "Co-op ads", "Digital", "Training", "POS", "Exhibition", "I LOCK"]
+_mrows = []
+for _m in range(12):
+    _mrows.append([M.month_label(_m), *[K(r_[_m]) if r_[_m] else "–" for r_ in M.MARKETING_MONTHLY_Y1], K(M.MARKETING_MONTH_TOTAL_Y1[_m])])
+_mrows.append(["Total 2027", *[K(sum(r_)) for r_ in M.MARKETING_MONTHLY_Y1], K(M.MARKETING[0])])
+table(["Month", *_mh, "Total"], _mrows, widths=[0.75, 0.72, 0.72, 0.62, 0.68, 0.6, 0.78, 0.6, 0.7],
+      total_row=True, font_size=8)
+para("Years 2–5: the budget is spread evenly by month, " + ", ".join(
+     f"USD {K(M.MARKETING[y] / 12)} a month in {2027 + y}" for y in range(1, 5))
+     + ", using the same mix of activities as 2027; each year's exhibition and summer campaign are planned in the same months.",
+     9.5, space_after=4)
 table(["", *YH], [["Marketing budget (USD)", *[K(v) for v in M.MARKETING]],
+                  ["Average a month (USD)", *[K(v / 12) for v in M.MARKETING]],
                   ["% of revenue", *[P(M.MARKETING[i] / PA["group_revenue"][i]) for i in range(5)]]],
       widths=W5, font_size=9)
 table(["KPI", "Month 3", "Month 6", "Month 12"], [list(r_) for r_ in M.MARKETING_KPI],
@@ -485,7 +500,7 @@ para("Founder's plan: one container sold every two months for the first eight mo
      "containers in its later quarters (2028: 3, 3, 4 and 4 a quarter). Year-1 orders: "
      + ", ".join(f"{M.month_label(t)} {c}" for t, c in enumerate(PA['orders'][:12]) if c) + " containers.", space_after=6)
 table(["Step", "What happens", "Timing"], [
-    ["1. Order", "NORCO Egypt orders from its supplier every 3 months (China cost + 30%)", "Month 0"],
+    ["1. Order", "NORCO Egypt orders from its supplier every 3 months at the FOB price", "Month 0"],
     ["2. Shipping", "China to Alexandria; USD 9,300 freight per container", "Months 0–2"],
     ["3. Customs", "Duty 8.77%, advance tax 1%, importer's commission 2.5%, handling EGP 100,000 per container", "Month 2"],
     ["4. Sales", "Sold through chains, showrooms and dealers; installed and delivered by the service partner", "Months 2–5"],
@@ -497,7 +512,8 @@ table(["Period", "Terms", "Effect on cash"], [
     ["Freight and Egypt import costs", "Paid when the goods ship and clear customs", "Included in the cash plan"],
 ], widths=[1.3, 2.8, 2.5], align_right_from=9, font_size=9)
 para(f"Of each container's USD {K(M.LANDED_PER_ORDER)} landed cost, USD {K(M.CASH_OUT_PER_ORDER)} leaves NORCO "
-     f"(supply price USD {K(M.SUPPLY_PRICE_PO)}, freight USD {K(M.FREIGHT_PO)} and Egypt import costs USD {K(M.IMPORT_PO)}).", space_after=6)
+     f"(FOB cost USD {K(M.SUPPLY_PRICE_PO)} plus freight USD {K(M.FREIGHT_PO)} gives a CIF cost of USD {K(M.SUPPLY_PRICE_PO + M.FREIGHT_PO)}; "
+     f"Egypt import costs add USD {K(M.IMPORT_PO)}).", space_after=6)
 
 # =====================================================================
 # 9. AFTER-SALES
@@ -584,7 +600,7 @@ def cf_rows(months):
     def s(cats, m): return sum(FA[c][m] for c in cats)
     groups = [("Egypt collections (incl. VAT recovered, service)", ["col_egypt", "vat_recovered", "service_rev"]),
               ("Investor capital (paid Dec 2026)", ["investor_in"]),
-              ("Supplier (China cost + 30%) & freight", ["pay_supplier"]), ("Egypt import costs & VAT", ["pay_import"]),
+              ("Supplier: FOB cost & freight (CIF)", ["pay_supplier"]), ("Egypt import costs & VAT", ["pay_import"]),
               ("Installation, delivery, provision", ["pay_variable"]),
               ("Running costs (staff, premises, marketing, service)", ["opex_core", "opex_marketing", "opex_service"]),
               ("Set-up & equipment", ["capex"])]
@@ -600,7 +616,7 @@ def ys(cats, y): return sum(sum(FA[c][y*12:(y+1)*12]) for c in cats)
 cf5 = [
     ("Egypt collections (incl. VAT recovered, service)", ["col_egypt", "vat_recovered", "service_rev"]),
     ("Investor capital (paid Dec 2026)", ["investor_in"]),
-    ("Supplier (China cost + 30%) & freight", ["pay_supplier"]), ("Egypt import costs & VAT", ["pay_import"]),
+    ("Supplier: FOB cost & freight (CIF)", ["pay_supplier"]), ("Egypt import costs & VAT", ["pay_import"]),
     ("Installation, delivery, provision", ["pay_variable"]),
     ("Running costs", ["opex_core", "opex_marketing", "opex_service"]),
     ("Set-up & equipment", ["capex"]), ("Corporate taxes (prior year)", ["tax"]),
@@ -687,7 +703,7 @@ add_chart("ownership.png", 6.0)
 # =====================================================================
 h1("14", "Risks and How They Are Managed")
 table(["Risk", "Impact", "How it is managed"], [
-    ["Prices above the market (Section 5)", "High", f"Sell through chains with instalments; negotiate the supply price; Egypt still profitable with prices up to ~{P0(M.BREAKEVEN_PRICE_CUT)} lower"],
+    ["Prices above the market (Section 5)", "High", f"Sell through chains with instalments; negotiate the FOB price; Egypt still profitable with prices up to ~{P0(M.BREAKEVEN_PRICE_CUT)} lower"],
     ["Egyptian pound weakens", "High", "Planning rate 65 vs bank ~54; prices reviewed with each order"],
     ["Supplier credit not given", "High", "Plan assumes 10% at order + 90% at 90 days from day one; without it the need rises to about USD 1.1M. Sign the supply agreement before investing"],
     ["Retail chains ask for credit or sale-or-return", "High", f"Raya ({P0(M.RAYA_SHARE)} of chain sales) pays cash; others 60 days, as planned; longer terms only within the cash plan; start with pilots"],
@@ -715,7 +731,7 @@ h2("Points to confirm")
 for n in [
     f"Prices: the market check shows most NORCO prices are still {M.MARKET_RANGE} comparable products. Agree the pricing and cost actions in Section 5.3 before scaling.",
     f"OjOMoney's share: {P0(M.OJO_MODEL)} in the cap table; its own formula gives {P0(M.SH['rec']['ojo_raw'])} at the agreed value. Registrations are not priced by OjOMoney (EGP 250,000 estimate).",
-    "Supply agreement: price = China cost excluding shipping × 1.30; 10% at order and 90% after 90 days from January 2027 — to be signed.",
+    f"Supply agreement: FOB price USD {K(M.SUPPLY_PRICE_PO)} a container (CIF USD {K(M.SUPPLY_PRICE_PO + M.FREIGHT_PO)} with freight); 10% at order and 90% after 90 days from January 2027 — to be signed.",
     "The warehouse rent is an estimate until the lease is signed (Section 10.1).",
     "Installed prices are assumed to include installation and delivery as in v11; confirm for the new price list.",
     "Maintenance-contract price and take-up are assumptions to test with the first clients.",

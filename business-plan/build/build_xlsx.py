@@ -79,7 +79,7 @@ for a, b in [
     ("The investment", f"USD {M.BUDGET_A:,} for new shares in NORCO Egypt, paid in December 2026 (it also pays in the EGP {M.CAPITAL_INCREASE_EGP:,} capital increase and the EGP {M.LAWYER_EGP:,} lawyer & paperwork)"),
     ("Already invested", f"USD {M.FOUNDERS_INVESTED:,} by the founders (see Invested Capital)"),
     ("OjOMoney", "Registrations, sales contracts, B2B and B2C services in return for new shares (no cash fees) — see OjOMoney sheet"),
-    ("Supplier", "NORCO Egypt buys at China cost excluding shipping × 1.30; 10% at order + 90% after 90 days from January 2027"),
+    ("Supplier", f"NORCO Egypt buys at an agreed FOB price (USD {round(M.SUPPLY_PRICE_PO):,} a container; CIF USD {round(M.SUPPLY_PRICE_PO + M.FREIGHT_PO):,} with freight); 10% at order + 90% after 90 days from January 2027"),
 ]:
     cell(ws, f"A{r}", a, F(10, True, NAVY), L); ws.merge_cells(f"B{r}:H{r}"); cell(ws, f"B{r}", b, F(10), L)
     ws.row_dimensions[r].height = 30; r += 1
@@ -105,13 +105,11 @@ A = [
     ("Sales growth from Year 2", M.GROWTH, "Founder: +20% a year with market needs and marketing", PCT0),
     ("Orders", "Every 3 months, whole containers", "2 months' lead time; each order covers the 3 months of sales after it arrives", None),
     ("Units per container", 372, "v11 — same product mix in each container", "#,##0"),
-    ("China cost excluding shipping, per container", round(M.FOB_PO), "v11 Price Build (FOB)", USD),
-    ("Supply price factor", 1 + M.SUPPLY_MARGIN, "Founder: China cost × 1.30", "0.00"),
-    ("Supply price per container", round(M.SUPPLY_PRICE_PO), "Paid 10% at order, 90% after 90 days", USD),
+    ("FOB cost per container (supplier price)", round(M.SUPPLY_PRICE_PO), "Paid 10% at order, 90% after 90 days", USD),
     ("Sea freight & insurance per container", round(M.FREIGHT_PO), "v11", USD),
+    ("CIF cost per container", round(M.SUPPLY_PRICE_PO + M.FREIGHT_PO), "FOB cost + sea freight & insurance", USD),
     ("Egypt import costs per container", round(M.IMPORT_PC), "Duty, advance tax, importer commission, handling (v11 rates)", USD),
-    ("Supplier terms Year 1", "100% at order", "V4", None),
-    ("Supplier terms from Month 13", "10% + 90% at 3 months", "V4 (Vestwoods / Sinosure credit) — expected, not signed", None),
+    ("Supplier terms", "10% at order + 90% after 90 days", "Founder 19 Dec 2026: from January 2027 — to be signed", None),
     ("Chains & showrooms (cash wholesale) / dealers / retail (share of units)", "65% / 10% / 25%", "v11 channel split; chains buy at the cash-wholesale price", None),
     ("Wholesale payment", "Within 60 days", "v11 — post-dated cheques", None),
     ("Raya share of chain & showroom sales (cash on delivery)", M.RAYA_SHARE, "Founder; B.TECH, I LOCK network and other showrooms pay within 60 days", PCT0),
@@ -133,7 +131,7 @@ widths(ws, {"A": 44, "B": 26, **{c: 12 for c in "CDEFGH"}})
 # ============================================================ 3. INVESTED CAPITAL
 ws = wb.create_sheet("Invested Capital")
 title(ws, "Money Already Invested by the Founders",
-      "Pre-operation costs (V4) plus the first shipment, its customs, the CRM and Aug–Dec 2026 costs (founder, 17 Dec 2026).")
+      "Pre-operation costs (V4) plus the first shipment, its customs and handling, the CRM, other one-time costs and Aug–Dec 2026 costs (founder, 17 and 20 Dec 2026).")
 hdr(ws, 4, ["Item", "Date", "Original amount", "USD", "Category"])
 r = 5; first = r
 for d, dt, orig, usd, cat in M.PRE_OP:
@@ -143,10 +141,13 @@ for d, dt, orig, usd, cat in M.PRE_OP:
 cell(ws, f"A{r}", "Subtotal — pre-operation spending", F(10, True, NAVY), L, border=True, fillc=BAND)
 cell(ws, f"D{r}", f"=SUM(D{first}:D{r-1})", F(10, True, NAVY), R, fmt=USD, border=True, fillc=BAND); sub = r; r += 1
 s0 = r
-for (name, v), (dt, orig, cat) in zip(M.FOUNDERS_CAPITAL[1:], [
-        ("Nov 2026", "China cost × 1.30", "Stock"), ("Nov 2026", "1 container", "Freight"), ("Dec 2026", "incl. VAT", "Import costs"),
+_cap_meta = [
+        ("Nov 2026", "FOB cost", "Stock"), ("Nov 2026", "1 container", "Freight"), ("Dec 2026", "incl. VAT", "Import costs"),
+        ("Dec 2026", "", "Import costs"), ("2026", "one-time", "Other"),
         ("2026", "", "Software"), ("Aug–Dec 2026", "EGP 50,000", "Rent"),
-        ("Aug–Dec 2026", "5 × USD 4,000", "Salaries"), ("2026", "EGP 20,000", "Legal — Egypt")]):
+        ("Aug–Dec 2026", "5 × USD 4,000", "Salaries"), ("2026", "EGP 20,000", "Legal — Egypt")]
+assert len(_cap_meta) == len(M.FOUNDERS_CAPITAL) - 1, "one date/category row per founders' capital item"
+for (name, v), (dt, orig, cat) in zip(M.FOUNDERS_CAPITAL[1:], _cap_meta):
     cell(ws, f"A{r}", name, F(10), L, border=True); cell(ws, f"B{r}", dt, F(10), C, border=True)
     cell(ws, f"C{r}", orig, F(10), C, border=True); cell(ws, f"D{r}", v, F(10), R, fmt=USD, border=True, fillc="FFF6E0")
     cell(ws, f"E{r}", cat, F(9, False, MUTED), L, border=True); r += 1
@@ -164,7 +165,7 @@ cell(ws, f"A{r}", "Readiness", F(11, True, GOLD), L); r += 1
 for a, b in [
     ("Showroom — 6th October City", "Renovated, furnished, operating; lease Jun 2026 – Jun 2028 at EGP 10,000/month"),
     ("Legal", f"Egypt company registered (capital EGP {M.CAPITAL_NOW_EGP:,}); capital increase to EGP {M.CAPITAL_NEW_EGP:,} by end Dec 2026 to import in its own name"),
-    ("First shipment", f"Paid and customs cleared (USD {M.FIRST_ORDER_UAE_PRICE:,} at the supply price + USD {M.FIRST_ORDER_FREIGHT:,} freight + USD {M.FIRST_ORDER_CUSTOMS:,} customs) — about one container of stock"),
+    ("First shipment", f"Paid and customs cleared (USD {M.FIRST_ORDER_UAE_PRICE:,} FOB + USD {M.FIRST_ORDER_FREIGHT:,} freight = USD {M.FIRST_ORDER_UAE_PRICE + M.FIRST_ORDER_FREIGHT:,} CIF, + USD {M.FIRST_ORDER_CUSTOMS:,} customs + USD {M.FIRST_ORDER_HANDLING:,} handling) — about one container of stock"),
     ("CRM", "Full CRM software owned by NORCO Egypt"),
     ("Brand & web", "Logo, stationery and norcotrading.com live"),
 ]:
@@ -275,7 +276,7 @@ hdr(ws, 4, ["Line", "Per container (USD)", "Per unit (USD)", "% of net revenue"]
 O = M.ORD; unit = O["units"]
 lines = [("Revenue — cash wholesale: chains & showrooms (65% of units)", O["rev_cash"], 0), ("Revenue — wholesale (10%)", O["rev_wholesale"], 0),
          ("Revenue — retail, installed (25%)", O["rev_retail"], 0), ("NET REVENUE (ex-VAT)", O["net_revenue"], 1),
-         ("Landed cost (supply price + freight + Egypt import costs)", -O["landed_cogs"], 0), ("Installation", -O["installation"], 0),
+         ("Landed cost (CIF cost + Egypt import costs)", -O["landed_cogs"], 0), ("Installation", -O["installation"], 0),
          ("Delivery", -O["delivery"], 0), ("After-sales provision (1.5%)", -O["aftersales"], 0),
          ("GROSS CONTRIBUTION", O["gross_contrib"], 1), ("Egypt running costs (2 months, v17)", -O["egypt_opex_2mo"], 0),
          ("EGYPT PROFIT BEFORE TAX", O["egypt_np_pretax"], 2)]
@@ -288,8 +289,8 @@ for name, val, lvl in lines:
     cell(ws, f"D{r}", f"=B{r}/$B$8", F(10, lvl > 0, col), R, fmt=PCT, border=True, fillc=fc); r += 1
 r += 1
 cell(ws, f"A{r}", "Landed cost per container", F(10, True, NAVY), L); r += 1
-for a, v in [("China cost excluding shipping", round(M.FOB_PO)), ("Supply price (× 1.30)", round(M.SUPPLY_PRICE_PO)),
-             ("Sea freight & insurance", M.FREIGHT_PO), ("Egypt import costs", round(M.IMPORT_PO)), ("Landed cost", round(M.LANDED_PO))]:
+for a, v in [("FOB cost (supplier price)", round(M.SUPPLY_PRICE_PO)), ("Sea freight & insurance", M.FREIGHT_PO),
+             ("CIF cost", round(M.SUPPLY_PRICE_PO + M.FREIGHT_PO)), ("Egypt import costs", round(M.IMPORT_PO)), ("Landed cost", round(M.LANDED_PO))]:
     cell(ws, f"A{r}", a, F(10), L, border=True); cell(ws, f"B{r}", v, F(10), R, fmt=USD, border=True); r += 1
 widths(ws, {"A": 60, "B": 17, "C": 16, "D": 16})
 
@@ -433,7 +434,7 @@ CF_LINES = [
     ("After-sales service revenue", ["service_rev"]),
     ("Investor capital (paid Dec 2026; incl. EGP 1.9M capital increase)", ["investor_in"]),
     ("CASH OUT", None),
-    ("Supplier (China cost × 1.30) & sea freight", ["pay_supplier"]),
+    ("Supplier: FOB cost & sea freight (CIF)", ["pay_supplier"]),
     ("Egypt duties, import costs & import VAT", ["pay_import"]),
     ("Installation, delivery, after-sales provision", ["pay_variable"]),
     ("Egypt staff, showrooms, warehouse, office & running costs", ["opex_core"]),
@@ -610,16 +611,31 @@ widths(ws, {"A": 20, **{c: 18 for c in "BCDEFGH"}})
 
 # ============================================================ 17. MARKETING BUDGET
 ws = wb.create_sheet("Marketing Plan")
-title(ws, "Marketing Budget & KPIs", "Year-1 budget by activity; budget by year; targets.")
+title(ws, "Marketing Budget & KPIs", "Year-1 budget by activity and by month; budget by year (Years 2–5 spread evenly by month); targets.")
 hdr(ws, 4, ["Year-1 activity", "USD", "", "", "", "", "", ""])
 r = 5; first = r
 for a, v in M.MARKETING_Y1:
     cell(ws, f"A{r}", a, F(10), L, border=True); cell(ws, f"B{r}", v, F(10), R, fmt=USD, border=True); r += 1
 cell(ws, f"A{r}", "Total Year 1", F(10, True, NAVY), L, border=True, fillc=BAND)
 cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(10, True, NAVY), R, fmt=USD, border=True, fillc=BAND); r += 2
+hdr(ws, r, ["Year-1 budget by month (USD)", *M.MARKETING_SHORT, "Total"]); r += 1
+mfirst = r; mcols = [get_column_letter(2 + j) for j in range(len(M.MARKETING_SHORT))]; tcol = get_column_letter(2 + len(mcols))
+for m_ in range(12):
+    cell(ws, f"A{r}", M.month_label(m_), F(10), L, border=True)
+    for j, c_ in enumerate(mcols): cell(ws, f"{c_}{r}", M.MARKETING_MONTHLY_Y1[j][m_], F(10), R, fmt=USD, border=True)
+    cell(ws, f"{tcol}{r}", f"=SUM({mcols[0]}{r}:{mcols[-1]}{r})", F(10, True), R, fmt=USD, border=True); r += 1
+cell(ws, f"A{r}", "Total 2027", F(10, True, NAVY), L, border=True, fillc=BAND)
+for c_ in mcols + [tcol]:
+    cell(ws, f"{c_}{r}", f"=SUM({c_}{mfirst}:{c_}{r-1})", F(10, True, NAVY), R, fmt=USD, border=True, fillc=BAND)
+r += 1
+cell(ws, f"A{r}", "Check: matches the Year-1 activity total", F(9, False, MUTED), L)
+cell(ws, f"{tcol}{r}", f'=IF({tcol}{r-1}=B{first + len(M.MARKETING_Y1)},"OK","CHECK")', F(9, True), C); r += 2
 hdr(ws, r, ["Budget by year", *YL, ""]); r += 1
 cell(ws, f"A{r}", "Marketing (USD)", F(10), L, border=True)
 for i, c_ in enumerate(COLS5): cell(ws, f"{c_}{r}", M.MARKETING[i], F(10), R, fmt=USD, border=True)
+yrow = r
+r += 1; cell(ws, f"A{r}", "Average a month (USD)", F(10), L, border=True)
+for c_ in COLS5: cell(ws, f"{c_}{r}", f"={c_}{yrow}/12", F(10), R, fmt=USD, border=True)
 r += 1; cell(ws, f"A{r}", "% of revenue", F(10), L, border=True)
 for i, c_ in enumerate(COLS5): cell(ws, f"{c_}{r}", M.MARKETING[i] / PA["group_revenue"][i], F(10), R, fmt=PCT, border=True)
 r += 2
@@ -628,7 +644,7 @@ for k_, a, b, c_ in M.MARKETING_KPI:
     cell(ws, f"A{r}", k_, F(10), L, border=True)
     for col, v in zip("BCD", (a, b, c_)): cell(ws, f"{col}{r}", v, F(10), C, border=True)
     r += 1
-widths(ws, {"A": 70, **{c: 13 for c in "BCDEFGH"}})
+widths(ws, {"A": 70, **{c: 15 for c in "BCDEFGHI"}})
 
 # ============================================================ 18. DASHBOARD
 ws = wb.create_sheet("Dashboard")
