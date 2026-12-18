@@ -77,7 +77,7 @@ def chart_revenue():
     style(ax); ax.yaxis.set_major_formatter(musd); ax.set_ylim(0, max(PA["group_revenue"]) * 1.32)
     ax.yaxis.set_major_locator(MultipleLocator(3_000_000))
     title(ax, f"Revenue grows to {m(PA['group_revenue'][4])} by Year 5",
-          "USD, ex-VAT · Egypt only · new price list · 6, 6, 12, 12 and 18 containers a year")
+          "USD, ex-VAT · Egypt only · new price list · " + ", ".join(f"{v:g}" for v in PA["cont_sold"]) + " containers a year")
     ax.legend(loc="upper left", frameon=False, ncol=3, fontsize=9.5)
     save(fig, "revenue_streams.png")
 

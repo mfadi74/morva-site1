@@ -101,9 +101,9 @@ hdr(ws, 4, ["Parameter", "Value", "Source / note"]); ws.merge_cells("C4:H4")
 A = [
     ("Plan start", M.PLAN_START, "Founder: investor pays in December 2026; trading plan from January 2027", None),
     ("Planning exchange rate (EGP per USD)", M.FX, "v11 — includes a buffer over bank rate (~54)", "0.00"),
-    ("Sales, Years 1–2 (2027–2028)", "1 container every 2 months", "Founder, 18 Dec 2026", None),
-    ("Sales, Years 3–4 (2029–2030)", "2 containers every 2 months", "Founder, 18 Dec 2026", None),
-    ("Sales, Year 5 (2031)", "3 containers every 2 months", "Founder, 18 Dec 2026", None),
+    ("Sales, Jan 2027 – Sep 2028", "1 container every 2 months", "Founder, 18 Dec 2026", None),
+    ("Sales, Oct 2028 – Sep 2030", "2 containers every 2 months", "Founder, 18 Dec 2026", None),
+    ("Sales, from Oct 2030", "3 containers every 2 months", "Founder, 18 Dec 2026", None),
     ("Orders", "Every 3 months, whole containers", "2 months' lead time; each order covers the 3 months of sales after it arrives", None),
     ("Units per container", 372, "v11 — same product mix in each container", "#,##0"),
     ("FOB cost per container (supplier price)", round(M.SUPPLY_PRICE_PO), "Paid 10% at order, 90% after 90 days", USD),
@@ -206,7 +206,7 @@ widths(ws, {"A": 66, "B": 14, **{c: 11 for c in "CDEFGH"}})
 
 # ============================================================ 4b. SALES & ORDER PLAN
 ws = wb.create_sheet("Sales & Orders")
-title(ws, "Egypt Sales and Order Plan (containers)", "Founder: 1 container every 2 months in 2027–2028, 2 every 2 months in 2029–2030, 3 every 2 months in 2031 (6, 6, 12, 12, 18 a year). Orders every 3 months, whole containers.")
+title(ws, "Egypt Sales and Order Plan (containers)", "Founder: 1 container every 2 months to Sep 2028, 2 every 2 months from Oct 2028, 3 every 2 months from Oct 2030 (6, 7.5, 12, 13.5, 18 a year). Orders every 3 months, whole containers.")
 hdr(ws, 4, ["Month", "Containers sold", "Containers ordered", "Stock at month end", "Units sold"])
 r = 5; stock = M.FIRST_CONT; orders = M.PA["orders"]
 for mth in range(24):
@@ -221,7 +221,7 @@ r += 1
 hdr(ws, r, ["Year", "Containers sold", "Containers ordered", "", "Units sold"]); r += 1
 for y in range(5):
     cell(ws, f"A{r}", M.YEAR_LABELS[y], F(10), L, border=True)
-    cell(ws, f"B{r}", round(M.PA["cont_sold"][y]), F(10), R, fmt="0", border=True)
+    cell(ws, f"B{r}", M.PA["cont_sold"][y], F(10), R, fmt="General", border=True)
     cell(ws, f"C{r}", M.PA["cont_ordered"][y], F(10), R, fmt="0", border=True)
     cell(ws, f"E{r}", M.PA["units"][y], F(10), R, fmt="#,##0", border=True); r += 1
 r += 1
@@ -401,7 +401,7 @@ def put(r, key, label, vals=None, formula=None, fmt=USD, lvl=0, total=True):
     cell(ws, f"G{r}", f"=SUM(B{r}:F{r})" if total else None, F(10, lvl > 0, col), R, fmt=fmt, border=True, fillc=fc)
 r = 5
 cell(ws, f"A{r}", "NORCO EGYPT", F(10, True, GOLD), L); r += 1
-put(r, "cs", "Containers sold", PA["cont_sold"], fmt="0"); r += 1
+put(r, "cs", "Containers sold", PA["cont_sold"], fmt="General"); r += 1
 put(r, "u", "Units sold", PA["units"], fmt="#,##0"); r += 1
 put(r, "rc", "  Cash wholesale (chains & showrooms)", PA["rev_cash"]); r += 1
 put(r, "rw", "  Wholesale", PA["rev_wholesale"]); r += 1
@@ -584,7 +584,7 @@ for name, after in M.CAP_TABLE:
 cell(ws, f"A{r}", "Total", F(10, True, NAVY), L, border=True, fillc=BAND)
 cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(10, True), R, fmt=PCT0, border=True, fillc=BAND)
 cell(ws, f"C{r}", f"=SUM(C{first}:C{r-1})", F(10, True), R, fmt=PCT0, border=True, fillc=BAND); r += 2
-r = note_rows(ws, r, ["Profit paid out: each year's profit after tax is paid in May of the next year, keeping USD 250,000 in the bank.",
+r = note_rows(ws, r, ["Profit paid out: each year's profit after tax is paid in December of the same year, keeping USD 250,000 plus the next April's tax in the bank.",
                       "Exit: the investor's share sold at 5 × Year-5 profit. Illustrative, for discussion; subject to the shareholders' agreement.",
                       "Today's split is as registered: Nour Al Agha 80%, Mahmoud Sherif 10%, Mohamad Higazi 10%.",
                       f"Shares after the investment are as agreed by the founder (18 Dec 2026); {M.SHARE_REC*100:.0f}% for the investment implies the company value in method 3."])

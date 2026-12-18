@@ -168,16 +168,20 @@ RAYA_SHARE = 0.70                    # founder 18 Dec 2026: 70% of chain & showr
 CHAIN_CREDIT_LAG = 2                 # 60 days for the other chains and showrooms
 CREDIT_FROM = 0                      # founder 19 Dec 2026: NOR CO UAE supplies on 10% at order + 90% after 90 days from day one
 
+# Founder 18 Dec 2026 (second update): containers sold per two months, by quarter of each plan year.
+# Year 1: 1; Year 2: 1, and 2 in the last quarter; Year 3: 2; Year 4: 2, and 3 in the last quarter; Year 5: 3.
+SALES_PER_2M_BY_QUARTER = [[1, 1, 1, 1], [1, 1, 1, 2], [2, 2, 2, 2], [2, 2, 2, 3], [3, 3, 3, 3]]
+
 def egypt_year_containers(y):
-    """Whole containers sold in plan year y (0 = 2027). Founder 18 Dec 2026: one container every two months in Years 1-2,
-    two every two months in Years 3-4 and three every two months in Year 5. Year 6+ held at Year 5 (stock only)."""
-    return [6, 6, 12, 12, 18][min(y, 4)]                    # founder 18 Dec 2026: 1 every 2 months (Y1-2), 2 (Y3-4), 3 (Y5)
+    """Containers sold in plan year y (0 = 2027)."""
+    return sum(3 * r / 2 for r in SALES_PER_2M_BY_QUARTER[min(y, 4)])     # 6, 7.5, 12, 13.5, 18
 
 def egypt_sales_plan(scale=1.0, months=72):
     s = []
     y = 0
     while len(s) < months:
-        s += [egypt_year_containers(y) / 12] * 12          # sold evenly: (y + 1) containers every two months
+        for r in SALES_PER_2M_BY_QUARTER[min(y, 4)]:      # Year 6+ held at Year 5 (stock only)
+            s += [r / 2] * 3                                 # r containers every two months = r/2 a month
         y += 1
     s = s[:months]
     # Founder 18 Dec 2026 cut the October 2027 order by one container; restored 19 Dec 2026
@@ -271,7 +275,7 @@ EGYPT_CORE_OPEX = [EGYPT_STAFF[y] + EGYPT_PREMISES[y] for y in range(5)]
 STAFF_COST_TOTAL = [round(staff_cost(False, y) + staff_cost(True, y)) for y in range(5)]
 def core_opex_m(m):
     return staff_cost_m(False, m) + opex_month_egp(m) / FX
-MARKETING      = [100000, 115000, 130000, 145000, 160000]  # founder 18 Dec 2026: + USD 40,000 a year for advertising, TV & promotional products
+MARKETING      = [60000, 100000, 100000, 120000, 150000]   # founder 18 Dec 2026; from Year 2 incl. TV, promotional products, outdoor
 EXPORT_DESK    = [0, 24000, 30000, 30000, 36000]           # only in the export upside case
 # Installation & after-sales: one outsourced contract with a service partner (no in-house technicians).
 #  - installation EGP 12,500 per installed unit and delivery EGP 1,500 (v11; inside the per-order cost)
@@ -307,18 +311,17 @@ MARKETING_Y1 = [   # Year-1 marketing budget (USD) — channel plan: retail chai
     ("Point-of-sale material: AR/EN shelf talkers, standees, brochures", 5000),
     ("One Cairo energy exhibition (booth, demo system)", 4000),
     ("I LOCK dealer-network launch: dealer meetings and sample kits", 3400),
-    # founder 18 Dec 2026: + USD 40,000 for advertising, TV and promotional products
-    ("TV advertising: summer power-cut campaign, incl. producing a 30-second ad", 25000),
-    ("Promotional products: branded power banks, caps and giveaways for partners and buyers", 8000),
-    ("Outdoor, print and radio advertising around partner branches", 7000),
 ]
+# From Year 2 the larger budgets (USD 100,000-150,000) add TV advertising, promotional products and outdoor, print & radio.
+MARKETING_LATER_ADDS = ["TV advertising (summer power-cut campaign, incl. producing a 30-second ad)",
+                        "Promotional products (branded power banks, caps, giveaways)",
+                        "Outdoor, print and radio advertising around partner branches"]
 assert sum(v for _, v in MARKETING_Y1) == MARKETING[0]
 # Year-1 monthly marketing budget (USD), Jan-Dec 2027, by activity in MARKETING_Y1 order — timed to the Year-1 calendar:
 # I LOCK launch Jan-Mar, first Raya / B.TECH displays from March, summer power-cut campaign May-Aug,
 # roll-out with 3 containers a quarter in Sep-Oct, Cairo exhibition in October.
 MARKETING_SHORT = ["Displays & demo units", "Co-op ads with partners", "Digital ads", "Staff training & incentives",
-                   "Point-of-sale material", "Exhibition", "I LOCK dealer launch",
-                   "TV advertising", "Promotional products", "Outdoor, print & radio"]
+                   "Point-of-sale material", "Exhibition", "I LOCK dealer launch"]
 MARKETING_MONTHLY_Y1 = [
     [0, 0, 2500, 2500, 2000, 1500, 1000, 1000, 4000, 3500, 1000, 1000],   # displays & demo units
     [0, 0, 500, 1000, 1500, 1500, 1500, 1000, 1000, 1000, 500, 500],      # co-op advertising
@@ -327,9 +330,6 @@ MARKETING_MONTHLY_Y1 = [
     [0, 1500, 1000, 500, 500, 0, 0, 0, 1000, 500, 0, 0],                  # point-of-sale material
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 4000, 0, 0],                              # exhibition
     [400, 1500, 1000, 0, 500, 0, 0, 0, 0, 0, 0, 0],                       # I LOCK dealer launch
-    [0, 0, 0, 6000, 7000, 7000, 5000, 0, 0, 0, 0, 0],                     # TV: ad produced in April, on air May-July
-    [0, 0, 3000, 0, 0, 0, 0, 0, 3000, 2000, 0, 0],                        # promotional products
-    [0, 0, 0, 2000, 0, 2000, 0, 0, 3000, 0, 0, 0],                        # outdoor, print & radio
 ]
 for (_n, _v), _row in zip(MARKETING_Y1, MARKETING_MONTHLY_Y1):
     assert sum(_row) == _v and len(_row) == 12, _n
@@ -481,9 +481,9 @@ def simulate(exports=False, service=True, funding=None, dividends=True, sales=No
     cash, c = [], 0.0; divs = [0.0] * 5
     for m in range(months):
         c += sum(f[k][m] for k in CATS if k != "dividends")
-        if dividends and m % 12 == 4 and m >= 12:             # prior-year profit paid in May
-            y = m // 12 - 1
-            d = max(0.0, min(P["group_np"][y], c - min_cash))
+        if dividends and m % 12 == 11:                       # founder 18 Dec 2026: each year's profit paid in December
+            y = m // 12                                      # of the same year, keeping min_cash plus the tax due next April
+            d = max(0.0, min(P["group_np"][y], c - min_cash - P["egypt_tax"][y] - P["uae_tax"][y]))
             divs[y] = d; f["dividends"][m] -= d; c -= d
         cash.append(c)
     P["dividends_paid"] = divs
@@ -562,7 +562,7 @@ TERMINAL_MULTIPLE = 5
 
 def equity_returns(share, inv=BUDGET, P=P_):
     divs = P["dividends_paid"]
-    cf = [-inv] + [share * (divs[y - 1] if y >= 1 else 0) for y in range(5)]
+    cf = [-inv] + [share * divs[y] for y in range(5)]       # cf[1] = 2027 ... cf[5] = 2031 (paid each December)
     exit_v = share * TERMINAL_MULTIPLE * P["group_np"][4]
     cf[5] += exit_v
     return dict(cf=cf, irr=irr(cf), moic=sum(cf[1:]) / inv, exit=exit_v, divs=sum(cf[1:]) - exit_v)
@@ -742,3 +742,10 @@ PAYBACK_YEAR = _payback_year(BUDGET_A)                        # 0 = 2027
 PAYBACK_TARGET_YEAR = 3                                       # founder: within the fourth year (2030)
 CUM_NP = [sum(PA["group_np"][:y + 1]) for y in range(5)]
 assert PAYBACK_YEAR is not None and PAYBACK_YEAR <= PAYBACK_TARGET_YEAR, "payback later than the founder's Year-4 target"
+
+# Investor payback (founder 18 Dec 2026): the investor's share of profit after tax, paid out each December,
+# must return the full investment by Year 4 and then earn a profit.
+INV_CUM_RECEIPTS = [sum(RET_A["rec"]["cf"][1:y + 2]) for y in range(5)]    # cumulative to end of each year (2031 incl. exit)
+INV_CUM_PROFIT_SHARE = [SHARE_REC * sum(PA["dividends_paid"][:y + 1]) for y in range(5)]
+INV_PAYBACK_YEAR = next(y for y in range(5) if INV_CUM_PROFIT_SHARE[y] >= BUDGET_A)
+assert INV_PAYBACK_YEAR <= 3, "investor not repaid from profit share by Year 4"

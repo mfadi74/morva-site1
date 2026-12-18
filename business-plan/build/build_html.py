@@ -51,7 +51,7 @@ def tr(cells, cls=""):
     c = f' class="{cls}"' if cls else ""
     return f"<tr{c}>" + "".join(f"<td>{x}</td>" for x in cells) + "</tr>"
 pl_rows = "".join([
-    tr(["Containers sold", *[f"{v:.0f}" for v in PA["cont_sold"]]]),
+    tr(["Containers sold", *[f"{v:g}" for v in PA["cont_sold"]]]),
     tr(["Egypt revenue", *[k(v) for v in PA["net_revenue"]]]),
     tr(["After-sales service revenue", *[k(v) for v in PA["service_rev"]]]),
     tr(["Total revenue", *[k(v) for v in PA["group_revenue"]]], "tot"),
@@ -82,8 +82,8 @@ BODY = f"""
       <p class="lede">NORCO sells Vestwoods lithium batteries and inverters in Egypt, installed and delivered. Sales start at
       one container every two months and grow to {PA['cont_sold'][4]:.0f} containers a year, taking revenue from
       <b style="color:#fff">${PA['group_revenue'][0]/1e6:.1f}M to ${PA['group_revenue'][4]/1e6:.1f}M a year</b> and earning
-      <b style="color:#fff">${sum(PA['group_np'])/1e6:.1f}M after tax</b> over five years. Profits repay the full
-      ${M.BUDGET_A/1e3:,.0f}K investment within four years.</p>
+      <b style="color:#fff">${sum(PA['group_np'])/1e6:.1f}M after tax</b> over five years. The investor's 30% profit share repays the
+      ${M.BUDGET_A/1e3:,.0f}K by {2027 + M.INV_PAYBACK_YEAR}, within four years.</p>
       <div class="askbox">
         <div>
           <div class="lbl">The investment &middot; December 2026</div>
@@ -110,7 +110,7 @@ BODY = f"""
     <div class="kpi"><div class="v num">${sum(PA['group_revenue'])/1e6:.1f}M</div><div class="l">5-yr revenue</div></div>
     <div class="kpi"><div class="v num">${sum(PA['group_np'])/1e6:.1f}M</div><div class="l">5-yr net profit</div></div>
     <div class="kpi"><div class="v num">{M.FOUNDERS_INVESTED/(M.FOUNDERS_INVESTED+M.BUDGET_A)*100:.0f}%</div><div class="l">of the money comes from founders</div></div>
-    <div class="kpi"><div class="v num">{2027 + M.PAYBACK_YEAR}</div><div class="l">investment repaid from profits (within 4 years)</div></div>
+    <div class="kpi"><div class="v num">{2027 + M.INV_PAYBACK_YEAR}</div><div class="l">investor repaid from profit share (Year 4)</div></div>
   </div>
 
   <section class="band">
@@ -126,7 +126,7 @@ BODY = f"""
           I LOCK. A team of eight; installation and after-sales outsourced under one contract.</p></div>
         <div class="item"><div class="h"><b>Partner</b> paid in shares</div>
           <p>OjOMoney handles registrations, sales contracts, B2B and B2C set-up for shares, not cash fees.
-          Sales: one container every two months in 2027–28, two in 2029–30, three in 2031.</p></div>
+          Sales: one container every two months, two from October 2028, three from October 2030.</p></div>
       </div>
       <div class="tscroll"><table class="t"><tr><th>Already invested by the founders</th><th>USD</th></tr>{preop_rows}</table></div>
       <div class="figrid" style="margin-top:22px">
