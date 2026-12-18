@@ -101,9 +101,9 @@ hdr(ws, 4, ["Parameter", "Value", "Source / note"]); ws.merge_cells("C4:H4")
 A = [
     ("Plan start", M.PLAN_START, "Founder: investor pays in December 2026; trading plan from January 2027", None),
     ("Planning exchange rate (EGP per USD)", M.FX, "v11 — includes a buffer over bank rate (~54)", "0.00"),
-    ("Sales, months 1–8", "1 container every 2 months", "Founder", None),
-    ("Sales, months 9–12", "3 containers every 3 months", "Founder", None),
-    ("Sales growth from Year 2", M.GROWTH, "Founder: +20% a year with market needs and marketing", PCT0),
+    ("Sales, Years 1–2 (2027–2028)", "1 container every 2 months", "Founder, 18 Dec 2026", None),
+    ("Sales, Years 3–4 (2029–2030)", "2 containers every 2 months", "Founder, 18 Dec 2026", None),
+    ("Sales, Year 5 (2031)", "3 containers every 2 months", "Founder, 18 Dec 2026", None),
     ("Orders", "Every 3 months, whole containers", "2 months' lead time; each order covers the 3 months of sales after it arrives", None),
     ("Units per container", 372, "v11 — same product mix in each container", "#,##0"),
     ("FOB cost per container (supplier price)", round(M.SUPPLY_PRICE_PO), "Paid 10% at order, 90% after 90 days", USD),
@@ -206,7 +206,7 @@ widths(ws, {"A": 66, "B": 14, **{c: 11 for c in "CDEFGH"}})
 
 # ============================================================ 4b. SALES & ORDER PLAN
 ws = wb.create_sheet("Sales & Orders")
-title(ws, "Egypt Sales and Order Plan (containers)", "Founder: 1 container every 2 months for 8 months, then 3 every 3 months; +20% a year rounded to whole containers (8, 14, 17, 21, 25). Orders every 3 months, whole containers.")
+title(ws, "Egypt Sales and Order Plan (containers)", "Founder: 1 container every 2 months in 2027–2028, 2 every 2 months in 2029–2030, 3 every 2 months in 2031 (6, 6, 12, 12, 18 a year). Orders every 3 months, whole containers.")
 hdr(ws, 4, ["Month", "Containers sold", "Containers ordered", "Stock at month end", "Units sold"])
 r = 5; stock = M.FIRST_CONT; orders = M.PA["orders"]
 for mth in range(24):
@@ -322,7 +322,7 @@ widths(ws, {"A": 44, **{c: 15 for c in "BCDEF"}})
 
 # ============================================================ 9. STAFF PLAN
 ws = wb.create_sheet("Staff Plan")
-title(ws, "Staffing Plan", "Per founder (18 Dec 2026): five people from January 2027. Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance.")
+title(ws, "Staffing Plan", "Per founder (18 Dec 2026): eight people from January 2027 (five, plus an assistant, a driver and an office boy). Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance.")
 hdr(ws, 4, ["Role", "Start", "Monthly gross", *[f"Y{i+1}" for i in range(5)]])
 r = 5; first = r
 for role, start, sal, hc in M.STAFF_PLAN:
@@ -380,7 +380,7 @@ for name, usd, mm in M.SETUP:
     cell(ws, f"C{r}", "Dec-26" if "lawyer" in name.lower() else M.month_label(mm), F(10), C, border=True); r += 1
 cell(ws, f"A{r}", "Total set-up", F(10, True, NAVY), L, border=True, fillc=BAND)
 cell(ws, f"B{r}", f"=SUM(B{s0}:B{r-1})", F(10, True, NAVY), R, fmt=USD, border=True, fillc=BAND); r += 2
-r = note_rows(ws, r, ["Yellow cells are inputs. The warehouse rent is an estimate until the lease is signed; no 5th Settlement showroom; the small office is capped at EGP 25,000 (founder).",
+r = note_rows(ws, r, ["Yellow cells are inputs. The warehouse rent is an estimate until the lease is signed; no 5th Settlement showroom; office rent about EGP 500,000 a year (founder).",
                       "V4 priced Cairo rents in USD (showroom USD 2,500, office USD 3,000, warehouse USD 3,000 a month), three to four times current EGP market rates; v11 EGP figures are used instead.",
                       "Delivery to clients (EGP 1,500 a unit) and installation are inside the per-order economics, not here."], width="K")
 widths(ws, {"A": 50, "B": 13, "C": 14, "D": 12, **{c: 11 for c in "EFGHI"}, "J": 40, "K": 14})
@@ -545,7 +545,7 @@ r = 5
 for a, v, n in [("New investment", M.BUDGET_A, "Paid December 2026; includes the EGP 1.9M capital increase"),
                 ("Already invested by the founders", f"={INV_TOTAL_REF}", "Invested Capital sheet"),
                 ("Value of OjOMoney's services (5 years)", f"='OjOMoney'!B{OJO_TOT}", "OjOMoney sheet — priced from OjOMoney's own fee list"),
-                ("Net profit, Year 2 (after tax)", round(PA["group_np"][1]), "First full year at 3+ containers a quarter")]:
+                ("Net profit, Year 2 (after tax)", round(PA["group_np"][1]), "One container every two months")]:
     cell(ws, f"A{r}", a, F(10, True), L, border=True); cell(ws, f"B{r}", v, F(10, True, NAVY), R, fmt=USD, border=True)
     ws.merge_cells(f"C{r}:H{r}"); cell(ws, f"C{r}", n, F(9, False, MUTED), L, border=True); r += 1
 inv_r, fnd_r, ojo_r, np_r = 5, 6, 7, 8
@@ -645,7 +645,7 @@ for k_, a, b, c_ in M.MARKETING_KPI:
     cell(ws, f"A{r}", k_, F(10), L, border=True)
     for col, v in zip("BCD", (a, b, c_)): cell(ws, f"{col}{r}", v, F(10), C, border=True)
     r += 1
-widths(ws, {"A": 70, **{c: 15 for c in "BCDEFGHI"}})
+widths(ws, {"A": 70, **{c: 15 for c in "BCDEFGHIJKL"}})
 
 # ============================================================ 18. DASHBOARD
 ws = wb.create_sheet("Dashboard")

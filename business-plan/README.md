@@ -23,10 +23,11 @@ Raya/chain payment terms); OjOMoney's services contract and partnership scenario
 
 - FOB cost (supplier price) USD 327,856 a container + freight USD 9,300 = CIF cost USD 337,156; + Egypt import costs → landed USD 380,074 a container (v17). Supplier credit: 10% at order, 90% after 90 days from January 2027.
 - Already invested by the founders **USD 491,616**: pre-op 10,433; first shipment 325,806 FOB + 9,300 freight (335,106 CIF) + 70,000 customs (incl. VAT) + 10,000 handling; other one-time costs 20,000; CRM 25,000; Aug–Dec 2026 costs 21,077.
-- Sales: 1 container every 2 months to Aug 2027, then 3 a quarter, +20% a year rounded to whole containers (containers sold 8, 14, 17, 21, 25). Raya (70% of chain sales) pays cash; others 60 days.
+- Sales: 1 container every 2 months in 2027–28, 2 every 2 months in 2029–30, 3 every 2 months in 2031 (containers sold 6, 6, 12, 12, 18). Raya (70% of chain sales) pays cash; others 60 days.
 - Staff: CEO USD 6,000, CFO USD 4,000, COO USD 2,500, sales executive EGP 25,000, accountant EGP 15,000. Fixed costs per v17 plus small office (EGP 25,000) and cleaning company (EGP 21,500.0).
-- Revenue **$4.3M → $13.8M** a year (**$46.7M** over 5 years); net profit after tax **$7.2M** (NORCO Egypt only).
-- Funding need (lowest cash, no outside money): **USD 102,690** in Apr-27; the USD 650,000 investment keeps cash above USD 547,310.
+- Revenue **$3.3M → $9.9M** a year (**$29.6M** over 5 years); net profit after tax **$3.8M** (NORCO Egypt only); profits repay the full USD 650,000 investment by 2029, within four years.
+- Office rent about EGP 500,000 a year. Costs added 18 Dec 2026: an administrative assistant (EGP 18,000), a driver (EGP 12,000) and an office boy (EGP 6,000) a month; office furniture & computers USD 25,000; two company cars (Toyota Land Cruiser and Corolla) USD 140,000 plus about EGP 30,000 a month to run; marketing USD 100,000 in Year 1 incl. a TV campaign, promotional products and outdoor, print & radio (+USD 40,000 a year in every year).
+- Funding need (lowest cash, no outside money): **USD 276,270** in Apr-27; the USD 650,000 investment keeps cash above USD 373,730.
 
 ## Market size and share
 
@@ -35,7 +36,7 @@ Lithium storage for homes & businesses assumed at 15% → NORCO's share 2.8% (20
 
 ## The offer
 
-- **Investor: USD 650,000 in December 2026 for 30%** of NORCO Egypt; implied value before the investment USD 1,360,000; 56% IRR, 7.4×.
+- **Investor: USD 650,000 in December 2026 for 30%** of NORCO Egypt; implied value before the investment USD 1,400,000; 37% IRR, 4.4×.
 - Shares after the investment: Nour Al Agha 55%, Mahmoud Sherif 5%, Mohamad Higazi 5%, OjOMoney 5%, investor 30%.
 - **Investor pitch:** one-page pitch at the front of the business plan, and a 13-slide pitch deck (Slides artifact).
 

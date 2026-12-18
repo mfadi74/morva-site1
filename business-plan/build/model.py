@@ -13,7 +13,7 @@ Built on the founder's information, in this order of precedence:
        paid by the investor in December 2026.
      - plan starts January 2027; Egypt only (exports shown as upside).
      - sales: 1 container every 2 months for 8 months, then 3 every 3 months; +20% a year.
-     - extra staff from September 2027; small office <= EGP 25,000; no 5th Settlement showroom (18 Dec 2026).
+     - office rent about EGP 500,000 a year; no 5th Settlement showroom (18 Dec 2026).
      - new price list (18 Dec 2026); shares after the investment 55 / 5 / 5 / OjOMoney 5 / investor 30.
      - OjOMoney: registrations, sales contracts, B2B, B2C for shares (no cash fees); share calculated
        with OjOMoney's own formula. Investor: shares only (no order finance). New shares dilute all.
@@ -169,22 +169,15 @@ CHAIN_CREDIT_LAG = 2                 # 60 days for the other chains and showroom
 CREDIT_FROM = 0                      # founder 19 Dec 2026: NOR CO UAE supplies on 10% at order + 90% after 90 days from day one
 
 def egypt_year_containers(y):
-    """Whole containers sold in plan year y (0 = 2027). Founder 19 Dec 2026: round to whole containers."""
-    if y == 0:
-        return 8                                            # 1 every 2 months Jan-Aug, then 3 a quarter
-    return round(12 * (1 + GROWTH) ** min(y, 4))           # 14, 17, 21, 25; Year 6+ held at Year 5 (stock only)
-
-def quarter_split(n):
-    """Split n whole containers over 4 quarters, the extra ones in the later quarters (sales grow in the year)."""
-    base, extra = divmod(n, 4)
-    return [base + (1 if q >= 4 - extra else 0) for q in range(4)]
+    """Whole containers sold in plan year y (0 = 2027). Founder 18 Dec 2026: one container every two months in Years 1-2,
+    two every two months in Years 3-4 and three every two months in Year 5. Year 6+ held at Year 5 (stock only)."""
+    return [6, 6, 12, 12, 18][min(y, 4)]                    # founder 18 Dec 2026: 1 every 2 months (Y1-2), 2 (Y3-4), 3 (Y5)
 
 def egypt_sales_plan(scale=1.0, months=72):
-    s = [0.5] * 8 + [1.0] * 4                               # 2027: 8 containers
-    y = 1
+    s = []
+    y = 0
     while len(s) < months:
-        for q in quarter_split(egypt_year_containers(y)):
-            s += [q / 3] * 3                                # each quarter's whole containers sold evenly over 3 months
+        s += [egypt_year_containers(y) / 12] * 12          # sold evenly: (y + 1) containers every two months
         y += 1
     s = s[:months]
     # Founder 18 Dec 2026 cut the October 2027 order by one container; restored 19 Dec 2026
@@ -227,12 +220,16 @@ def export_months(mkt):
 SI = 0.1875                                                   # Egypt employer social insurance (v11), on EGP salaries
 SEP = 8                                                       # month index of September 2027 (sales step up)
 # role, start month index, monthly salary, currency, headcount Y1..Y5, service team?
-STAFF = [  # founder 18 Dec 2026: five people only
+STAFF = [  # founder 18 Dec 2026: five people, then an assistant, a driver and an office boy (eight)
     ("Chief Executive Officer (CEO)", 0, 6000, "USD", [1, 1, 1, 1, 1], False),
     ("Chief Financial Officer (CFO)", 0, 4000, "USD", [1, 1, 1, 1, 1], False),
     ("Chief Operating Officer (COO)", 0, 2500, "USD", [1, 1, 1, 1, 1], False),
     ("Sales executive", 0, 25000, "EGP", [1, 1, 1, 1, 1], False),
     ("Accountant (ETA e-invoicing, VAT)", 0, 15000, "EGP", [1, 1, 1, 1, 1], False),
+    # founder 18 Dec 2026: three support roles added
+    ("Administrative assistant", 0, 18000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Driver", 0, 12000, "EGP", [1, 1, 1, 1, 1], False),
+    ("Office boy", 0, 6000, "EGP", [1, 1, 1, 1, 1], False),
 ]
 def _staff_month(r, m):
     role, st, sal, cur, hc, svc = r
@@ -251,15 +248,17 @@ CLEANER_FT_EGP = round(MIN_WAGE_2027 * (1 + SI) * 1.30 * 1.14, -2)
 CLEANER_OFFICE_EGP = 52 * 125
 CLEANING_EGP = CLEANER_FT_EGP + CLEANER_OFFICE_EGP
 # Monthly running costs (EGP): (item, EGP a month, start month index, source, V4 had)
-OPEX_LINES = [  # v17 Opex sheet (17 Dec 2026) + the small office and cleaning company set by the founder
+OPEX_LINES = [  # v17 Opex sheet (17 Dec 2026) + the office, cleaning company and cars set by the founder
     ("Showroom rent — 6th October City", 10000, 0, "v17 (confirmed lease)", "EGP 10,000"),
     ("Warehouse rent (smaller or shared)", 15000, 0, "v17: budget limit 15,000", "USD 3,000"),
-    ("Small office", 25000, 0, "Founder: up to EGP 25,000 a month", "USD 3,000"),
+    ("Office rent", round(500000 / 12), 0, "Founder: about EGP 500,000 a year", "USD 3,000"),
     ("Utilities, internet, phones (all sites)", 5000, 0, "v17", "USD 1,100"),
     ("Insurance — stock & premises", 5000, 0, "v17", "USD 200"),
     ("Admin, licences, ETA e-invoicing, bank charges", 5000, 0, "v17", "USD 600"),
     ("Cleaning company (showroom & warehouse full-time; office 3 half-days a week)", CLEANING_EGP, 0,
      "Official minimum wage EGP 8,500 (Jan 2027) + insurance, company margin, 14% VAT", "—"),
+    ("Company cars: fuel, insurance, licences & maintenance (2 cars)", 30000, 0,
+     "Estimate for the Land Cruiser and Corolla (comprehensive insurance ~3% of value a year)", "—"),
     ("Larger warehouse (from Year 3)", 15000, 24, "Volume growth (assumption)", "—"),
 ]
 def opex_month_egp(m):
@@ -272,7 +271,7 @@ EGYPT_CORE_OPEX = [EGYPT_STAFF[y] + EGYPT_PREMISES[y] for y in range(5)]
 STAFF_COST_TOTAL = [round(staff_cost(False, y) + staff_cost(True, y)) for y in range(5)]
 def core_opex_m(m):
     return staff_cost_m(False, m) + opex_month_egp(m) / FX
-MARKETING      = [60000, 75000, 90000, 105000, 120000]     # marketing plan (incl. 2 exhibitions/yr)
+MARKETING      = [100000, 115000, 130000, 145000, 160000]  # founder 18 Dec 2026: + USD 40,000 a year for advertising, TV & promotional products
 EXPORT_DESK    = [0, 24000, 30000, 30000, 36000]           # only in the export upside case
 # Installation & after-sales: one outsourced contract with a service partner (no in-house technicians).
 #  - installation EGP 12,500 per installed unit and delivery EGP 1,500 (v11; inside the per-order cost)
@@ -288,9 +287,10 @@ SERVICE_RETAINER = [round(v * 12 / FX) for v in SERVICE_RETAINER_EGP]
 SETUP = [  # one-time (item, USD, month index). Month 0 = January 2027; the capital-increase cost is paid Dec 2026.
     (f"Capital increase to EGP 2,000,000: lawyer & paperwork (EGP {LAWYER_EGP:,})", LAWYER_USD, 0),
     ("Factory, product & quality registrations (GOEIC)", 8000, 0),
-    ("Rent deposits — warehouse & office (3 months)", round(3 * (30000 + 25000) / FX), 0),
+    ("Rent deposits — warehouse & office (3 months)", round(3 * (15000 + 500000 / 12) / FX), 0),
     ("Warehouse racking, pallet truck & safety equipment", 10000, 0),
-    ("Office furniture & computers", 8000, 0),
+    ("Office furniture & computers", 25000, 0),                    # founder 18 Dec 2026
+    ("Company cars: Toyota Land Cruiser and Toyota Corolla", 140000, 0),   # founder 18 Dec 2026: USD 140,000 for both
     ("E-invoicing & IT set-up (CRM already owned)", 3000, 0),
     ("Display & demo systems (showrooms, exhibitions)", 10000, 1),
 ]
@@ -307,13 +307,18 @@ MARKETING_Y1 = [   # Year-1 marketing budget (USD) — channel plan: retail chai
     ("Point-of-sale material: AR/EN shelf talkers, standees, brochures", 5000),
     ("One Cairo energy exhibition (booth, demo system)", 4000),
     ("I LOCK dealer-network launch: dealer meetings and sample kits", 3400),
+    # founder 18 Dec 2026: + USD 40,000 for advertising, TV and promotional products
+    ("TV advertising: summer power-cut campaign, incl. producing a 30-second ad", 25000),
+    ("Promotional products: branded power banks, caps and giveaways for partners and buyers", 8000),
+    ("Outdoor, print and radio advertising around partner branches", 7000),
 ]
 assert sum(v for _, v in MARKETING_Y1) == MARKETING[0]
 # Year-1 monthly marketing budget (USD), Jan-Dec 2027, by activity in MARKETING_Y1 order — timed to the Year-1 calendar:
 # I LOCK launch Jan-Mar, first Raya / B.TECH displays from March, summer power-cut campaign May-Aug,
 # roll-out with 3 containers a quarter in Sep-Oct, Cairo exhibition in October.
 MARKETING_SHORT = ["Displays & demo units", "Co-op ads with partners", "Digital ads", "Staff training & incentives",
-                   "Point-of-sale material", "Exhibition", "I LOCK dealer launch"]
+                   "Point-of-sale material", "Exhibition", "I LOCK dealer launch",
+                   "TV advertising", "Promotional products", "Outdoor, print & radio"]
 MARKETING_MONTHLY_Y1 = [
     [0, 0, 2500, 2500, 2000, 1500, 1000, 1000, 4000, 3500, 1000, 1000],   # displays & demo units
     [0, 0, 500, 1000, 1500, 1500, 1500, 1000, 1000, 1000, 500, 500],      # co-op advertising
@@ -322,6 +327,9 @@ MARKETING_MONTHLY_Y1 = [
     [0, 1500, 1000, 500, 500, 0, 0, 0, 1000, 500, 0, 0],                  # point-of-sale material
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 4000, 0, 0],                              # exhibition
     [400, 1500, 1000, 0, 500, 0, 0, 0, 0, 0, 0, 0],                       # I LOCK dealer launch
+    [0, 0, 0, 6000, 7000, 7000, 5000, 0, 0, 0, 0, 0],                     # TV: ad produced in April, on air May-July
+    [0, 0, 3000, 0, 0, 0, 0, 0, 3000, 2000, 0, 0],                        # promotional products
+    [0, 0, 0, 2000, 0, 2000, 0, 0, 3000, 0, 0, 0],                        # outdoor, print & radio
 ]
 for (_n, _v), _row in zip(MARKETING_Y1, MARKETING_MONTHLY_Y1):
     assert sum(_row) == _v and len(_row) == 12, _n
@@ -510,7 +518,7 @@ assert BUDGET >= CAPITAL_INCREASE_USD
 _setup_main = sum(s[1] for s in SETUP if not _svc(s[0]))
 _setup_svc = sum(s[1] for s in SETUP if _svc(s[0]))
 USE_OF_FUNDS = [
-    ["Lawyer & paperwork for the capital increase, registrations, deposits, warehouse and office set-up", _setup_main],
+    ["Set-up: capital-increase lawyer, registrations, deposits, warehouse, office furniture & computers, two company cars", _setup_main],
     ["Working capital: stock bought ahead of sales and running costs until sales catch up",
      round(NEED_RAW) - _setup_main - _setup_svc],
     ["Cushion above the lowest cash point", BUDGET - round(NEED_RAW)],
@@ -720,3 +728,17 @@ if __name__ == "__main__":
     print("Breakeven price cut", round(BREAKEVEN_PRICE_CUT * 100, 1), "%")
     print("Cap table:", [(n[:14], round(v * 100, 1)) for n, v in CAP_TABLE])
     print("OK")
+
+# ============================================================ PAYBACK (founder 18 Dec 2026: "full investment achieved by Year 4")
+# The year in which NORCO Egypt's cumulative profit after tax first covers the investment.
+def _payback_year(amount):
+    run = 0.0
+    for y, v in enumerate(PA["group_np"]):
+        run += v
+        if run >= amount:
+            return y
+    return None
+PAYBACK_YEAR = _payback_year(BUDGET_A)                        # 0 = 2027
+PAYBACK_TARGET_YEAR = 3                                       # founder: within the fourth year (2030)
+CUM_NP = [sum(PA["group_np"][:y + 1]) for y in range(5)]
+assert PAYBACK_YEAR is not None and PAYBACK_YEAR <= PAYBACK_TARGET_YEAR, "payback later than the founder's Year-4 target"

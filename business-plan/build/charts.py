@@ -77,7 +77,7 @@ def chart_revenue():
     style(ax); ax.yaxis.set_major_formatter(musd); ax.set_ylim(0, max(PA["group_revenue"]) * 1.32)
     ax.yaxis.set_major_locator(MultipleLocator(3_000_000))
     title(ax, f"Revenue grows to {m(PA['group_revenue'][4])} by Year 5",
-          "USD, ex-VAT · Egypt only · new price list · 8 containers sold in 2027, then +20% a year")
+          "USD, ex-VAT · Egypt only · new price list · 6, 6, 12, 12 and 18 containers a year")
     ax.legend(loc="upper left", frameon=False, ncol=3, fontsize=9.5)
     save(fig, "revenue_streams.png")
 
@@ -141,7 +141,7 @@ def chart_use_of_funds():
     rows = M.USE_OF_FUNDS[::-1]
     fig, ax = plt.subplots(figsize=(9, 3.9))
     labels = [r[0].split(" (")[0].split(":")[0].split(" for the")[0].split(",")[0] for r in rows]
-    labels = [("Set-up: lawyer, registrations, premises" if l.startswith("Lawyer") else l) for l in labels]; vals = [r[1] for r in rows]
+    labels = [("Set-up: lawyer, registrations, premises, cars" if l.startswith("Set-up") else l) for l in labels]; vals = [r[1] for r in rows]
     cols = [B["grid"] if "Contingency" in l else (B["navy"] if "Working" in l else B["teal"]) for l in labels]
     ax.barh(labels, vals, color=cols, height=0.6, zorder=3)
     for i, v in enumerate(vals):
