@@ -14,6 +14,7 @@ Raya/chain payment terms); OjOMoney's services contract and partnership scenario
 |------|------------|
 | **NORCO_Vestwoods_Business_Plan.docx** | 28-page plan: one-page investor pitch, summary, ownership & capital increase, money already invested, market analysis with market size & share, Egypt price study, products & channels, marketing strategy (Raya, B.TECH, I LOCK, showrooms) with a Year-1 monthly budget, sales plan & supplier terms, installation & after-sales contract, staffing & running costs, financial plan, the investment, investor share & OjOMoney, risks, roadmap. |
 | **NORCO_Vestwoods_Investor_Model.xlsx** | 20 formula-driven sheets, incl. Invested Capital, Investment & Use of Funds, Sales & Orders, Price List, Market Prices, Unit Economics (per container), Market Size & Share, Staff Plan, Operating Costs, 5-Year P&L, Cash Flow Year 1, 5Y Cash Flow, After-Sales Service, OjOMoney, Investor Shares, Sensitivity, Marketing Plan. |
+| **Arabic versions (`*_AR`)** | Right-to-left Arabic copies of the business plan (`NORCO_Vestwoods_Business_Plan_AR.docx`), the workbook (`NORCO_Vestwoods_Investor_Model_AR.xlsx`, Arabic sheet names, identical figures and formulas) and the brief (`NORCO_Vestwoods_Investor_Brief_AR.html / .pdf`), with Arabic charts in `assets_ar/`. Built from the same model and builders with `NORCO_LANG=ar`. |
 | **NORCO_Egypt_Marketing_Plan_AR.docx** | Arabic marketing plan (right-to-left, 4 pages): strategy, target partners (Raya, B.TECH, I LOCK, electrical showrooms), partner offer, Year-1 calendar, budget by activity and by month, budget by year, KPIs. Built by `build/build_marketing_ar.py` from the same model. |
 | **NORCO_Vestwoods_Investor_Brief.html / .pdf** | Short visual brief (light/dark, phone-friendly; 4-page A4 PDF). |
 | **assets/** | Eight charts. |
@@ -51,6 +52,12 @@ removing installation and delivery. The plan uses the new price list (Dec 2026);
 python3 -m pip install openpyxl python-docx matplotlib numpy
 cd build
 python3 model.py && python3 charts.py && python3 build_xlsx.py && python3 build_docx.py && python3 build_html.py
+# Arabic, right-to-left versions (needs matplotlib 3.11+ for Arabic chart text):
+for b in charts build_xlsx build_docx build_html; do NORCO_LANG=ar python3 $b.py; done
 ```
 
 `build/model.py` is the single source of truth (60-month cash engine).
+
+### Arabic translations
+
+Every text in the plan, workbook, brief and charts passes through `build/i18n.py`. With `NORCO_LANG=ar` it is looked up in `build/ar_text.py`, keyed by the English text with each number as a slot (`⟦0⟧`), so the Arabic picks up new figures by itself. If an English sentence changes or a new one is added, the Arabic build stops and lists it in `build/ar_missing.json`: add its Arabic in a file under `build/ar_parts/` (keyed by the English text) and run `python3 merge_ar.py <keys.json>`, or add it to `ar_text.py` directly. `rtl_docx.py`, `rtl_xlsx.py` and `rtl_html.py` turn the outputs right to left.

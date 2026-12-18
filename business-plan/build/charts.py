@@ -7,7 +7,17 @@ import matplotlib.font_manager as fm
 import model as M
 import os, glob
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
+from i18n import tr, AR
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets_ar" if AR else "assets")
+if AR or os.environ.get("NORCO_EXTRACT"):
+    # Every chart text passes through Text.set_text: translate it there. Matplotlib (3.11+, with libraqm)
+    # shapes Arabic and lays it out right to left by itself, so no reshaping is done here.
+    import matplotlib.text as _mtext
+    _orig_set_text = _mtext.Text.set_text
+    def _set_text(self, s):
+        s = "" if s is None else str(s)
+        return _orig_set_text(self, "\n".join(tr(line) for line in s.split("\n")))
+    _mtext.Text.set_text = _set_text
 os.makedirs(OUT, exist_ok=True)
 for f in glob.glob(os.path.join(OUT, "*.png")):
     os.remove(f)                                    # clear stale charts from the old plan
@@ -17,7 +27,7 @@ for f in ["/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
     except Exception: pass
 B = M.BRAND
 plt.rcParams.update({
-    "font.family": "Liberation Sans", "font.size": 11,
+    "font.family": "DejaVu Sans" if AR else "Liberation Sans", "font.size": 11,
     "axes.edgecolor": B["muted"], "axes.linewidth": 0.8,
     "text.color": B["ink"], "axes.labelcolor": B["ink"],
     "xtick.color": B["muted"], "ytick.color": B["muted"],
@@ -43,8 +53,8 @@ def m(v): return f"${v/1e6:.1f}M" if abs(v) >= 950_000 else f"${v/1000:.0f}K"
 musd = FuncFormatter(lambda v, _: f"${v/1e6:.0f}M" if v else "0")
 
 def title(ax, t, sub):
-    ax.set_title(t, loc="left", fontsize=14, fontweight="bold", color=B["navy"], pad=26)
-    ax.text(0, 1.03, sub, transform=ax.transAxes, fontsize=10, color=B["muted"])
+    ax.set_title(t, loc="right" if AR else "left", fontsize=14, fontweight="bold", color=B["navy"], pad=26)
+    ax.text(1 if AR else 0, 1.03, sub, transform=ax.transAxes, fontsize=10, color=B["muted"], ha="right" if AR else "left")
 
 PA = M.PA
 def mm(v): return f"${v/1e6:.2f}M"

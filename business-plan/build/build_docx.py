@@ -8,9 +8,10 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 import model as M
+from i18n import tr, AR
 
-ASSETS = os.path.join(os.path.dirname(__file__), "..", "assets")
-OUT = os.path.join(os.path.dirname(__file__), "..", "NORCO_Vestwoods_Business_Plan.docx")
+ASSETS = os.path.join(os.path.dirname(__file__), "..", "assets_ar" if AR else "assets")
+OUT = os.path.join(os.path.dirname(__file__), "..", "NORCO_Vestwoods_Business_Plan_AR.docx" if AR else "NORCO_Vestwoods_Business_Plan.docx")
 
 NAVY = RGBColor(0x0F, 0x29, 0x42); TEAL = RGBColor(0x0F, 0x6E, 0x6A)
 GOLD = RGBColor(0xC8, 0x89, 0x2A); INK = RGBColor(0x1A, 0x1A, 0x19)
@@ -52,9 +53,9 @@ def hairline(table, color="D8DCE0"):
     table._tbl.tblPr.append(borders)
 
 def run(p, text, size=10.5, bold=False, color=INK, italic=False):
-    r = p.add_run(text)
+    r = p.add_run(tr(text))
     r.font.size = Pt(size); r.font.bold = bold; r.font.italic = italic
-    r.font.color.rgb = color; r.font.name = "Calibri"
+    r.font.color.rgb = color; r.font.name = "Arial" if AR else "Calibri"
     return r
 
 def para(text="", size=10.5, bold=False, color=INK, align=None, space_after=6, space_before=0, italic=False):
@@ -741,5 +742,8 @@ for n in [
 para(space_after=8)
 para("Full figures: NORCO_Vestwoods_Investor_Model.xlsx (formula-driven).", 9, False, MUTED, WD_ALIGN_PARAGRAPH.CENTER, italic=True)
 
+if AR:
+    from rtl_docx import make_rtl
+    make_rtl(doc)
 doc.save(OUT)
 print("docx written:", OUT)

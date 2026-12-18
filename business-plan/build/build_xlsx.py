@@ -7,6 +7,7 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 import model as M
+from i18n import tr, AR
 
 NAVY = "0F2942"; GOLD = "C8892A"; TEAL = "0F6E6A"; INK = "1A1A19"
 BAND = "F5F3EE"; GREEN = "E7F1EC"; WHITE = "FFFFFF"; MUTED = "5C5B57"
@@ -14,13 +15,13 @@ BAND = "F5F3EE"; GREEN = "E7F1EC"; WHITE = "FFFFFF"; MUTED = "5C5B57"
 wb = openpyxl.Workbook()
 
 def F(sz=10, b=False, color=INK, italic=False):
-    return Font(name="Calibri", size=sz, bold=b, color=color, italic=italic)
+    return Font(name="Arial" if AR else "Calibri", size=sz, bold=b, color=color, italic=italic)
 def fill(hex_):
     return PatternFill("solid", fgColor=hex_)
 thin = Side(style="thin", color="D9D7CF")
 BOX = Border(left=thin, right=thin, top=thin, bottom=thin)
-L = Alignment(horizontal="left", vertical="center", wrap_text=True)
-R = Alignment(horizontal="right", vertical="center")
+L = Alignment(horizontal="right" if AR else "left", vertical="center", wrap_text=True)   # RTL sheets: text starts on the right
+R = Alignment(horizontal="left" if AR else "right", vertical="center")
 C = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
 USD = '#,##0;(#,##0)'
@@ -31,7 +32,7 @@ MULT = '0.00"x"'
 COLS5 = "BCDEF"
 
 def cell(ws, ref, val, font=None, align=None, fmt=None, fillc=None, border=False):
-    c = ws[ref]; c.value = val
+    c = ws[ref]; c.value = tr(val) if isinstance(val, str) and not val.startswith("=") else val
     if font: c.font = font
     if align: c.alignment = align
     if fmt: c.number_format = fmt
@@ -264,7 +265,7 @@ for row in M.PRICE_COMPARE:
 r += 1
 r = note_rows(ws, r, [
     "Market prices are for the box only; NORCO prices include installation, delivery and service. Even after removing EGP 14,000 for installation and delivery, most NORCO battery prices are well above the market.",
-    "NORCO's landed cost for the 5.12 kWh battery (USD 1,122 ≈ EGP 72,900) is already above the market selling price (~EGP 50,000). Lower prices need lower costs: the factory price, the supply margin and the planning exchange rate.",
+    "NORCO's landed cost for the 5.12 kWh battery (USD 1,122 ≈ EGP 72,900) is already above the market selling price (~EGP 50,000). Lower prices need lower costs: the factory price, the FOB price and the planning exchange rate.",
     "The 6 kW hybrid inverter is priced in line with the market.",
 ])
 widths(ws, {"A": 24, "B": 26, "C": 15, "D": 16, "E": 18, "F": 13, "G": 14, "H": 4})
@@ -667,5 +668,8 @@ for i, (label, val) in enumerate(kpis):
     ws.row_dimensions[row+1].height = 28
 widths(ws, {c: 13 for c in "ABCDEFGH"})
 
-wb.save("../NORCO_Vestwoods_Investor_Model.xlsx")
+if AR:
+    from rtl_xlsx import make_rtl
+    make_rtl(wb, tr)
+wb.save("../NORCO_Vestwoods_Investor_Model_AR.xlsx" if AR else "../NORCO_Vestwoods_Investor_Model.xlsx")
 print("xlsx written:", len(wb.sheetnames), "sheets")

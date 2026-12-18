@@ -2,9 +2,10 @@
 """Generate the NORCO investor brief v10 (standalone HTML; PDF is a Chromium print of it)."""
 import base64, os
 import model as M
+from i18n import tr as T, AR
 
 HERE = os.path.dirname(__file__)
-ASSETS = os.path.join(HERE, "..", "assets")
+ASSETS = os.path.join(HERE, "..", "assets_ar" if AR else "assets")
 
 def data_uri(name):
     with open(os.path.join(ASSETS, name), "rb") as f:
@@ -156,7 +157,7 @@ BODY = f"""
     <div class="wrap">
       <div class="eyebrow">The investment</div>
       <h2 class="sec">Checked month by month</h2>
-      <p class="sec-lead">With Year-1 orders paid in advance, cash is lowest in {M.month_label(M.NEED_A_MONTH-1).replace('-27', ' 2027')} at about
+      <p class="sec-lead">With supplier credit from day one, cash is lowest in {M.month_label(M.NEED_A_MONTH-1).replace('-27', ' 2027')} at about
       ${M.NEED_A_RAW/1e3:,.0f}K. The ${M.BUDGET_A/1e3:,.0f}K investment covers it with a ${(M.BUDGET_A-M.NEED_A_RAW)/1e3:,.0f}K cushion, and pays in the capital
       increase to EGP 2,000,000 that NORCO Egypt needs to import in its own name.</p>
       <div class="figrid">
@@ -203,7 +204,7 @@ BODY = f"""
       <h2 class="sec">Five-year plan</h2>
       <div class="tscroll"><table class="t"><tr><th>USD</th>{''.join(f'<th>{y}</th>' for y in M.YEARS)}</tr>{pl_rows}</table></div>
       <p class="note">Points to confirm: prices vs market; OjOMoney's agreement and targets;
-      Vestwoods credit from month 13; rents until leases are signed; valuation subject to a shareholders' agreement.</p>
+      supplier credit to be signed; rents until leases are signed; valuation subject to a shareholders' agreement.</p>
     </div>
   </section>
 
@@ -324,14 +325,21 @@ STYLE = """
 
 
 STYLE = STYLE + EXTRA_CSS
+SUFFIX = "_AR" if AR else ""
+if AR or os.environ.get("NORCO_EXTRACT"):
+    from rtl_html import translate_html, RTL_CSS
+    BODY = translate_html(BODY, T)
+    if AR:
+        STYLE = STYLE + RTL_CSS
 frag = STYLE + BODY
-with open(os.path.join(HERE, "..", "NORCO_Vestwoods_Investor_Brief.fragment.html"), "w") as f:
+with open(os.path.join(HERE, "..", f"NORCO_Vestwoods_Investor_Brief{SUFFIX}.fragment.html"), "w") as f:
     f.write(frag)
-standalone = ("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+HTML_ATTRS = 'lang="ar"' if AR else 'lang="en"'   # RTL is set on .brief (a dir="rtl" root breaks scaled PDF printing)
+standalone = ("<!doctype html><html " + HTML_ATTRS + "><head><meta charset=\"utf-8\">"
               "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-              "<title>NORCO Investment Proposal</title>"
+              f"<title>{T('NORCO Investment Proposal')}</title>"
               "<style>body{margin:0}</style>" + STYLE + "</head><body>" + BODY + "</body></html>")
-with open(os.path.join(HERE, "..", "NORCO_Vestwoods_Investor_Brief.html"), "w") as f:
+with open(os.path.join(HERE, "..", f"NORCO_Vestwoods_Investor_Brief{SUFFIX}.html"), "w") as f:
     f.write(standalone)
-print("Wrote NORCO_Vestwoods_Investor_Brief.html and .fragment.html")
+print(f"Wrote NORCO_Vestwoods_Investor_Brief{SUFFIX}.html and .fragment.html")
 
