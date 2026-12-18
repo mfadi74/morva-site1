@@ -63,7 +63,11 @@ def run(p, text, size=11, bold=False, color=INK, rtl=True):
         rPr.append(OxmlElement("w:rtl"))
     return r
 
+BODY_PT = 14               # founder 18 Dec 2026: body paragraphs at 14 pt (headings, tables, cover unchanged)
+
 def para(text="", size=11, bold=False, color=INK, space_after=6, center=False):
+    if text and size <= 12:
+        size = BODY_PT
     p = doc.add_paragraph(); _pPr_bidi(p)
     p.paragraph_format.space_after = Pt(space_after)
     if center: p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -86,7 +90,7 @@ def h2(text):
 def bullet(label, body):
     p = para(space_after=3)
     p.paragraph_format.right_indent = Inches(0.25)
-    run(p, "◂  ", 10, True, GOLD); run(p, label, 11, True, NAVY); run(p, body, 11)
+    run(p, "◂  ", BODY_PT, True, GOLD); run(p, label, BODY_PT, True, NAVY); run(p, body, BODY_PT)
 
 def shade(cell, hex_color):
     tcPr = cell._tc.get_or_add_tcPr()

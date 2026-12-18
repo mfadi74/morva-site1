@@ -58,7 +58,12 @@ def run(p, text, size=10.5, bold=False, color=INK, italic=False):
     r.font.color.rgb = color; r.font.name = "Arial" if AR else "Calibri"
     return r
 
-def para(text="", size=10.5, bold=False, color=INK, align=None, space_after=6, space_before=0, italic=False):
+AR_BODY_PT = 14            # founder 18 Dec 2026: Arabic body paragraphs at 14 pt (headings, tables, cover, captions unchanged)
+_in_body = False           # becomes True at the first section heading, so the cover keeps its sizes
+
+def para(text="", size=10.5, bold=False, color=INK, align=None, space_after=6, space_before=0, italic=False, caption=False):
+    if AR and _in_body and not caption and text and size <= 10.5:
+        size = AR_BODY_PT
     p = doc.add_paragraph()
     p.paragraph_format.space_after = Pt(space_after)
     p.paragraph_format.space_before = Pt(space_before)
@@ -67,6 +72,8 @@ def para(text="", size=10.5, bold=False, color=INK, align=None, space_after=6, s
     return p
 
 def h1(num, text):
+    global _in_body
+    _in_body = True
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(16); p.paragraph_format.space_after = Pt(8)
     p.paragraph_format.keep_with_next = True
@@ -90,16 +97,17 @@ def bullet(text_runs, space_after=4):
     p.paragraph_format.left_indent = Inches(0.28)
     p.paragraph_format.space_after = Pt(space_after)
     p.paragraph_format.line_spacing = 1.1
-    run(p, "▪  ", 10.5, True, GOLD)
+    bsz = AR_BODY_PT if AR else 10.5
+    run(p, "▪  ", bsz, True, GOLD)
     if isinstance(text_runs, str): text_runs = [(text_runs, False)]
-    for t, b in text_runs: run(p, t, 10.5, b, INK)
+    for t, b in text_runs: run(p, t, bsz, b, INK)
     return p
 
 def add_chart(name, width=6.4, caption=None):
     doc.add_picture(os.path.join(ASSETS, name), width=Inches(width))
     doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
     if caption:
-        para(caption, 8.5, False, MUTED, WD_ALIGN_PARAGRAPH.CENTER, space_after=10, italic=True)
+        para(caption, 8.5, False, MUTED, WD_ALIGN_PARAGRAPH.CENTER, space_after=10, italic=True, caption=True)
 
 def table(headers, rows, widths=None, zebra=True, total_row=False, align_right_from=1, font_size=9.5):
     t = doc.add_table(rows=1, cols=len(headers))
