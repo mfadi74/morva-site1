@@ -159,7 +159,7 @@ BODY = f"""
       <h2 class="sec">Checked month by month</h2>
       <p class="sec-lead">Each container sells within two months and pays for the next, even though 2027 containers are paid in full on delivery.
       The investment arrives as ${M.INVEST_SCHEDULE[0][1]/1e3:,.0f}K in December 2026 and ${M.INVEST_SCHEDULE[1][1]/1e3:,.0f}K in early February 2027; it pays in the
-      capital increase to EGP 2,000,000, set-up and the two cars, and cash never falls below ${M.CASH_A_LOW/1e3:,.0f}K (January 2027, the tightest month).</p>
+      capital increase to EGP 2,000,000, set-up and the two cars (bought in February, after the second payment), and cash never falls below ${M.CASH_A_LOW/1e3:,.0f}K.</p>
       <div class="figrid">
         <figure class="chart"><img alt="Cash by month" src="{CH['cash_curve.png']}">
           <figcaption>Group cash, first 24 months, with and without the investment.</figcaption></figure>

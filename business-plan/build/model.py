@@ -321,7 +321,7 @@ SETUP = [  # one-time (item, USD, month index). Month 0 = January 2027; the capi
     ("Rent deposits — warehouse & office (3 months)", round(3 * (15000 + 500000 / 12) / FX), 0),
     ("Warehouse racking, pallet truck & safety equipment", 10000, 0),
     ("Office furniture & computers", 25000, 0),                    # founder 18 Dec 2026
-    ("Company cars: Toyota Land Cruiser and Toyota Corolla", 140000, 0),   # founder 18 Dec 2026: USD 140,000 for both
+    ("Company cars: Toyota Land Cruiser and Toyota Corolla", 140000, 1),   # founder 18 Dec 2026: USD 140,000 for both; 19 Dec 2026: bought in February 2027
     ("E-invoicing & IT set-up (CRM already owned)", 3000, 0),
     ("Display & demo systems (showrooms, exhibitions)", 10000, 1),
 ]

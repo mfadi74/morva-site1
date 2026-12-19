@@ -28,7 +28,7 @@ Raya/chain payment terms); OjOMoney's services contract and partnership scenario
 - OjOMoney: no shares; service provider paid 2% of the B2B (wholesale) sales it signs.
 - Already invested by the founders **USD 521,616**: incl. CRM USD 40,000, social media set-up USD 10,000, after-sales system USD 5,000.
 - Revenue **$3.2M → $9.5M** a year (**$29.5M** over 5 years); net profit after tax **$4.6M**. Profit paid out each December; the investor's 30% share returns the USD 650,000 by 2030 (USD 890K paid 2027–2030).
-- Investment USD 650,000: USD 56,000 in December 2026, USD 594,000 in early February 2027. Lowest cash USD 27,987 in January 2027 (before the February payment).
+- Investment USD 650,000: USD 56,000 in December 2026, USD 594,000 in early February 2027. The two cars are bought in February 2027, after the second payment; lowest cash about USD 168,000 (January 2027).
 
 ## Market size and share
 

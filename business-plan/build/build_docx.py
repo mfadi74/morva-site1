@@ -230,7 +230,7 @@ for t_, d in [
                     f"and {RA['moic']:.1f}× the money over five years if the plan is met."),
 ]:
     bullet([(t_, True), (d, False)])
-para("Main risks: prices above cheaper Chinese brands (prices cannot be negotiated with the supplier), a tight January 2027, and Raya's volume (Section 14).",
+para("Main risks: prices above cheaper Chinese brands (prices cannot be negotiated with the supplier), paying each 2027 container in full on delivery, and Raya's volume (Section 14).",
      9, False, MUTED, italic=True)
 doc.add_page_break()
 
@@ -245,7 +245,7 @@ para("NORCO imports Vestwoods (Haier Energy) lithium batteries, hybrid inverters
 para(f"The founders have already put USD {K(M.FOUNDERS_INVESTED)} into the business: the first shipment (USD "
      f"{K(M.FIRST_ORDER_UAE_PRICE)} FOB plus USD {K(M.FIRST_ORDER_FREIGHT)} freight, USD {K(M.FIRST_ORDER_UAE_PRICE + M.FIRST_ORDER_FREIGHT)} CIF; USD {K(M.FIRST_ORDER_CUSTOMS)} customs and USD {K(M.FIRST_ORDER_HANDLING)} handling), the CRM (USD {K(M.CRM_COST)}), social media set-up (USD {K(M.SOCIAL_SETUP)}), the after-sales system (USD {K(M.AFTERSALES_SYSTEM)}), the "
      f"6th October showroom, licences, other one-time costs (USD {K(M.OTHER_ONE_TIME_PAID)}) and the costs of August–December 2026. A month-by-month cash plan shows that "
-     f"each container sells within two months and pays for the next, so without outside money cash would dip only about USD {K(M.NEED_A_RAW)} below zero ({M.month_label(M.NEED_A_MONTH-1).replace('-27', ' 2027')}, when set-up and the two cars are paid). "
+     f"each container sells within two months and pays for the next, so without outside money cash would dip only about USD {K(M.NEED_A_RAW)} below zero ({M.month_label(M.NEED_A_MONTH-1).replace('-27', ' 2027')}, when the cars and the March container are paid). "
      f"NORCO asks for USD {K(M.BUDGET_A)} for new shares: " + f"USD {K(M.INVEST_SCHEDULE[0][1])} in December 2026 and USD {K(M.INVEST_SCHEDULE[1][1])} in early February 2027" + f". It pays in the capital increase to EGP {M.CAPITAL_NEW_EGP:,} that NORCO Egypt needs to import in its own name, "
      f"pays every 2027 container in full on delivery, and keeps cash above USD {K(M.CASH_A_LOW)} in every month.", space_after=8)
 kpi_band([(KK(M.FOUNDERS_INVESTED), "ALREADY INVESTED BY FOUNDERS"), (KK(M.BUDGET_A), "INVESTMENT (DEC 2026 – FEB 2027)"),
@@ -653,15 +653,15 @@ add_chart("cash_curve.png", 6.2, "Group cash by month. Orange: with no outside m
 table(["Use of the investment", "USD"], [[n, K(v)] for n, v in M.USE_OF_FUNDS] + [["Total investment", K(M.BUDGET_A)]],
       widths=[5.2, 1.4], total_row=True, font_size=9)
 table(["How the amount was sized", "USD"], [
-    [f"Lowest cash with no outside money ({M.month_label(M.NEED_A_MONTH-1)}: set-up and the two cars)", K(M.NEED_A_RAW)],
+    [f"Lowest cash with no outside money ({M.month_label(M.NEED_A_MONTH-1)}: the cars and the March container)", K(M.NEED_A_RAW)],
     ["Investment agreed (December 2026 – February 2027)", K(M.BUDGET_A)],
     [f"Lowest cash with the investment ({M.month_label(M.CASH_A_LOW_M-1)})", K(M.CASH_A_LOW)],
     [f"of which paid in as registered capital (EGP {M.CAPITAL_INCREASE_EGP:,})", K(M.CAPITAL_INCREASE_USD)],
 ], widths=[5.2, 1.4], total_row=False, font_size=9)
 para(f"USD {K(M.INVEST_SCHEDULE[0][1])} arrives in December 2026 to pay in the capital increase and the lawyer before trading starts; "
-     f"the remaining USD {K(M.INVEST_SCHEDULE[1][1])} arrives in early February 2027. January 2027 is the tightest month: set-up, the two "
-     f"cars and running costs are paid before the February payment, and cash falls to about USD {K(M.CASH_A_LOW)}. If the first container "
-     "sells slowly in January, the car purchase should wait until February. From March each container is paid in full on delivery "
+     f"the remaining USD {K(M.INVEST_SCHEDULE[1][1])} arrives in early February 2027. The two cars "
+     f"(USD 140,000) are bought in February, after that payment, so cash never falls below USD {K(M.CASH_A_LOW)} "
+     f"({M.month_label(M.CASH_A_LOW_M-1).replace('-27', ' 2027')}). From March each container is paid in full on delivery "
      "from the investment and from sales of the previous container.", 9, False, MUTED, italic=True)
 
 # =====================================================================
@@ -700,7 +700,7 @@ h1("14", "Risks and How They Are Managed")
 table(["Risk", "Impact", "How it is managed"], [
     ["Prices above the market (Section 5)", "High", f"Supplier prices cannot be negotiated; sell through Raya with instalments; Egypt still profitable with prices up to ~{P0(M.BREAKEVEN_PRICE_CUT)} lower"],
     ["Egyptian pound weakens", "High", "Planning rate 65 vs bank ~54; prices reviewed with each order"],
-    ["Tight cash in January 2027", "High", f"Only USD {K(M.INVEST_SCHEDULE[0][1])} arrives before February; delay the car purchase to February if January sales are slow"],
+    ["Investor's February payment late", "High", f"Only USD {K(M.INVEST_SCHEDULE[0][1])} arrives in December; the cars are bought only after the February payment"],
     ["Raya takes less than 70% or asks for credit", "High", f"Raya ({P0(M.MIX[0])} of units) pays cash on delivery; others 60 days; longer terms only within the cash plan"],
     ["Sales slower than planned", "Medium", "A container every two months, each paid from the last one's sales; lean fixed costs (8 staff)"],
     ["Capital increase or import certificate delayed", "Medium", f"First investor payment in December 2026; an importing company would add {P0(M.IMPORTER_FEE)} until the certificate is issued"],

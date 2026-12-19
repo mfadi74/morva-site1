@@ -190,9 +190,9 @@ cell(ws, f"A{r}", "TOTAL INVESTMENT", F(11, True, WHITE), L, border=True, fillc=
 cell(ws, f"B{r}", f"=SUM(B{first}:B{r-1})", F(11, True, WHITE), R, fmt=USD, border=True, fillc=NAVY); r += 2
 hdr(ws, r, ["How the amount was sized", "USD", "Note"]); ws.merge_cells(f"C{r}:H{r}"); r += 1
 for a, v, n in [
-    ("Lowest cash with no outside money", round(M.NEED_A_RAW), f"Month {M.NEED_A_MONTH} ({M.month_label(M.NEED_A_MONTH-1)}): set-up and the two cars"),
+    ("Lowest cash with no outside money", round(M.NEED_A_RAW), f"Month {M.NEED_A_MONTH} ({M.month_label(M.NEED_A_MONTH-1)}): the cars and the March container"),
     ("Investment agreed", M.BUDGET_A, "USD 56,000 Dec 2026 + USD 594,000 early Feb 2027"),
-    ("Lowest cash with the investment", round(M.CASH_A_LOW), f"{M.month_label(M.CASH_A_LOW_M-1)}: before the February payment"),
+    ("Lowest cash with the investment", round(M.CASH_A_LOW), f"{M.month_label(M.CASH_A_LOW_M-1)}: cars bought in February, after the investor's payment"),
     ("of which paid in as registered capital", M.CAPITAL_INCREASE_USD, f"EGP {M.CAPITAL_INCREASE_EGP:,}: stays in NORCO Egypt's bank and funds stock"),
 ]:
     b_ = a.startswith("Investment")
