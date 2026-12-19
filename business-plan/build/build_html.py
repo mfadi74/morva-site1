@@ -203,7 +203,7 @@ BODY = f"""
       <div class="eyebrow">The numbers</div>
       <h2 class="sec">Five-year plan</h2>
       <div class="tscroll"><table class="t"><tr><th>USD</th>{''.join(f'<th>{y}</th>' for y in M.YEARS)}</tr>{pl_rows}</table></div>
-      <p class="note">Points to confirm: prices vs market; supplier terms from 2028 (20% at order, 80% 60 days later) to be signed; rents until leases are signed; valuation subject to a shareholders' agreement.</p>
+      <p class="note">Figures in US dollars at EGP 65 per dollar. Valuation and shares are subject to a signed shareholders' agreement.</p>
     </div>
   </section>
 

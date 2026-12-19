@@ -1437,5 +1437,6 @@ AR = {
  "Estimate (comprehensive insurance ~⟦0⟧% of value a year)": "تقدير (تأمين شامل بنحو ⟦0⟧% من القيمة سنوياً)",
  "OjOMoney (founder)": "OjOMoney (المؤسس)",
  "OjOMoney (founder); shown as a monthly average": "OjOMoney (المؤسس)؛ معروضة كمتوسط شهري",
- "OjOMoney*": "OjOMoney*"
+ "OjOMoney*": "OjOMoney*",
+ "Figures in US dollars at EGP ⟦0⟧ per dollar. Valuation and shares are subject to a signed shareholders' agreement.": "الأرقام بالدولار الأمريكي بسعر ⟦0⟧ جنيهاً للدولار. والتقييم والحصص رهن اتفاقية مساهمين موقّعة."
 }

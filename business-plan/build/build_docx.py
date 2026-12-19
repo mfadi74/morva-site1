@@ -729,18 +729,6 @@ table(["When", "Milestone"], [
     [f"{2027 + M.INV_PAYBACK_YEAR}", f"The investor's profit share passes the USD {K(M.BUDGET_A)} invested (repaid in Year 4); three containers from November (13 in the year)"],
     ["2031", "Three containers every two months (18 in the year)"],
 ], widths=[1.5, 5.1], align_right_from=9, font_size=9)
-h2("Points to confirm")
-for n in [
-    f"Prices: the market check shows most NORCO prices are still {M.MARKET_RANGE} comparable products; supplier prices stay as they are (Section 5.3).",
-    "OjOMoney's 2% is counted on all wholesale (B2B) sales; it only applies to contracts OjOMoney signs.",
-    f"Supply terms: FOB price USD {K(M.SUPPLY_PRICE_PO)} a container (CIF USD {K(M.SUPPLY_PRICE_PO + M.FREIGHT_PO)} with freight); paid in full on delivery in 2027; from 2028, 20% at order and 80% 60 days later.",
-    "The warehouse rent is an estimate until the lease is signed (Section 10.1).",
-    "Installed prices are assumed to include installation and delivery.",
-    "Customs duty of 5% on batteries assumes the all-in-one units are classed as batteries; inverters at 0%.",
-    "Valuation and shares are for discussion and need a signed shareholders' agreement.",
-]:
-    bullet(n)
-para(space_after=8)
 
 if AR:
     from rtl_docx import make_rtl
