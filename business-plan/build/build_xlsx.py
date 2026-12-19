@@ -123,7 +123,8 @@ A = [
     ("Factory, product & quality registrations", 8000, "Founder: USD 5,000–8,000; top of range", USD),
     ("Monthly running costs, Year 1 average (EGP)", round(M.PREMISES_EGP[0]), "Operating Costs sheet; no 5th Settlement showroom", "#,##0"),
     ("Egypt corporate tax", M.TAX_EGYPT, "Losses carried forward", PCT),
-    ("Social media & after-sales operations", 5000, "USD a month (founder 19 Dec 2026); no after-sales service contract", USD),
+    ("Social media operations", 5000, "USD a month (founder 19 Dec 2026)", USD),
+    ("OjOMoney services", "See Operating Costs", "After-sales EGP 150,000/month; accounting EGP 40,000/month; auditor EGP 50,000/quarter; tax filings EGP 200,000/year; registrations & go-to-market and after-sales system EGP 250,000 each, once", None),
 ]
 r = 5
 for name, val, note, fmt in A:
@@ -170,7 +171,7 @@ cell(ws, f"A{r}", "Readiness", F(11, True, GOLD), L); r += 1
 for a, b in [
     ("Showroom — 6th October City", "Renovated, furnished, operating; lease Jun 2026 – Jun 2028 at EGP 10,000/month"),
     ("Legal", f"Egypt company registered (capital EGP {M.CAPITAL_NOW_EGP:,}); capital increase to EGP {M.CAPITAL_NEW_EGP:,} by end Dec 2026 to import in its own name"),
-    ("First shipment", f"Paid and customs cleared (USD {M.FIRST_ORDER_UAE_PRICE:,} FOB + USD {M.FIRST_ORDER_FREIGHT:,} freight = USD {M.FIRST_ORDER_UAE_PRICE + M.FIRST_ORDER_FREIGHT:,} CIF, + USD {M.FIRST_ORDER_CUSTOMS:,} customs + USD {M.FIRST_ORDER_HANDLING:,} handling) — about one container of stock"),
+    ("First shipment", f"Paid; arriving mid-January 2027 (USD {M.FIRST_ORDER_UAE_PRICE:,} FOB + USD {M.FIRST_ORDER_FREIGHT:,} freight = USD {M.FIRST_ORDER_UAE_PRICE + M.FIRST_ORDER_FREIGHT:,} CIF, + USD {M.FIRST_ORDER_CUSTOMS:,} customs + USD {M.FIRST_ORDER_HANDLING:,} handling) — about one container of stock"),
     ("CRM", "Full CRM software owned by NORCO Egypt"),
     ("Brand & web", "Logo, stationery and norcotrading.com live"),
 ]:
@@ -328,7 +329,7 @@ widths(ws, {"A": 44, **{c: 15 for c in "BCDEF"}})
 
 # ============================================================ 9. STAFF PLAN
 ws = wb.create_sheet("Staff Plan")
-title(ws, "Staffing Plan", "Per founder (18 Dec 2026): eight people from January 2027 (five, plus an assistant, a driver and an office boy). Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance.")
+title(ws, "Staffing Plan", "Per founder (20 Dec 2026): seven people from January 2027 (CEO, CFO, COO, sales executive, assistant, driver, office boy); accounting by OjOMoney. Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance.")
 hdr(ws, 4, ["Role", "Start", "Monthly gross", *[f"Y{i+1}" for i in range(5)]])
 r = 5; first = r
 for role, start, sal, hc in M.STAFF_PLAN:
@@ -342,7 +343,7 @@ r += 1
 cell(ws, f"A{r}", "Annual staff cost (USD, incl. social insurance)", F(10, True, NAVY), L, border=True)
 for i, col in enumerate("DEFGH"): cell(ws, f"{col}{r}", M.STAFF_COST_TOTAL[i], F(10, True, NAVY), R, fmt=USD, border=True)
 r += 2
-r = note_rows(ws, r, ["Installation and delivery by a contractor, paid per job; no after-sales service contract; the office boy keeps the premises clean (no cleaning company). OjOMoney is a service provider paid 2% of the B2B sales it signs — no other commissions.",
+r = note_rows(ws, r, ["Installation and delivery by a contractor, paid per job; after-sales service, accounting, audit and tax filings by OjOMoney (Operating Costs); the office boy keeps the premises clean (no cleaning company). OjOMoney is also paid 2% of the B2B sales it signs, when the payment is collected — no other commissions.",
                       "Installation is subcontracted at EGP 12,500 per installed unit (inside the per-order economics)."])
 widths(ws, {"A": 48, "B": 10, "C": 14, **{c: 8 for c in "DEFGH"}})
 
@@ -418,7 +419,8 @@ put(r, "inst", "Installation & delivery", [-x for x in PA["install_delivery"]]);
 put(r, "afs", "OjOMoney fee (2% of wholesale sales)", [-x for x in PA["ojo_fee"]]); r += 1
 put(r, "gc", "Gross contribution", formula=lambda c: f"={c}{ROW['rev']}+SUM({c}{ROW['cogs']}:{c}{ROW['afs']})", lvl=1); r += 1
 put(r, "ox", "Egypt staff (incl. social insurance)", [-x for x in M.EGYPT_STAFF]); r += 1
-put(r, "ox2", "Showrooms, warehouse, office & running costs", formula=lambda c: f"=-'Operating Costs'!{OPX_COL[c]}{OPX_TOT}"); r += 1
+put(r, "ox2", "Showroom, warehouse, office, cars & social media", formula=lambda c: f"=-('Operating Costs'!{OPX_COL[c]}{OPX_TOT}-SUMIF('Operating Costs'!$A$5:$A${OPX_TOT-1},\"OjOMoney*\",'Operating Costs'!{OPX_COL[c]}$5:{OPX_COL[c]}${OPX_TOT-1}))"); r += 1
+put(r, "ojs", "OjOMoney services: after-sales, accounting, audit, tax filings", formula=lambda c: f"=-SUMIF('Operating Costs'!$A$5:$A${OPX_TOT-1},\"OjOMoney*\",'Operating Costs'!{OPX_COL[c]}$5:{OPX_COL[c]}${OPX_TOT-1})"); r += 1
 put(r, "mk", "Marketing", [-x for x in PA["marketing"]]); r += 1
 put(r, "one", "One-off: capital-increase lawyer & paperwork, registrations", [-x for x in PA["one_off"]]); r += 1
 put(r, "dep", "Depreciation", [-x for x in PA["depreciation"]]); r += 1

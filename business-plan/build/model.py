@@ -103,7 +103,7 @@ IMPORT_VAT_PO = VAT_RATE * (CUSTOMS_PO + DUTY_PO)   # recoverable import VAT
 # 10% retail (cash). Prices unchanged (the founder's December 2026 list).
 MIX = (0.70, 0.20, 0.10)
 _FULL = (V17["rev_cash"] / 0.65, V17["rev_wholesale"] / 0.10, V17["rev_retail"] / 0.25)   # revenue if 100% in a channel
-OJO_FEE_RATE = 0.02            # OjOMoney: service provider only — 2% of B2B (wholesale) sales on contracts it signs
+OJO_FEE_RATE = 0.02            # OjOMoney: service provider — 2% of B2B (wholesale) sales it signs, paid when the payment is collected
 ORD = {"units": V17["units"], "units_cash": MIX[0] * V17["units"], "units_wholesale": MIX[1] * V17["units"],
        "units_retail": MIX[2] * V17["units"], "rev_cash": MIX[0] * _FULL[0], "rev_wholesale": MIX[1] * _FULL[1],
        "rev_retail": MIX[2] * _FULL[2], "landed_cogs": LANDED_PO,
@@ -145,7 +145,7 @@ FIRST_ORDER_CIF = 259920                                       # CIF Egypt (PO N
 FIRST_ORDER_FREIGHT = 9300                                     # one container, freight incl. insurance (v11)
 FIRST_ORDER_UAE_PRICE = round((FIRST_ORDER_CIF - FIRST_ORDER_FREIGHT) * (1 + SUPPLY_MARGIN))  # supply price: China cost x 1.30
 FIRST_ORDER_USD = FIRST_ORDER_UAE_PRICE
-FIRST_ORDER_CUSTOMS = 70000                                    # customs incl. VAT, first shipment (founder 20/12/2026; was 26,000)
+FIRST_ORDER_CUSTOMS = 50000                                    # customs incl. VAT, first shipment (founder 20/12/2026: 70,000; AR1 review: 50,000)
 FIRST_ORDER_HANDLING = 10000                                   # clearance & handling, first shipment (founder 20/12/2026)
 OTHER_ONE_TIME_PAID = 20000                                    # other one-time costs already paid (founder 20/12/2026)
 CRM_COST = 40000                                               # CRM developed by NOR CO UAE, owned by NORCO (founder 19 Dec 2026)
@@ -256,7 +256,6 @@ STAFF = [  # founder 18 Dec 2026: five people, then an assistant, a driver and a
     ("Chief Financial Officer (CFO)", 0, 4000, "USD", [1, 1, 1, 1, 1], False),
     ("Chief Operating Officer (COO)", 0, 2500, "USD", [1, 1, 1, 1, 1], False),
     ("Sales executive", 0, 25000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Accountant (ETA e-invoicing, VAT)", 0, 15000, "EGP", [1, 1, 1, 1, 1], False),
     # founder 18 Dec 2026: three support roles added
     ("Administrative assistant", 0, 18000, "EGP", [1, 1, 1, 1, 1], False),
     ("Driver", 0, 12000, "EGP", [1, 1, 1, 1, 1], False),
@@ -286,10 +285,15 @@ OPEX_LINES = [  # v17 Opex sheet (17 Dec 2026) + the office, cars and social med
     ("Utilities, internet, phones (all sites)", 5000, 0, "v17", "USD 1,100"),
     ("Insurance — stock & premises", 5000, 0, "v17", "USD 200"),
     ("Admin, licences, ETA e-invoicing, bank charges", 5000, 0, "v17", "USD 600"),
-    ("Social media & after-sales operations (USD 5,000 a month)", 5000 * FX, 0,
+    ("Social media operations (USD 5,000 a month)", 5000 * FX, 0,
      "Founder 19 Dec 2026: USD 5,000 a month", "—"),
     ("Company cars: fuel, insurance, licences & maintenance (2 cars)", 30000, 0,
-     "Estimate for the Land Cruiser and Corolla (comprehensive insurance ~3% of value a year)", "—"),
+     "Estimate (comprehensive insurance ~3% of value a year)", "—"),
+    # Founder 20 Dec 2026: services bought from OjOMoney (accountant role removed; OjOMoney keeps the books)
+    ("OjOMoney — after-sales service (EGP 150,000 a month)", 150000, 0, "OjOMoney (founder)", "—"),
+    ("OjOMoney — accounting (EGP 40,000 a month)", 40000, 0, "OjOMoney (founder)", "—"),
+    ("OjOMoney — external auditor (EGP 50,000 a quarter)", round(50000 / 3), 0, "OjOMoney (founder); shown as a monthly average", "—"),
+    ("OjOMoney — annual tax filings (EGP 200,000 a year)", round(200000 / 12), 0, "OjOMoney (founder); shown as a monthly average", "—"),
     ("Larger warehouse (from Year 3)", 15000, 24, "Volume growth (assumption)", "—"),
 ]
 def opex_month_egp(m):
@@ -298,6 +302,9 @@ OPEX_FULL_EGP = sum(v for _, v, st, *_ in OPEX_LINES if st <= SEP)        # mont
 PREMISES_EGP = [sum(opex_month_egp(y * 12 + k) for k in range(12)) / 12 for y in range(5)]  # average a month
 EGYPT_STAFF = [round(staff_cost(False, y)) for y in range(5)]
 EGYPT_PREMISES = [round(sum(opex_month_egp(y * 12 + k) for k in range(12)) / FX) for y in range(5)]
+OJO_MONTH_EGP = sum(v for n, v, st, *_ in OPEX_LINES if n.startswith("OjOMoney"))
+EGYPT_OJO = [round(12 * OJO_MONTH_EGP / FX) for y in range(5)]                     # inside EGYPT_PREMISES
+EGYPT_PREMISES_EX_OJO = [EGYPT_PREMISES[y] - EGYPT_OJO[y] for y in range(5)]
 EGYPT_CORE_OPEX = [EGYPT_STAFF[y] + EGYPT_PREMISES[y] for y in range(5)]
 STAFF_COST_TOTAL = [round(staff_cost(False, y) + staff_cost(True, y)) for y in range(5)]
 def core_opex_m(m):
@@ -321,9 +328,11 @@ SETUP = [  # one-time (item, USD, month index). Month 0 = January 2027; the capi
     ("Rent deposits — warehouse & office (3 months)", round(3 * (15000 + 500000 / 12) / FX), 0),
     ("Warehouse racking, pallet truck & safety equipment", 10000, 0),
     ("Office furniture & computers", 25000, 0),                    # founder 18 Dec 2026
-    ("Company cars: Toyota Land Cruiser and Toyota Corolla", 140000, 1),   # founder 18 Dec 2026: USD 140,000 for both; 19 Dec 2026: bought in February 2027
+    ("Company cars", 140000, 1),   # founder 18 Dec 2026: USD 140,000 for both; 19 Dec 2026: bought in February 2027
     ("E-invoicing & IT set-up (CRM already owned)", 3000, 0),
-    ("Display & demo systems (showrooms, exhibitions)", 10000, 1),
+    ("Display screens & demo systems (showrooms, exhibitions)", 10000, 1),
+    ("OjOMoney: registrations & go-to-market (EGP 250,000, once)", round(250000 / FX), 0),   # founder 20 Dec 2026
+    ("OjOMoney: after-sales system development (EGP 250,000, once)", round(250000 / FX), 0),
 ]
 SETUP_TOTAL = sum(s[1] for s in SETUP)
 def _svc(name): return any(w in name.lower() for w in ("van", "tools", "spare"))
@@ -367,7 +376,7 @@ def marketing_month(m):
     """Marketing spend in plan month m (0 = Jan 2027): Year 1 by the monthly plan, later years spread evenly."""
     return MARKETING_MONTH_TOTAL_Y1[m] if m < 12 else MARKETING[min(m // 12, 4)] / 12
 MARKETING_KPI = [  # KPI, month 3, month 6, month 12
-    ("Retail chains signed (Raya, B.TECH, others)", "1", "2", "4"),
+    ("Retail chains signed (Raya, B.TECH, others)", "3", "2", "1"),   # founder AR1 review
     ("Partner branches with a NORCO display", "5", "20", "50"),
     ("Electrical showrooms stocking NORCO (incl. I LOCK network)", "10", "30", "80"),
     ("Partner sales staff trained", "30", "120", "300"),
@@ -412,7 +421,8 @@ def simulate(exports=False, service=False, funding=None, dividends=True, sales=N
         sold_cash_units[s] = q * PC["units_cash"]; sold_ret_units[s] = q * PC["units_retail"]
         f["col_egypt"][s] += q * (PC["rev_cash"] + PC["rev_retail"]) * price_factor
         f["col_egypt"][s + wh_lag] += q * PC["rev_wholesale"] * price_factor
-        f["pay_variable"][s] -= q * VAR_COST_PC
+        f["pay_variable"][s] -= q * (VAR_COST_PC - PC["ojo_fee"])
+        f["pay_variable"][s + wh_lag] -= q * PC["ojo_fee"] * price_factor     # OjOMoney's 2% paid when the B2B buyer pays
     # ---- Exports (upside case only)
     if exports:
         for mkt, cfg in EXPORT.items():

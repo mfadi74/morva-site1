@@ -122,7 +122,7 @@ BODY = f"""
           social media and after-sales system, the 6th October showroom and licences. That money counts in the company's value.</p></div>
         <div class="item"><div class="h"><b>Retail</b> chains</div>
           <p>70% through Raya (62 branches, cash on delivery), 20% wholesale to dealers, showrooms and B2B clients on
-          60-day credit, 10% retail. A team of eight; installation by a contractor per job.</p></div>
+          60-day credit, 10% retail. A team of seven; installation by a contractor; accounting and after-sales by OjOMoney.</p></div>
         <div class="item"><div class="h"><b>Low</b> import costs</div>
           <p>From the second container NORCO imports in its own name: 5% duty on batteries, 0% on inverters, 1.5% handling,
           VAT recovered. A container every two months: one at a time, two from November 2028, three from November 2030.</p></div>
