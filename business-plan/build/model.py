@@ -84,17 +84,35 @@ CPO = 1                                               # figures below are per co
 FREIGHT_PO    = V17["freight"]
 FOB_PO        = V17["fob"]                            # China cost excluding shipping
 SUPPLY_MARGIN = 0.30
-SUPPLY_PRICE_PO = FOB_PO * (1 + SUPPLY_MARGIN)        # NOR CO UAE supply price to NORCO Egypt
-CUSTOMS_PO    = SUPPLY_PRICE_PO + FREIGHT_PO          # customs value
-LANDED_PO     = V17["landed"]                         # v17: + duty 9%, advance tax 1%, importer 2.5%, handling EGP 100,000
-IMPORT_PO     = LANDED_PO - CUSTOMS_PO
-IMPORT_VAT_PO = 0.14 * (CUSTOMS_PO + 0.09 * CUSTOMS_PO)   # recoverable import VAT
-ORD = {"units": V17["units"], "units_cash": V17["units_cash"], "units_wholesale": V17["units_wholesale"],
-       "units_retail": V17["units_retail"], "rev_cash": V17["rev_cash"], "rev_wholesale": V17["rev_wholesale"],
-       "rev_retail": V17["rev_retail"], "net_revenue": V17["net_revenue"], "landed_cogs": LANDED_PO,
+SUPPLY_PRICE_PO = FOB_PO * (1 + SUPPLY_MARGIN)        # NOR CO UAE supply price to NORCO Egypt (FOB cost)
+CUSTOMS_PO    = SUPPLY_PRICE_PO + FREIGHT_PO          # CIF = customs value
+# Founder 19 Dec 2026: Egypt import costs once NORCO imports in its own name (every container after the first):
+# customs duty 5% on batteries (incl. all-in-one units), 0% on inverters; handling 1.5%; VAT 14% (recoverable).
+# An importing company would add 5% — not used after the first container (NORCO holds its import certificate).
+BATTERY_FOB = 70 * 717.2 + 24 * 1144 + 32 * 1509.2 + 40 * 176 + 80 * 379.5   # v17 Price Build, per container
+BATTERY_FOB_SHARE = BATTERY_FOB / FOB_PO
+DUTY_BATTERY, DUTY_INVERTER, HANDLING_RATE, VAT_RATE, IMPORTER_FEE = 0.05, 0.0, 0.015, 0.14, 0.05
+IMPORTER_FEE_APPLIES = False
+DUTY_PO       = CUSTOMS_PO * (BATTERY_FOB_SHARE * DUTY_BATTERY + (1 - BATTERY_FOB_SHARE) * DUTY_INVERTER)
+HANDLING_PO   = CUSTOMS_PO * HANDLING_RATE
+IMPORTER_PO   = CUSTOMS_PO * IMPORTER_FEE if IMPORTER_FEE_APPLIES else 0.0
+IMPORT_PO     = DUTY_PO + HANDLING_PO + IMPORTER_PO
+LANDED_PO     = CUSTOMS_PO + IMPORT_PO
+IMPORT_VAT_PO = VAT_RATE * (CUSTOMS_PO + DUTY_PO)   # recoverable import VAT
+# Founder 19 Dec 2026: 70% of units to Raya (cash-wholesale price, cash on delivery), 20% wholesale (60-day credit),
+# 10% retail (cash). Prices unchanged (the founder's December 2026 list).
+MIX = (0.70, 0.20, 0.10)
+_FULL = (V17["rev_cash"] / 0.65, V17["rev_wholesale"] / 0.10, V17["rev_retail"] / 0.25)   # revenue if 100% in a channel
+OJO_FEE_RATE = 0.02            # OjOMoney: service provider only — 2% of B2B (wholesale) sales on contracts it signs
+ORD = {"units": V17["units"], "units_cash": MIX[0] * V17["units"], "units_wholesale": MIX[1] * V17["units"],
+       "units_retail": MIX[2] * V17["units"], "rev_cash": MIX[0] * _FULL[0], "rev_wholesale": MIX[1] * _FULL[1],
+       "rev_retail": MIX[2] * _FULL[2], "landed_cogs": LANDED_PO,
        "landed_value": LANDED_PO, "installation": V17["installation"], "delivery": V17["delivery"],
-       "aftersales": V17["aftersales"], "egypt_opex_2mo": V17["opex_2mo"], "uae_markup": 0.0}
-ORD["gross_contrib"] = ORD["net_revenue"] - ORD["landed_cogs"] - ORD["installation"] - ORD["delivery"] - ORD["aftersales"]
+       "aftersales": 0.0, "egypt_opex_2mo": V17["opex_2mo"], "uae_markup": 0.0}
+ORD["net_revenue"] = ORD["rev_cash"] + ORD["rev_wholesale"] + ORD["rev_retail"]
+ORD["ojo_fee"] = OJO_FEE_RATE * ORD["rev_wholesale"]
+ORD["gross_contrib"] = (ORD["net_revenue"] - ORD["landed_cogs"] - ORD["installation"] - ORD["delivery"]
+                        - ORD["ojo_fee"])
 ORD["egypt_np_pretax"] = ORD["gross_contrib"] - ORD["egypt_opex_2mo"]
 ORD["group_pretax"] = ORD["egypt_np_pretax"]
 assert abs(_order_revenue(NEW_PRICES_EGP)[0] / 3 - V17["rev_cash"]) < 1     # new price list ties to v17
@@ -103,7 +121,7 @@ CIF_PC        = SUPPLY_PRICE_PO + FREIGHT_PO          # paid to the supplier and
 IMPORT_PC     = IMPORT_PO
 IMPORT_VAT_PC = IMPORT_VAT_PO
 MARKUP_PC = INV_ALLOW_PC = UAE_RUN_PC = 0.0
-VAR_COST_PC   = PC["installation"] + PC["delivery"] + PC["aftersales"]
+VAR_COST_PC   = PC["installation"] + PC["delivery"] + PC["ojo_fee"]
 CASH_OUT_PER_ORDER = LANDED_PO
 LANDED_PER_ORDER = LANDED_PO
 CIF_V11_PO = 784491
@@ -130,7 +148,9 @@ FIRST_ORDER_USD = FIRST_ORDER_UAE_PRICE
 FIRST_ORDER_CUSTOMS = 70000                                    # customs incl. VAT, first shipment (founder 20/12/2026; was 26,000)
 FIRST_ORDER_HANDLING = 10000                                   # clearance & handling, first shipment (founder 20/12/2026)
 OTHER_ONE_TIME_PAID = 20000                                    # other one-time costs already paid (founder 20/12/2026)
-CRM_COST = 25000                                               # CRM developed by NOR CO UAE, owned by NORCO
+CRM_COST = 40000                                               # CRM developed by NOR CO UAE, owned by NORCO (founder 19 Dec 2026)
+SOCIAL_SETUP = 10000                                           # social media set-up, NORCO and Haier Energy (founder 19 Dec 2026)
+AFTERSALES_SYSTEM = 5000                                       # after-sales system set-up (founder 19 Dec 2026)
 SINCE_AUG = [  # founder 17/12/2026: spent Aug-Dec 2026, after the pre-operation table
     ("Showroom rent, Aug–Dec 2026", "EGP 50,000", round(50000 / FX)),
     ("Manager salary, Aug–Dec 2026", "5 × USD 4,000", 20000),
@@ -144,9 +164,11 @@ FOUNDERS_CAPITAL = [
     ("First shipment — clearance & handling", FIRST_ORDER_HANDLING),
     ("Other one-time costs already paid", OTHER_ONE_TIME_PAID),
     ("CRM software (owned by NORCO Egypt)", CRM_COST),
+    ("Social media set-up — NORCO and Haier Energy accounts", SOCIAL_SETUP),
+    ("After-sales system set-up", AFTERSALES_SYSTEM),
 ] + [(f"{n} ({o})", v) for n, o, v in SINCE_AUG]
 FOUNDERS_INVESTED = sum(v for _, v in FOUNDERS_CAPITAL)       # 491,616
-FIRST_CONT = round(FIRST_ORDER_CIF / (CIF_V11_PO / 3), 2)                # ~0.99 container in stock at launch
+FIRST_CONT = 1                                                 # first container, arriving mid-January 2027
 
 # Capital increase (required to import in NORCO Egypt's own name) — paid by the investor in December 2026
 CAPITAL_NOW_EGP, CAPITAL_NEW_EGP = 100000, 2000000
@@ -172,33 +194,38 @@ CREDIT_FROM = 0                      # founder 19 Dec 2026: NOR CO UAE supplies 
 # Year 1: 1; Year 2: 1, and 2 in the last quarter; Year 3: 2; Year 4: 2, and 3 in the last quarter; Year 5: 3.
 SALES_PER_2M_BY_QUARTER = [[1, 1, 1, 1], [1, 1, 1, 2], [2, 2, 2, 2], [2, 2, 2, 3], [3, 3, 3, 3]]
 
-def egypt_year_containers(y):
-    """Containers sold in plan year y (0 = 2027)."""
-    return sum(3 * r / 2 for r in SALES_PER_2M_BY_QUARTER[min(y, 4)])     # 6, 7.5, 12, 13.5, 18
+# Founder 19 Dec 2026: a container arrives every two months — the first (already paid, on the way) in mid-January
+# 2027, then March, May, July, September, November and so on. Each arrival is sold over its two months.
+# Quantity per arrival follows SALES_PER_2M_BY_QUARTER (by the quarter of arrival), so every year is a whole number.
+def arrivals_plan(scale=1.0, months=74):
+    a = [0.0] * months
+    for t in range(0, months, 2):
+        a[t] = SALES_PER_2M_BY_QUARTER[min(t // 12, 4)][(t % 12) // 3] * scale
+    return a
+ARRIVALS = arrivals_plan()
 
-def egypt_sales_plan(scale=1.0, months=72):
-    s = []
-    y = 0
-    while len(s) < months:
-        for r in SALES_PER_2M_BY_QUARTER[min(y, 4)]:      # Year 6+ held at Year 5 (stock only)
-            s += [r / 2] * 3                                 # r containers every two months = r/2 a month
-        y += 1
-    s = s[:months]
-    # Founder 18 Dec 2026 cut the October 2027 order by one container; restored 19 Dec 2026
-    # (supplier credit covers the cash). OCT_CUT = 1 would take it out again.
-    cover = s[11:14]; tot = sum(cover)
-    for i, v in enumerate(cover): s[11 + i] = v - OCT_CUT * v / tot
-    return [x * scale for x in s]
-OCT_CUT = 0
+def egypt_year_containers(y):
+    """Containers arriving (and sold) in plan year y (0 = 2027)."""
+    return sum(ARRIVALS[y * 12:(y + 1) * 12])          # 6, 7, 12, 13, 18
+
+def egypt_sales_plan(scale=1.0, months=74):
+    a = arrivals_plan(scale, months); s = [0.0] * months
+    for t, v in enumerate(a):
+        for k in (0, 1):
+            if t + k < months: s[t + k] += v / 2
+    return s
 EGY_SALES = egypt_sales_plan()
 
-def order_plan(sales, first_stock=FIRST_CONT, months=60):
-    orders = [0] * (months + 12)
-    for t in range(0, months, ORDER_INTERVAL):
-        stock = first_stock + sum(orders[:t]) - sum(sales[:t + LEAD])
-        need = sum(sales[t + LEAD:t + LEAD + ORDER_INTERVAL]) - stock
-        orders[t] = max(0, math.ceil(need - 0.05))
-    return orders
+def order_plan(sales, months=60):
+    """Containers arriving in each month (every two months), from the sales they cover."""
+    o = [0.0] * (months + 14)
+    for t in range(0, months + 2, 2):
+        o[t] = sales[t] + sales[t + 1]
+    return o
+# Supplier payment (founder 19 Dec 2026): Year 1 paid in full on delivery (no credit); from Year 2,
+# 20% at order (two months before arrival) and 80% 60 days later, on arrival.
+CREDIT_FROM_YEAR = 1
+CREDIT_DOWN = 0.20
 
 # Export markets (NOR CO UAE) — NOT in the base plan (founder 17/12/2026: Egypt only); shown as upside.
 EXPORT = {
@@ -252,15 +279,15 @@ CLEANER_FT_EGP = round(MIN_WAGE_2027 * (1 + SI) * 1.30 * 1.14, -2)
 CLEANER_OFFICE_EGP = 52 * 125
 CLEANING_EGP = CLEANER_FT_EGP + CLEANER_OFFICE_EGP
 # Monthly running costs (EGP): (item, EGP a month, start month index, source, V4 had)
-OPEX_LINES = [  # v17 Opex sheet (17 Dec 2026) + the office, cleaning company and cars set by the founder
+OPEX_LINES = [  # v17 Opex sheet (17 Dec 2026) + the office, cars and social media & after-sales operations set by the founder
     ("Showroom rent — 6th October City", 10000, 0, "v17 (confirmed lease)", "EGP 10,000"),
     ("Warehouse rent (smaller or shared)", 15000, 0, "v17: budget limit 15,000", "USD 3,000"),
     ("Office rent", round(500000 / 12), 0, "Founder: about EGP 500,000 a year", "USD 3,000"),
     ("Utilities, internet, phones (all sites)", 5000, 0, "v17", "USD 1,100"),
     ("Insurance — stock & premises", 5000, 0, "v17", "USD 200"),
     ("Admin, licences, ETA e-invoicing, bank charges", 5000, 0, "v17", "USD 600"),
-    ("Cleaning company (showroom & warehouse full-time; office 3 half-days a week)", CLEANING_EGP, 0,
-     "Official minimum wage EGP 8,500 (Jan 2027) + insurance, company margin, 14% VAT", "—"),
+    ("Social media & after-sales operations (USD 5,000 a month)", 5000 * FX, 0,
+     "Founder 19 Dec 2026: USD 5,000 a month", "—"),
     ("Company cars: fuel, insurance, licences & maintenance (2 cars)", 30000, 0,
      "Estimate for the Land Cruiser and Corolla (comprehensive insurance ~3% of value a year)", "—"),
     ("Larger warehouse (from Year 3)", 15000, 24, "Volume growth (assumption)", "—"),
@@ -344,7 +371,7 @@ MARKETING_KPI = [  # KPI, month 3, month 6, month 12
     ("Partner branches with a NORCO display", "5", "20", "50"),
     ("Electrical showrooms stocking NORCO (incl. I LOCK network)", "10", "30", "80"),
     ("Partner sales staff trained", "30", "120", "300"),
-    ("Units sold through chains and showrooms a month", "120", "120", "240"),
+    ("Units sold a month (all channels)", "186", "186", "186"),
     ("Qualified consumer leads a month (sent to partner branches)", "60", "120", "250"),
     ("Cost per qualified lead (USD)", "≤ 15", "≤ 12", "≤ 10"),
 ]
@@ -354,8 +381,8 @@ CATS = ["col_egypt", "col_export", "vat_recovered", "pay_supplier", "pay_import"
         "opex_core", "opex_marketing", "opex_service", "opex_export", "service_rev",
         "capex", "tax", "investor_in", "dividends"]
 
-def simulate(exports=False, service=True, funding=None, dividends=True, sales=None,
-             wh_lag=WHOLESALE_LAG, price_factor=1.0, credit_from=CREDIT_FROM, min_cash=250000, months=60):
+def simulate(exports=False, service=False, funding=None, dividends=True, sales=None,
+             wh_lag=WHOLESALE_LAG, price_factor=1.0, credit_from=CREDIT_FROM_YEAR, min_cash=250000, months=60):
     sales = EGY_SALES if sales is None else sales
     N = months + 12
     f = {c: [0.0] * N for c in CATS}
@@ -365,27 +392,25 @@ def simulate(exports=False, service=True, funding=None, dividends=True, sales=No
     orders = order_plan(sales, months=months)
 
     def pay_cif(t, amount):
-        if t >= credit_from:
-            f["pay_supplier"][t] -= 0.10 * amount
-            f["pay_supplier"][t + 3] -= 0.90 * amount
+        if t // 12 >= credit_from:
+            f["pay_supplier"][t - 2] -= CREDIT_DOWN * amount
+            f["pay_supplier"][t] -= (1 - CREDIT_DOWN) * amount
         else:
             f["pay_supplier"][t] -= amount
 
-    # ---- Egypt orders (first shipment already paid by the founders)
-    for t in range(months):
+    # ---- Egypt containers: arrive every two months; the January 2027 container is already paid by the founders
+    for t in range(2, months + 2, 2):
         c = orders[t]
         if not c: continue
         pay_cif(t, c * CIF_PC)
-        f["pay_supplier"][t] -= c * UAE_RUN_PC
-        f["pay_import"][t + LEAD] -= c * (IMPORT_PC + IMPORT_VAT_PC)
-        for k in range(ORDER_INTERVAL):
-            f["vat_recovered"][t + LEAD + k] += c * IMPORT_VAT_PC / ORDER_INTERVAL
-    # ---- Egypt sales
+        f["pay_import"][t] -= c * (IMPORT_PC + IMPORT_VAT_PC)
+        for k in range(2):
+            f["vat_recovered"][t + k] += c * IMPORT_VAT_PC / 2
+    # ---- Egypt sales: Raya and retail pay cash; wholesale after 60 days
     for s in range(months):
         q = sales[s]; sold[s] = q
         sold_cash_units[s] = q * PC["units_cash"]; sold_ret_units[s] = q * PC["units_retail"]
-        f["col_egypt"][s] += q * (RAYA_SHARE * PC["rev_cash"] + PC["rev_retail"]) * price_factor
-        f["col_egypt"][s + CHAIN_CREDIT_LAG] += q * (1 - RAYA_SHARE) * PC["rev_cash"] * price_factor
+        f["col_egypt"][s] += q * (PC["rev_cash"] + PC["rev_retail"]) * price_factor
         f["col_egypt"][s + wh_lag] += q * PC["rev_wholesale"] * price_factor
         f["pay_variable"][s] -= q * VAR_COST_PC
     # ---- Exports (upside case only)
@@ -425,9 +450,10 @@ def simulate(exports=False, service=True, funding=None, dividends=True, sales=No
         P[key] = [c * PC[key] * price_factor for c in cont_sold]
     P["landed_cogs"] = [c * PC["landed_cogs"] for c in cont_sold]
     P["install_delivery"] = [c * (PC["installation"] + PC["delivery"]) for c in cont_sold]
-    P["aftersales_prov"] = [c * PC["aftersales"] for c in cont_sold]
+    P["aftersales_prov"] = [0.0] * 5
+    P["ojo_fee"] = [c * PC["ojo_fee"] * price_factor for c in cont_sold]
     P["gross_contrib"] = [P["net_revenue"][y] - P["landed_cogs"][y] - P["install_delivery"][y]
-                          - P["aftersales_prov"][y] for y in range(5)]
+                          - P["ojo_fee"][y] for y in range(5)]
     cum_cash = [sum(sold_cash_units[:y * 12]) for y in range(5)]
     cum_ret = [sum(sold_ret_units[:y * 12]) for y in range(5)]
     P["installed_base"] = [round(cum_cash[y] + cum_ret[y]) for y in range(5)]
@@ -477,7 +503,8 @@ def simulate(exports=False, service=True, funding=None, dividends=True, sales=No
     for y in range(4):                                     # taxes paid April of the following year
         f["tax"][12 * (y + 1) + 3] -= P["egypt_tax"][y] + P["uae_tax"][y]
     if funding:
-        f["investor_in"][funding.get("month", 0)] += funding["amount"]
+        for mm, amt in funding.get("schedule", [(funding.get("month", 0), funding["amount"])]):
+            f["investor_in"][mm] += amt
     cash, c = [], 0.0; divs = [0.0] * 5
     for m in range(months):
         c += sum(f[k][m] for k in CATS if k != "dividends")
@@ -510,7 +537,10 @@ CONTINGENCY = 0.10
 BUFFER = 150000
 BUDGET_SIZED = roundup(NEED_RAW * (1 + CONTINGENCY) + BUFFER)   # what the cash plan alone would ask for
 BUDGET = 650000                                                  # founder 18 Dec 2026: USD 650,000 for 30%
-SIM = simulate(funding=dict(type="equity", amount=BUDGET, month=0))
+# Founder 19 Dec 2026: USD 56,000 in December 2026 (shown in January 2027) and the rest in early February 2027.
+INVEST_SCHEDULE = [(0, 56000), (1, BUDGET - 56000)]
+FUNDING = dict(type="equity", amount=BUDGET, schedule=INVEST_SCHEDULE)
+SIM = simulate(funding=FUNDING)
 P_ = SIM["P"]
 CASH_LOW, CASH_LOW_M = lowest(SIM["cash"], 60)
 assert BUDGET >= CAPITAL_INCREASE_USD
@@ -519,45 +549,28 @@ _setup_main = sum(s[1] for s in SETUP if not _svc(s[0]))
 _setup_svc = sum(s[1] for s in SETUP if _svc(s[0]))
 USE_OF_FUNDS = [
     ["Set-up: capital-increase lawyer, registrations, deposits, warehouse, office furniture & computers, two company cars", _setup_main],
-    ["Working capital: stock bought ahead of sales and running costs until sales catch up",
-     round(NEED_RAW) - _setup_main - _setup_svc],
-    ["Cushion above the lowest cash point", BUDGET - round(NEED_RAW)],
+    ["Registered capital increase to EGP 2,000,000 (paid in and kept in the company's bank account)", CAPITAL_INCREASE_USD],
+    ["Working capital and cash reserve: paying each container in full on delivery in 2027, running costs, cushion",
+     BUDGET - _setup_main - _setup_svc - CAPITAL_INCREASE_USD],
 ]
 USE_OF_FUNDS = [(n, round(v)) for n, v in USE_OF_FUNDS]
 
-# ---- OjOMoney: services for shares (priced from OjOMoney's own fee list, 15 Dec 2026 contract & scenarios v26.1)
-OJO_SERVICES = [  # (service, basis, EGP)
-    ("Product & quality registrations", "Not priced by OjOMoney — NORCO estimate", 250000),
-    ("B2B sales channels & partnership contracts (10 contracts over 5 years)", "EGP 300,000 per contract", 300000 * 10),
-    ("B2C operations: order-to-delivery-to-collection policies & procedures", "EGP 750,000 one-off (CRM excluded — NORCO's own)", 750000),
-]
-OJO_FIXED_EGP = sum(v for *_, v in OJO_SERVICES)
-OJO_SUCCESS_RATE = 0.02                                       # 2% of net sales made through its partnerships
-OJO_SUCCESS_USD = OJO_SUCCESS_RATE * sum(P_["rev_wholesale"])  # partnership (B2B dealer) sales
-OJO_VALUE = round(OJO_FIXED_EGP / FX + OJO_SUCCESS_USD)
-OJO_RANGE = (0.12, 0.15)
-OJO_CAP = 0.25
+# ---- OjOMoney (founder 19 Dec 2026): no shares; a service provider paid 2% of the B2B sales it signs
+OJO_FEE_TOTAL = sum(P_["ojo_fee"])
 
-# ---- Valuation (pre-money = value before OjOMoney and the investor; both come in as new shares)
+# ---- Valuation (pre-money = value before the investor)
 PRE_COST = FOUNDERS_INVESTED                                   # what the founders have put in
 PRE_EARN = round(4 * P_["group_np"][1], -4)                    # 4x Year-2 profit after tax
 def shares(pre):
-    ojo = min(OJO_VALUE / (pre + OJO_VALUE), OJO_CAP)          # OjOMoney's own formula
-    post_ojo = pre + OJO_VALUE
-    inv = BUDGET / (post_ojo + BUDGET)
-    return dict(pre=pre, ojo_raw=ojo, ojo=ojo * (1 - inv), inv=inv, founders=(1 - ojo) * (1 - inv))
+    inv = BUDGET / (pre + BUDGET)
+    return dict(pre=pre, inv=inv, founders=1 - inv)
 SH = {"cost": shares(PRE_COST), "earn": shares(PRE_EARN), "rec": None}
-OJO_PRE_FOR_12 = OJO_VALUE / 0.12 - OJO_VALUE                  # company value at which OjOMoney's formula gives 12%
-OJO_PRE_FOR_15 = OJO_VALUE / 0.15 - OJO_VALUE
-# Agreed shares (founder, 18 Dec 2026): whole numbers after OjOMoney and the investor
 SHARE_REC = 0.30                                               # investor: 30% for the investment (founder, 18 Dec 2026)
-OJO_MODEL = 0.05                                               # OjOMoney: 5% (services for shares)
-CAP_TABLE = [("Nour Al Agha / founding partner", 0.55), ("Mahmoud Sherif", 0.05), ("Mohamad Higazi", 0.05),
-             ("OjOMoney (services for shares, earned over 5 years)", OJO_MODEL), ("New investor", SHARE_REC)]
+CAP_TABLE = [("Nour Al Agha / founding partner", 0.60), ("Mahmoud Sherif", 0.05), ("Mohamad Higazi", 0.05),
+             ("New investor", SHARE_REC)]                      # founder 19 Dec 2026: OjOMoney's 5% to Nour Al Agha
 assert abs(sum(v for _, v in CAP_TABLE) - 1) < 1e-9
-PRE_REC = BUDGET / SHARE_REC - BUDGET - OJO_VALUE              # company value before, implied by 12% for the investment
-SH["rec"] = dict(pre=PRE_REC, ojo_raw=min(OJO_VALUE / (PRE_REC + OJO_VALUE), OJO_CAP), ojo=OJO_MODEL,
-                 inv=SHARE_REC, founders=1 - OJO_MODEL - SHARE_REC)
+PRE_REC = BUDGET / SHARE_REC - BUDGET                          # company value before, implied by 30% for the investment
+SH["rec"] = dict(pre=PRE_REC, inv=SHARE_REC, founders=1 - SHARE_REC)
 TERMINAL_MULTIPLE = 5
 
 def equity_returns(share, inv=BUDGET, P=P_):
@@ -581,7 +594,7 @@ PRE_MONEY_COST, PRE_MONEY_EARN, PRE_MONEY_REC = PRE_COST, PRE_EARN, PRE_REC
 SHARE_COST, SHARE_EARN = SH["cost"]["inv"], SH["earn"]["inv"]
 
 # ---- Export upside (not in the base plan)
-SIM_UP = simulate(exports=True, funding=dict(type="equity", amount=BUDGET, month=0))
+SIM_UP = simulate(exports=True, funding=FUNDING)
 P_UP = SIM_UP["P"]
 UP_NEED = -lowest(simulate(exports=True, dividends=False)["cash"], 60)[0]
 
@@ -589,13 +602,13 @@ UP_NEED = -lowest(simulate(exports=True, dividends=False)["cash"], 60)[0]
 def _price_sens():
     rows = []
     for cut in (0.0, 0.10, 0.20, 0.30):
-        s = simulate(funding=dict(type="equity", amount=BUDGET), price_factor=1 - cut)
+        s = simulate(funding=FUNDING, price_factor=1 - cut)
         rows.append((cut, s["P"]["egypt_np"][1], sum(s["P"]["group_np"]), lowest(s["cash"], 60)[0]))
     return rows
 def _volume_sens():
     rows = []
     for v in (0.8, 0.9, 1.0, 1.1):
-        s = simulate(funding=dict(type="equity", amount=BUDGET), sales=egypt_sales_plan(v))
+        s = simulate(funding=FUNDING, sales=egypt_sales_plan(v))
         rows.append((v, s["P"]["egypt_np"][1], sum(s["P"]["group_np"]), lowest(s["cash"], 60)[0]))
     return rows
 SENS_PRICE = _price_sens()
@@ -718,9 +731,9 @@ if __name__ == "__main__":
     print("Staff (k):", k(EGYPT_STAFF), "premises (k):", k(EGYPT_PREMISES), "setup", SETUP_TOTAL)
     print(f"Need {NEED_RAW:,.0f} (m{NEED_MONTH}) -> budget {BUDGET:,}; low cash {CASH_LOW:,.0f} m{CASH_LOW_M}")
     print("  Use of funds:", [(n[:30], v) for n, v in USE_OF_FUNDS])
-    print(f"  OjO value {OJO_VALUE:,} (fixed EGP {OJO_FIXED_EGP:,}, success {OJO_SUCCESS_USD:,.0f}); pre for 12% {OJO_PRE_FOR_12:,.0f}, 15% {OJO_PRE_FOR_15:,.0f}")
+    print(f"  OjO fee 5yr {OJO_FEE_TOTAL:,.0f}; landed/cont {LANDED_PO:,.0f} duty {DUTY_PO:,.0f} handling {HANDLING_PO:,.0f} VAT {IMPORT_VAT_PO:,.0f}; rev/cont {PC['net_revenue']:,.0f}")
     for key, s in SH.items():
-        r = RET[key]; print(f"  [{key}] pre {s['pre']:,.0f} ojo_raw {s['ojo_raw']*100:.1f}% ojo {s['ojo']*100:.1f}% inv {s['inv']*100:.1f}% founders {s['founders']*100:.1f}%  IRR {r['irr']*100:.1f}% MOIC {r['moic']:.2f}")
+        r = RET[key]; print(f"  [{key}] pre {s['pre']:,.0f} inv {s['inv']*100:.1f}% founders {s['founders']*100:.1f}%  IRR {r['irr']*100:.1f}% MOIC {r['moic']:.2f}")
     print("  dividends (k):", k(P_["dividends_paid"]), "cash YE (k):", k([SIM['cash'][12*y+11] for y in range(5)]))
     print("Upside exports: rev (k)", k(P_UP["group_revenue"]), "NP", k(P_UP["group_np"]), "need", round(UP_NEED))
     print("Price sens:", [(c, round(e), round(g), round(l)) for c, e, g, l in SENS_PRICE])

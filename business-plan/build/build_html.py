@@ -53,7 +53,6 @@ def tr(cells, cls=""):
 pl_rows = "".join([
     tr(["Containers sold", *[f"{v:g}" for v in PA["cont_sold"]]]),
     tr(["Egypt revenue", *[k(v) for v in PA["net_revenue"]]]),
-    tr(["After-sales service revenue", *[k(v) for v in PA["service_rev"]]]),
     tr(["Total revenue", *[k(v) for v in PA["group_revenue"]]], "tot"),
     tr(["Net profit after tax", *[k(v) for v in PA["group_np"]]], "tot"),
     tr(["Cash at year end", *[k(M.SIM_A["cash"][12*y+11]) for y in range(5)]]),
@@ -78,15 +77,15 @@ BODY = f"""
         <span>Egypt &middot; 2027&ndash;2031</span>
         <span>${M.FOUNDERS_INVESTED/1e3:,.0f}K already invested by founders</span>
       </div>
-      <h1>Battery storage for Egypt,<br>installed and serviced.</h1>
-      <p class="lede">NORCO sells Vestwoods lithium batteries and inverters in Egypt, installed and delivered. Sales start at
-      one container every two months and grow to {PA['cont_sold'][4]:.0f} containers a year, taking revenue from
+      <h1>Battery storage for Egypt,<br>installed and delivered.</h1>
+      <p class="lede">NORCO sells Vestwoods lithium batteries and inverters in Egypt, installed and delivered. A container
+      arrives every two months, one at a time at first, growing to {PA['cont_sold'][4]:.0f} containers a year, taking revenue from
       <b style="color:#fff">${PA['group_revenue'][0]/1e6:.1f}M to ${PA['group_revenue'][4]/1e6:.1f}M a year</b> and earning
       <b style="color:#fff">${sum(PA['group_np'])/1e6:.1f}M after tax</b> over five years. The investor's 30% profit share repays the
       ${M.BUDGET_A/1e3:,.0f}K by {2027 + M.INV_PAYBACK_YEAR}, within four years.</p>
       <div class="askbox">
         <div>
-          <div class="lbl">The investment &middot; December 2026</div>
+          <div class="lbl">The investment &middot; Dec 2026 – Feb 2027</div>
           <div class="big num">${M.BUDGET_A/1e3:,.0f}K</div>
           <div class="sub">for {M.SHARE_REC*100:.0f}% of NORCO Egypt (new shares)</div>
         </div>
@@ -100,7 +99,7 @@ BODY = f"""
         <div>
           <div class="lbl">Already invested</div>
           <div class="big num">${M.FOUNDERS_INVESTED/1e3:,.0f}K</div>
-          <div class="sub">first shipment, customs &amp; handling, CRM, showroom, licences, other costs</div>
+          <div class="sub">first shipment, customs &amp; handling, CRM, social media, after-sales system, showroom, licences</div>
         </div>
       </div>
     </div>
@@ -119,14 +118,14 @@ BODY = f"""
       <h2 class="sec">Founders invested first; a lean team sells through Egypt's retail chains</h2>
       <div class="why">
         <div class="item"><div class="h"><b>Already</b> invested</div>
-          <p>${M.FOUNDERS_INVESTED:,.0f}: the first container of stock paid and cleared, NORCO's own CRM, the 6th October
-          showroom and licences. That money counts in the company's value.</p></div>
+          <p>${M.FOUNDERS_INVESTED:,.0f}: the first container of stock paid and on its way (mid-January 2027), NORCO's own CRM,
+          social media and after-sales system, the 6th October showroom and licences. That money counts in the company's value.</p></div>
         <div class="item"><div class="h"><b>Retail</b> chains</div>
-          <p>Sold through Raya (62 branches), B.TECH with its instalment offers, and electrical showrooms reached through
-          I LOCK. A team of eight; installation and after-sales outsourced under one contract.</p></div>
-        <div class="item"><div class="h"><b>Partner</b> paid in shares</div>
-          <p>OjOMoney handles registrations, sales contracts, B2B and B2C set-up for shares, not cash fees.
-          Sales: one container every two months, two from October 2028, three from October 2030.</p></div>
+          <p>70% through Raya (62 branches, cash on delivery), 20% wholesale to dealers, showrooms and B2B clients on
+          60-day credit, 10% retail. A team of eight; installation by a contractor per job.</p></div>
+        <div class="item"><div class="h"><b>Low</b> import costs</div>
+          <p>From the second container NORCO imports in its own name: 5% duty on batteries, 0% on inverters, 1.5% handling,
+          VAT recovered. A container every two months: one at a time, two from November 2028, three from November 2030.</p></div>
       </div>
       <div class="tscroll"><table class="t"><tr><th>Already invested by the founders</th><th>USD</th></tr>{preop_rows}</table></div>
       <div class="figrid" style="margin-top:22px">
@@ -149,8 +148,8 @@ BODY = f"""
           <figcaption>Market: box price. NORCO: cash-client price less EGP 14,000 for installation and delivery.</figcaption></figure>
       </div>
       <div class="alert">The plan uses NORCO's new price list. Egypt stays profitable with prices up to about
-      {M.BREAKEVEN_PRICE_CUT*100:.0f}% lower. Before scaling, NORCO will ask for better factory prices, negotiate the FOB price,
-      use a planning exchange rate closer to the bank rate, and sell through chains whose buyers value installation, service and instalments.</div>
+      {M.BREAKEVEN_PRICE_CUT*100:.0f}% lower. Supplier prices cannot be negotiated, so the plan keeps them as they are; NORCO competes on a Haier-group brand,
+      installation, availability in Raya and instalments.</div>
     </div>
   </section>
 
@@ -158,9 +157,9 @@ BODY = f"""
     <div class="wrap">
       <div class="eyebrow">The investment</div>
       <h2 class="sec">Checked month by month</h2>
-      <p class="sec-lead">With supplier credit from day one, cash is lowest in {M.month_label(M.NEED_A_MONTH-1).replace('-27', ' 2027')} at about
-      ${M.NEED_A_RAW/1e3:,.0f}K. The ${M.BUDGET_A/1e3:,.0f}K investment covers it with a ${(M.BUDGET_A-M.NEED_A_RAW)/1e3:,.0f}K cushion, and pays in the capital
-      increase to EGP 2,000,000 that NORCO Egypt needs to import in its own name.</p>
+      <p class="sec-lead">Each container sells within two months and pays for the next, even though 2027 containers are paid in full on delivery.
+      The investment arrives as ${M.INVEST_SCHEDULE[0][1]/1e3:,.0f}K in December 2026 and ${M.INVEST_SCHEDULE[1][1]/1e3:,.0f}K in early February 2027; it pays in the
+      capital increase to EGP 2,000,000, set-up and the two cars, and cash never falls below ${M.CASH_A_LOW/1e3:,.0f}K (January 2027, the tightest month).</p>
       <div class="figrid">
         <figure class="chart"><img alt="Cash by month" src="{CH['cash_curve.png']}">
           <figcaption>Group cash, first 24 months, with and without the investment.</figcaption></figure>
@@ -185,8 +184,8 @@ BODY = f"""
         </div>
         <div class="offer b">
           <div class="eyebrow" style="color:var(--teal)">After the investment</div><h3>Who owns NORCO Egypt</h3>
-          <p>OjOMoney receives {M.OJO_MODEL*100:.0f}% for its services, earned over five years. Its own formula values the
-          services at ${M.OJO_VALUE/1e3:,.0f}K. Shares after the investment are as agreed by the partners.</p>
+          <p>Shares after the investment are as agreed by the partners. OjOMoney holds no shares: it is a service provider
+          paid 2% of the B2B sales it signs.</p>
           <div class="tscroll"><table class="t"><tr><th>Shareholder</th><th>Share</th></tr>{cap_rows}</table></div>
         </div>
       </div>
@@ -194,7 +193,7 @@ BODY = f"""
         <figure class="chart"><img alt="Investor returns" src="{CH['investor_returns.png']}">
           <figcaption>What the investor receives, cumulative.</figcaption></figure>
         <figure class="chart"><img alt="Ownership" src="{CH['ownership.png']}">
-          <figcaption>Shares today and after OjOMoney and the investor.</figcaption></figure>
+          <figcaption>Shares today and after the investor.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -204,8 +203,7 @@ BODY = f"""
       <div class="eyebrow">The numbers</div>
       <h2 class="sec">Five-year plan</h2>
       <div class="tscroll"><table class="t"><tr><th>USD</th>{''.join(f'<th>{y}</th>' for y in M.YEARS)}</tr>{pl_rows}</table></div>
-      <p class="note">Points to confirm: prices vs market; OjOMoney's agreement and targets;
-      supplier credit to be signed; rents until leases are signed; valuation subject to a shareholders' agreement.</p>
+      <p class="note">Points to confirm: prices vs market; supplier terms from 2028 (20% at order, 80% 60 days later) to be signed; rents until leases are signed; valuation subject to a shareholders' agreement.</p>
     </div>
   </section>
 
@@ -218,7 +216,7 @@ BODY = f"""
     </div>
   </section>
 
-  <div class="foot">NORCO &middot; Haier Energy / Vestwoods Investment Proposal &middot; Version 11, December 2026 &middot; NORCO Egypt only &middot; Strictly Private &amp; Confidential</div>
+  <div class="foot">NORCO &middot; Haier Energy / Vestwoods Investment Proposal &middot; Version 12, December 2026 &middot; NORCO Egypt only &middot; Strictly Private &amp; Confidential</div>
 </div>
 """
 

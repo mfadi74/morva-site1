@@ -64,10 +64,9 @@ def neg_fmt(step=None):
 # 1. Revenue by stream ---------------------------------------------------------
 def chart_revenue():
     fig, ax = plt.subplots(figsize=(9, 4.8))
-    series = [("Chains & showrooms (cash wholesale)", PA["rev_cash"], B["navy"]),
-              ("NORCO retail, installed", PA["rev_retail"], B["teal"]),
-              ("Wholesale dealers", PA["rev_wholesale"], B["gold"]),
-              ("After-sales service", PA["service_rev"], B["aqua"])]
+    series = [("Raya — 70%, cash on delivery", PA["rev_cash"], B["navy"]),
+              ("Wholesale — 20%, 60-day credit", PA["rev_wholesale"], B["gold"]),
+              ("Retail — 10%, cash", PA["rev_retail"], B["teal"])]
     bottom = [0] * 5
     for name, vals, col in series:
         ax.bar(YRS, vals, bottom=bottom, color=col, width=0.62, label=name, zorder=3, edgecolor="white", linewidth=1)
@@ -99,7 +98,7 @@ def chart_waterfall():
     O = M.ORD
     steps = [("Net revenue", O["net_revenue"], "total"), ("Landed cost", -O["landed_cogs"], "neg"),
              ("Install &\ndelivery", -(O["installation"] + O["delivery"]), "neg"),
-             ("After-sales", -O["aftersales"], "neg"), ("Opex", -O["egypt_opex_2mo"], "neg"),
+             ("OjOMoney\n2% B2B", -O["ojo_fee"], "neg"), ("Opex", -O["egypt_opex_2mo"], "neg"),
              ("Egypt profit\nbefore tax", O["egypt_np_pretax"], "total")]
     fig, ax = plt.subplots(figsize=(9, 4.4)); run = 0
     for i, (lab, v, kind) in enumerate(steps):
@@ -131,8 +130,8 @@ def chart_cash():
     style(ax); ax.yaxis.set_major_formatter(neg_fmt()); ax.set_xlabel("Month (1 = Jan 2027)")
     ax.set_xlim(1, n); ax.set_ylim(min(raw) * 1.6, max(M.SIM_A["cash"][:n] + raw) * 1.25)
     ax.yaxis.set_major_locator(MultipleLocator(1_000_000))
-    title(ax, f"Funding need: about {m(M.NEED_A_RAW)} at the lowest point",
-          "NORCO Egypt cash by month · first shipment already paid by the founders · supplier credit: 10% at order, 90% after 90 days")
+    title(ax, f"Without outside money cash would dip to −{m(M.NEED_A_RAW)}; with the investment it stays positive",
+          "NORCO Egypt cash by month · first shipment already paid · 2027 containers paid in full on delivery; from 2028 20% at order, 80% on arrival")
     ax.legend(loc="upper left", frameon=False, fontsize=9.5)
     save(fig, "cash_curve.png")
 
@@ -195,19 +194,19 @@ def chart_scenarios():
 
 # 8. Ownership before / after ----------------------------------------------------------
 def chart_ownership():
-    names = [p[0].replace(" / founding partner", "") for p in M.PARTNERS_NOW] + ["OjOMoney", "New investor"]
-    before = [p[1] for p in M.PARTNERS_NOW] + [0, 0]
+    names = [p[0].replace(" / founding partner", "") for p in M.PARTNERS_NOW] + ["New investor"]
+    before = [p[1] for p in M.PARTNERS_NOW] + [0]
     after = [v for _, v in M.CAP_TABLE]
     fig, ax = plt.subplots(figsize=(9, 3.9)); y = list(range(len(names)))[::-1]; h = 0.36
     ax.barh([v + h/2 for v in y], before, height=h, color=B["grid"], label="Today", zorder=3)
-    ax.barh([v - h/2 for v in y], after, height=h, color=B["navy"], label="After OjOMoney and the investor", zorder=3)
+    ax.barh([v - h/2 for v in y], after, height=h, color=B["navy"], label="After the investor", zorder=3)
     for i, (b, a) in enumerate(zip(before, after)):
         if b: ax.text(b + 0.01, y[i] + h/2, f"{b*100:.0f}%", va="center", fontsize=9.5, color=B["muted"])
         ax.text(a + 0.01, y[i] - h/2, f"{a*100:.0f}%", va="center", fontsize=9.5, fontweight="bold")
     ax.set_yticks(y); ax.set_yticklabels(names, fontsize=10)
     style(ax, ygrid=False, xgrid=True); ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v*100:.0f}%"))
     ax.set_xlim(0, 0.9)
-    title(ax, "Ownership of NORCO Egypt", f"Today and after new shares for OjOMoney ({M.OJO_MODEL*100:.0f}%) and the investor (agreed shares)")
+    title(ax, "Ownership of NORCO Egypt", f"Today and after new shares for the investor ({M.SHARE_REC*100:.0f}%), as agreed by the partners")
     ax.legend(loc="lower right", frameon=False, fontsize=9.5)
     save(fig, "ownership.png")
 
