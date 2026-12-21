@@ -388,9 +388,9 @@ MARKETING_KPI = [  # KPI, month 3, month 6, month 12
 # ============================================================ MONTHLY ENGINE
 CATS = ["col_egypt", "col_export", "vat_recovered", "pay_supplier", "pay_import", "pay_variable",
         "opex_core", "opex_marketing", "opex_service", "opex_export", "service_rev",
-        "capex", "tax", "investor_in", "dividends"]
+        "capex", "tax", "investor_in", "dividends", "interest", "debt_repay"]
 
-def simulate(exports=False, service=False, funding=None, dividends=True, sales=None,
+def simulate(exports=False, service=False, funding=None, dividends=True, sales=None, debt=None,
              wh_lag=WHOLESALE_LAG, price_factor=1.0, credit_from=CREDIT_FROM_YEAR, min_cash=250000, months=60):
     sales = EGY_SALES if sales is None else sales
     N = months + 12
@@ -485,6 +485,8 @@ def simulate(exports=False, service=False, funding=None, dividends=True, sales=N
     P["egypt_opex"] = EGYPT_CORE_OPEX[:]; P["marketing"] = MARKETING[:]
     P["egypt_ebt"] = [P["gross_contrib"][y] + P["service_rev"][y] - EGYPT_CORE_OPEX[y] - MARKETING[y]
                       - P["service_cost"][y] - P["depreciation"][y] - P["one_off"][y] for y in range(5)]
+    P["interest"] = [debt["amount"] * debt["rate"] if debt else 0.0 for y in range(5)]   # Option B: fixed annual return
+    P["egypt_ebt"] = [P["egypt_ebt"][y] - P["interest"][y] for y in range(5)]
     # losses carried forward against later Egypt profits
     tax, carry = [], 0.0
     for e in P["egypt_ebt"]:
@@ -518,6 +520,10 @@ def simulate(exports=False, service=False, funding=None, dividends=True, sales=N
     cash, c = [], 0.0; divs = [0.0] * 5
     for m in range(months):
         c += sum(f[k][m] for k in CATS if k != "dividends")
+        if debt and m % 12 == 11:                            # Option B: 20% a year paid each December
+            f["interest"][m] -= debt["amount"] * debt["rate"]; c -= debt["amount"] * debt["rate"]
+            if m == debt.get("repay_month", 59):
+                f["debt_repay"][m] -= debt["amount"]; c -= debt["amount"]
         if dividends and m % 12 == 11:                       # founder 18 Dec 2026: each year's profit paid in December
             y = m // 12                                      # of the same year, keeping min_cash plus the tax due next April
             d = max(0.0, min(P["group_np"][y], c - min_cash - P["egypt_tax"][y] - P["uae_tax"][y]))
@@ -772,3 +778,17 @@ INV_CUM_RECEIPTS = [sum(RET_A["rec"]["cf"][1:y + 2]) for y in range(5)]    # cum
 INV_CUM_PROFIT_SHARE = [SHARE_REC * sum(PA["dividends_paid"][:y + 1]) for y in range(5)]
 INV_PAYBACK_YEAR = next(y for y in range(5) if INV_CUM_PROFIT_SHARE[y] >= BUDGET_A)
 assert INV_PAYBACK_YEAR <= 3, "investor not repaid from profit share by Year 4"
+
+# ============================================================ OPTION B (founder 21 Dec 2026): fixed 20% a year instead of shares
+OPT_B_RATE = 0.20
+OPT_B = simulate(funding=FUNDING, debt=dict(amount=BUDGET, rate=OPT_B_RATE, repay_month=59))
+OPT_B_P = OPT_B["P"]
+OPT_B_INTEREST = BUDGET * OPT_B_RATE
+OPT_B_CF = [-BUDGET] + [OPT_B_INTEREST] * 4 + [OPT_B_INTEREST + BUDGET]
+OPT_B_IRR = irr(OPT_B_CF)
+OPT_B_MOIC = sum(OPT_B_CF[1:]) / BUDGET
+OPT_B_LOW, OPT_B_LOW_M = lowest(OPT_B["cash"], 60)
+OPT_A_CF = RET_A["rec"]["cf"]
+OPT_A_CUM = [sum(OPT_A_CF[1:y + 2]) for y in range(5)]
+OPT_B_CUM = [sum(OPT_B_CF[1:y + 2]) for y in range(5)]
+OPT_A_STAKE_VALUE = RET_A["rec"]["exit"]
