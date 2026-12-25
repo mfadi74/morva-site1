@@ -87,7 +87,7 @@ for a, b in [
 r += 1; cell(ws, f"A{r}", "Points to confirm", F(11, True, GOLD), L); r += 1
 r = note_rows(ws, r, [
     f"Market check: NORCO's battery and 20 kW inverter prices (new price list) are about {M.MARKET_RANGE} comparable products sold in Egypt (see Market Prices); the Sensitivity sheet shows the effect of lower prices.",
-    "Prices from the New Price2027 sheet are taken as before VAT (each is built as full unit cost x 1.15, x 1.07, x 1.25).",
+    "Prices from the New Price2027 sheet are before VAT: 14% VAT is added on top when NORCO sells (founder, 25 Dec 2026).",
     "The warehouse rent is an estimate until the lease is signed. Installed prices are assumed to include installation and delivery as in v11.",
     "Supplier terms from 2028 (20% at order, 80% 60 days later) must be in the signed supply agreement.",
     "Customs duty of 5% assumes the all-in-one units are classed as batteries; inverters at 0%.",

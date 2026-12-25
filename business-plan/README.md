@@ -24,7 +24,7 @@ Raya/chain payment terms); OjOMoney's services contract and partnership scenario
 - Containers arrive every two months: the first (already paid) mid-January 2027, then March, May, July, September, November… One at a time to Sep 2028, two from Nov 2028, three from Nov 2030 → **6, 7, 12, 13, 18** containers a year.
 - Supplier: FOB USD 327,856 + freight 9,300 = CIF USD 337,156 a container (prices kept as they are). 2027 containers paid in full on delivery; from 2028 20% at order and 80% 60 days later.
 - Egypt import costs (NORCO imports in its own name after the first container): duty 5% on batteries, 0% on inverters, handling 1.5%, VAT 14% recovered → landed USD 353,133 a container. An importing company would add 5% (not used).
-- Prices (25 Dec 2026): the founder's "New Price2027" sheet (USD, taken as before VAT) → USD 509,055 of sales a container.
+- Prices (25 Dec 2026): the founder's "New Price2027" sheet (USD, before VAT; 14% VAT added on top) → USD 509,055 of sales a container.
 - Sales mix: 70% Raya (cash-wholesale price, cash on delivery), 20% wholesale (60-day credit), 10% retail (cash). USD 5,000 a month for social media and after-sales operations. No cleaning company. OjOMoney removed completely.
 - Eight staff: CEO USD 5,000, financial officer USD 4,000, operations manager USD 2,500; B2B and B2C sales executives EGP 15,000 each plus 2.5% of the wholesale and retail sales they bring (Raya sales: no commission); accountant EGP 10,000; driver EGP 15,000; office boy EGP 8,000 (no social insurance). One car USD 85,000 (Feb 2027). Office rent EGP 700,000 a year.
 - Already invested by the founders **USD 501,616**: incl. first-shipment customs USD 50,000, CRM USD 40,000, social media set-up USD 10,000, after-sales system USD 5,000.
