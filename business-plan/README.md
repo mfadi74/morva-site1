@@ -24,11 +24,12 @@ Raya/chain payment terms); OjOMoney's services contract and partnership scenario
 - Containers arrive every two months: the first (already paid) mid-January 2027, then March, May, July, September, November… One at a time to Sep 2028, two from Nov 2028, three from Nov 2030 → **6, 7, 12, 13, 18** containers a year.
 - Supplier: FOB USD 327,856 + freight 9,300 = CIF USD 337,156 a container (prices kept as they are). 2027 containers paid in full on delivery; from 2028 20% at order and 80% 60 days later.
 - Egypt import costs (NORCO imports in its own name after the first container): duty 5% on batteries, 0% on inverters, handling 1.5%, VAT 14% recovered → landed USD 353,133 a container. An importing company would add 5% (not used).
-- Sales mix: 70% Raya (cash-wholesale price, cash on delivery), 20% wholesale (60-day credit), 10% retail (cash). USD 5,000 a month for social media operations; after-sales service by OjOMoney. No cleaning company.
-- OjOMoney (no shares) provides services: 2% of the B2B sales it signs, paid when the payment is collected; after-sales EGP 150,000/month; accounting EGP 40,000/month; auditor EGP 50,000/quarter; tax filings EGP 200,000/year; registrations & go-to-market and after-sales system development EGP 250,000 each, once. No in-house accountant (seven staff).
+- Prices (25 Dec 2026): the founder's "New Price2027" sheet (USD, taken as before VAT) → USD 509,055 of sales a container.
+- Sales mix: 70% Raya (cash-wholesale price, cash on delivery), 20% wholesale (60-day credit), 10% retail (cash). USD 5,000 a month for social media and after-sales operations. No cleaning company. OjOMoney removed completely.
+- Eight staff: CEO USD 5,000, financial officer USD 4,000, operations manager USD 2,500; B2B and B2C sales executives EGP 15,000 each plus 2.5% of the wholesale and retail sales they bring (Raya sales: no commission); accountant EGP 10,000; driver EGP 15,000; office boy EGP 8,000 (no social insurance). One car USD 85,000 (Feb 2027). Office rent EGP 700,000 a year.
 - Already invested by the founders **USD 501,616**: incl. first-shipment customs USD 50,000, CRM USD 40,000, social media set-up USD 10,000, after-sales system USD 5,000.
-- Revenue **$3.2M → $9.5M** a year (**$29.5M** over 5 years); net profit after tax **$4.4M**. Profit paid out each December; the investor's 30% share returns the USD 650,000 by 2030 (USD 853K paid 2027–2030).
-- Investment USD 650,000: USD 56,000 in December 2026, USD 594,000 in early February 2027. The two cars are bought in February 2027, after the second payment; lowest cash about USD 158,000 (January 2027).
+- Revenue **$3.1M → $9.2M** a year (**$28.5M** over 5 years); net profit after tax **$3.8M**. Profit paid out each December, keeping USD 80,000 in the bank; the investor receives at least 20% (USD 100,000) in December 2027 and the 30% share returns the USD 500,000 by 2030 (USD 745K paid 2027–2030).
+- Investment USD 500,000: USD 56,000 in December 2026, USD 444,000 in early February 2027. Lowest cash about USD 122,000 (January 2031).
 
 ## Market size and share
 
@@ -37,7 +38,7 @@ Lithium storage for homes & businesses assumed at 15% → NORCO's share 2.1% (20
 
 ## The offer
 
-- **Investor: USD 650,000 (Dec 2026 – Feb 2027) for 30%** of NORCO Egypt; implied value before the investment USD 1,516,667; 50% IRR, 5.7×.
+- **Investor: USD 500,000 (Dec 2026 – Feb 2027) for 30%** of NORCO Egypt; implied value before the investment USD 1,166,667; at least 20% in Year 1; 55% IRR, 6.4×.
 - Shares after the investment: Nour Al Agha 60%, Mahmoud Sherif 5%, Mohamad Higazi 5%, investor 30%.
 - **Investor pitch:** one-page pitch at the front of the business plan, and a 13-slide pitch deck (Slides artifact).
 

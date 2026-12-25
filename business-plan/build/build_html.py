@@ -81,7 +81,8 @@ BODY = f"""
       <p class="lede">NORCO sells Vestwoods lithium batteries and inverters in Egypt, installed and delivered. A container
       arrives every two months, one at a time at first, growing to {PA['cont_sold'][4]:.0f} containers a year, taking revenue from
       <b style="color:#fff">${PA['group_revenue'][0]/1e6:.1f}M to ${PA['group_revenue'][4]/1e6:.1f}M a year</b> and earning
-      <b style="color:#fff">${sum(PA['group_np'])/1e6:.1f}M after tax</b> over five years. The investor's 30% profit share repays the
+      <b style="color:#fff">${sum(PA['group_np'])/1e6:.1f}M after tax</b> over five years. The investor receives at least
+      {M.INV_Y1_MIN_RETURN*100:.0f}% (${M.INV_PAYOUTS[0]/1e3:,.0f}K) in December 2027, and the 30% profit share repays the
       ${M.BUDGET_A/1e3:,.0f}K by {2027 + M.INV_PAYBACK_YEAR}, within four years.</p>
       <div class="askbox">
         <div>
@@ -108,7 +109,7 @@ BODY = f"""
   <div class="kpis">
     <div class="kpi"><div class="v num">${sum(PA['group_revenue'])/1e6:.1f}M</div><div class="l">5-yr revenue</div></div>
     <div class="kpi"><div class="v num">${sum(PA['group_np'])/1e6:.1f}M</div><div class="l">5-yr net profit</div></div>
-    <div class="kpi"><div class="v num">{M.FOUNDERS_INVESTED/(M.FOUNDERS_INVESTED+M.BUDGET_A)*100:.0f}%</div><div class="l">of the money comes from founders</div></div>
+    <div class="kpi"><div class="v num">{M.INV_PAYOUTS[0]/M.BUDGET_A*100:.0f}%</div><div class="l">paid to the investor in Year 1</div></div>
     <div class="kpi"><div class="v num">{2027 + M.INV_PAYBACK_YEAR}</div><div class="l">investor repaid from profit share (Year 4)</div></div>
   </div>
 
@@ -122,7 +123,7 @@ BODY = f"""
           social media and after-sales system, the 6th October showroom and licences. That money counts in the company's value.</p></div>
         <div class="item"><div class="h"><b>Retail</b> chains</div>
           <p>70% through Raya (62 branches, cash on delivery), 20% wholesale to dealers, showrooms and B2B clients on
-          60-day credit, 10% retail. A team of seven; installation by a contractor; accounting and after-sales by OjOMoney.</p></div>
+          60-day credit, 10% retail. A team of eight with an in-house accountant; installation by a contractor.</p></div>
         <div class="item"><div class="h"><b>Low</b> import costs</div>
           <p>From the second container NORCO imports in its own name: 5% duty on batteries, 0% on inverters, 1.5% handling,
           VAT recovered. A container every two months: one at a time, two from November 2028, three from November 2030.</p></div>
@@ -159,7 +160,7 @@ BODY = f"""
       <h2 class="sec">Checked month by month</h2>
       <p class="sec-lead">Each container sells within two months and pays for the next, even though 2027 containers are paid in full on delivery.
       The investment arrives as ${M.INVEST_SCHEDULE[0][1]/1e3:,.0f}K in December 2026 and ${M.INVEST_SCHEDULE[1][1]/1e3:,.0f}K in early February 2027; it pays in the
-      capital increase to EGP 2,000,000, set-up and the two cars (bought in February, after the second payment), and cash never falls below ${M.CASH_A_LOW/1e3:,.0f}K.</p>
+      capital increase to EGP 2,000,000, set-up and the car (bought in February, after the second payment), keeps ${M.CASH_RESERVE/1e3:,.0f}K in the bank, and cash never falls below ${M.CASH_A_LOW/1e3:,.0f}K.</p>
       <div class="figrid">
         <figure class="chart"><img alt="Cash by month" src="{CH['cash_curve.png']}">
           <figcaption>Group cash, first 24 months, with and without the investment.</figcaption></figure>
@@ -184,8 +185,7 @@ BODY = f"""
         </div>
         <div class="offer b">
           <div class="eyebrow" style="color:var(--teal)">After the investment</div><h3>Who owns NORCO Egypt</h3>
-          <p>Shares after the investment are as agreed by the partners. OjOMoney holds no shares: it is a service provider
-          paid 2% of the B2B sales it signs.</p>
+          <p>Shares after the investment are as agreed by the partners.</p>
           <div class="tscroll"><table class="t"><tr><th>Shareholder</th><th>Share</th></tr>{cap_rows}</table></div>
         </div>
       </div>

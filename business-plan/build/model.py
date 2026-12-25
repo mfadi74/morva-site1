@@ -102,20 +102,24 @@ IMPORT_VAT_PO = VAT_RATE * (CUSTOMS_PO + DUTY_PO)   # recoverable import VAT
 # Founder 19 Dec 2026: 70% of units to Raya (cash-wholesale price, cash on delivery), 20% wholesale (60-day credit),
 # 10% retail (cash). Prices unchanged (the founder's December 2026 list).
 MIX = (0.70, 0.20, 0.10)
-_FULL = (V17["rev_cash"] / 0.65, V17["rev_wholesale"] / 0.10, V17["rev_retail"] / 0.25)   # revenue if 100% in a channel
-OJO_FEE_RATE = 0.02            # OjOMoney: service provider — 2% of B2B (wholesale) sales it signs, paid when the payment is collected
+# Founder 25 Dec 2026: selling prices from the "New Price2027" sheet (USD; Raya = wholesale cash, wholesale, retail),
+# before VAT (the sheet builds each price as full unit cost x 1.15, x 1.07, x 1.25); container mix unchanged (372 units).
+PRICES_2027_USD = {"VW002": (1383.28, 1480.11, 1850.14), "VW003": (2222.44, 2378.01, 2972.51), "VW004": (2665.77, 2852.37, 3565.46), "VW005-01": (3345.49, 3579.67, 4474.59), "VW005-02": (2356.23, 2521.16, 3151.46), "VW005-03": (2420.67, 2590.12, 3237.65), "VW005-04": (2566.97, 2746.66, 3433.32), "VW005-05": (2664.5, 2851.02, 3563.77), "VW005-06": (2943.17, 3149.19, 3936.48), "VW005-07": (2943.17, 3149.19, 3936.48), "VW005-08": (3345.49, 3579.67, 4474.59), "VW006-01": (931.56, 996.77, 1245.96), "VW006-02": (1203.26, 1287.48, 1609.35), "VW006-03": (1420.96, 1520.43, 1900.54), "VW023-01": (1229.38, 1315.44, 1644.3), "VW023-02": (1239.83, 1326.62, 1658.27), "VW023-03": (1725.75, 1846.55, 2308.19), "VW007": (407.1, 435.6, 544.5), "VW008": (734.85, 786.29, 982.86), "VW009": (2491.6, 2666.01, 3332.52), "VW011": (397.6, 425.44, 531.8), "VW012": (43499.59, 46544.56, 58180.7), "VW013": (49912.04, 53405.88, 66757.35), "VW014": (6469.64, 6922.51, 8653.14), "VW015": (14208.17, 15202.74, 19003.43), "VW016": (4116.48, 4404.64, 5505.8), "VW017": (308.54, 330.14, 412.68), "VW018": (1034.89, 1107.33, 1384.17), "VW019": (4611.27, 4934.06, 6167.58), "VW020": (4320.34, 4622.76, 5778.45), "VW021": (417.4, 446.61, 558.27), "VW022": (429.27, 459.32, 574.15)}
+QTY_PER_CONTAINER = {k: q // 3 for k, q in ORDER_QTY.items()}
+_FULL = tuple(sum(q * PRICES_2027_USD[c][i] for c, q in QTY_PER_CONTAINER.items()) for i in range(3))  # 100% in a channel
+OJO_FEE_RATE = 0.0             # founder 25 Dec 2026: OjOMoney removed completely
+SALES_COMMISSION = 0.025       # founder 25 Dec 2026: the B2B and B2C sales executives earn 2.5% of the sales they bring
 ORD = {"units": V17["units"], "units_cash": MIX[0] * V17["units"], "units_wholesale": MIX[1] * V17["units"],
        "units_retail": MIX[2] * V17["units"], "rev_cash": MIX[0] * _FULL[0], "rev_wholesale": MIX[1] * _FULL[1],
        "rev_retail": MIX[2] * _FULL[2], "landed_cogs": LANDED_PO,
        "landed_value": LANDED_PO, "installation": V17["installation"], "delivery": V17["delivery"],
        "aftersales": 0.0, "egypt_opex_2mo": V17["opex_2mo"], "uae_markup": 0.0}
 ORD["net_revenue"] = ORD["rev_cash"] + ORD["rev_wholesale"] + ORD["rev_retail"]
-ORD["ojo_fee"] = OJO_FEE_RATE * ORD["rev_wholesale"]
+ORD["ojo_fee"] = SALES_COMMISSION * (ORD["rev_wholesale"] + ORD["rev_retail"])   # sales commission (B2B + B2C)
 ORD["gross_contrib"] = (ORD["net_revenue"] - ORD["landed_cogs"] - ORD["installation"] - ORD["delivery"]
                         - ORD["ojo_fee"])
 ORD["egypt_np_pretax"] = ORD["gross_contrib"] - ORD["egypt_opex_2mo"]
 ORD["group_pretax"] = ORD["egypt_np_pretax"]
-assert abs(_order_revenue(NEW_PRICES_EGP)[0] / 3 - V17["rev_cash"]) < 1     # new price list ties to v17
 PC = dict(ORD)                                        # per container
 CIF_PC        = SUPPLY_PRICE_PO + FREIGHT_PO          # paid to the supplier and the shipping line
 IMPORT_PC     = IMPORT_PO
@@ -251,20 +255,20 @@ def export_months(mkt):
 SI = 0.1875                                                   # Egypt employer social insurance (v11), on EGP salaries
 SEP = 8                                                       # month index of September 2027 (sales step up)
 # role, start month index, monthly salary, currency, headcount Y1..Y5, service team?
-STAFF = [  # founder 18 Dec 2026: five people, then an assistant, a driver and an office boy (eight)
-    ("Chief Executive Officer (CEO)", 0, 6000, "USD", [1, 1, 1, 1, 1], False),
-    ("Chief Financial Officer (CFO)", 0, 4000, "USD", [1, 1, 1, 1, 1], False),
-    ("Chief Operating Officer (COO)", 0, 2500, "USD", [1, 1, 1, 1, 1], False),
-    ("Sales executive", 0, 25000, "EGP", [1, 1, 1, 1, 1], False),
-    # founder 18 Dec 2026: three support roles added
-    ("Administrative assistant", 0, 18000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Driver", 0, 12000, "EGP", [1, 1, 1, 1, 1], False),
-    ("Office boy", 0, 6000, "EGP", [1, 1, 1, 1, 1], False),
+STAFF = [  # founder 25 Dec 2026: eight people (role, start, salary, currency, headcount, service, social insurance)
+    ("Chief Executive Officer (CEO)", 0, 5000, "USD", [1, 1, 1, 1, 1], False, False),
+    ("Financial Officer", 0, 4000, "USD", [1, 1, 1, 1, 1], False, False),
+    ("Operations Manager", 0, 2500, "USD", [1, 1, 1, 1, 1], False, False),
+    ("Sales executive — B2B (plus 2.5% of the sales he brings)", 0, 15000, "EGP", [1, 1, 1, 1, 1], False, True),
+    ("Sales executive — B2C (plus 2.5% of the sales he brings)", 0, 15000, "EGP", [1, 1, 1, 1, 1], False, True),
+    ("Accountant", 0, 10000, "EGP", [1, 1, 1, 1, 1], False, True),
+    ("Driver", 0, 15000, "EGP", [1, 1, 1, 1, 1], False, True),
+    ("Office boy (no social insurance)", 0, 8000, "EGP", [1, 1, 1, 1, 1], False, False),
 ]
 def _staff_month(r, m):
-    role, st, sal, cur, hc, svc = r
+    role, st, sal, cur, hc, svc, si = r
     if m < st: return 0.0
-    return hc[min(m // 12, 4)] * (sal if cur == "USD" else sal * (1 + SI) / FX)
+    return hc[min(m // 12, 4)] * (sal if cur == "USD" else sal * ((1 + SI) if si else 1.0) / FX)
 def staff_cost_m(service, m):
     return sum(_staff_month(r, m) for r in STAFF if r[5] == service)
 def staff_cost(service, y):
@@ -281,19 +285,14 @@ CLEANING_EGP = CLEANER_FT_EGP + CLEANER_OFFICE_EGP
 OPEX_LINES = [  # v17 Opex sheet (17 Dec 2026) + the office, cars and social media & after-sales operations set by the founder
     ("Showroom rent — 6th October City", 10000, 0, "v17 (confirmed lease)", "EGP 10,000"),
     ("Warehouse rent (smaller or shared)", 15000, 0, "v17: budget limit 15,000", "USD 3,000"),
-    ("Office rent", round(500000 / 12), 0, "Founder: about EGP 500,000 a year", "USD 3,000"),
+    ("Office rent", round(700000 / 12), 0, "Founder: EGP 700,000 a year", "USD 3,000"),
     ("Utilities, internet, phones (all sites)", 5000, 0, "v17", "USD 1,100"),
     ("Insurance — stock & premises", 5000, 0, "v17", "USD 200"),
     ("Admin, licences, ETA e-invoicing, bank charges", 5000, 0, "v17", "USD 600"),
     ("Social media operations (USD 5,000 a month)", 5000 * FX, 0,
      "Founder 19 Dec 2026: USD 5,000 a month", "—"),
-    ("Company cars: fuel, insurance, licences & maintenance (2 cars)", 30000, 0,
+    ("Company car: fuel, insurance, licences & maintenance", 15000, 0,
      "Estimate (comprehensive insurance ~3% of value a year)", "—"),
-    # Founder 20 Dec 2026: services bought from OjOMoney (accountant role removed; OjOMoney keeps the books)
-    ("OjOMoney — after-sales service (EGP 150,000 a month)", 150000, 0, "OjOMoney (founder)", "—"),
-    ("OjOMoney — accounting (EGP 40,000 a month)", 40000, 0, "OjOMoney (founder)", "—"),
-    ("OjOMoney — external auditor (EGP 50,000 a quarter)", round(50000 / 3), 0, "OjOMoney (founder); shown as a monthly average", "—"),
-    ("OjOMoney — annual tax filings (EGP 200,000 a year)", round(200000 / 12), 0, "OjOMoney (founder); shown as a monthly average", "—"),
     ("Larger warehouse (from Year 3)", 15000, 24, "Volume growth (assumption)", "—"),
 ]
 def opex_month_egp(m):
@@ -325,14 +324,12 @@ SERVICE_RETAINER = [round(v * 12 / FX) for v in SERVICE_RETAINER_EGP]
 SETUP = [  # one-time (item, USD, month index). Month 0 = January 2027; the capital-increase cost is paid Dec 2026.
     (f"Capital increase to EGP 2,000,000: lawyer & paperwork (EGP {LAWYER_EGP:,})", LAWYER_USD, 0),
     ("Factory, product & quality registrations (GOEIC)", 8000, 0),
-    ("Rent deposits — warehouse & office (3 months)", round(3 * (15000 + 500000 / 12) / FX), 0),
+    ("Rent deposits — warehouse & office (3 months)", round(3 * (15000 + 700000 / 12) / FX), 0),
     ("Warehouse racking, pallet truck & safety equipment", 10000, 0),
     ("Office furniture & computers", 25000, 0),                    # founder 18 Dec 2026
-    ("Company cars", 140000, 1),   # founder 18 Dec 2026: USD 140,000 for both; 19 Dec 2026: bought in February 2027
+    ("Company car", 85000, 1),     # founder 25 Dec 2026: one vehicle, USD 85,000, bought in February 2027
     ("E-invoicing & IT set-up (CRM already owned)", 3000, 0),
     ("Display screens & demo systems (showrooms, exhibitions)", 10000, 1),
-    ("OjOMoney: registrations & go-to-market (EGP 250,000, once)", round(250000 / FX), 0),   # founder 20 Dec 2026
-    ("OjOMoney: after-sales system development (EGP 250,000, once)", round(250000 / FX), 0),
 ]
 SETUP_TOTAL = sum(s[1] for s in SETUP)
 def _svc(name): return any(w in name.lower() for w in ("van", "tools", "spare"))
@@ -391,7 +388,7 @@ CATS = ["col_egypt", "col_export", "vat_recovered", "pay_supplier", "pay_import"
         "capex", "tax", "investor_in", "dividends", "interest", "debt_repay"]
 
 def simulate(exports=False, service=False, funding=None, dividends=True, sales=None, debt=None,
-             wh_lag=WHOLESALE_LAG, price_factor=1.0, credit_from=CREDIT_FROM_YEAR, min_cash=250000, months=60):
+             wh_lag=WHOLESALE_LAG, price_factor=1.0, credit_from=CREDIT_FROM_YEAR, min_cash=80000, months=60):
     sales = EGY_SALES if sales is None else sales
     N = months + 12
     f = {c: [0.0] * N for c in CATS}
@@ -422,7 +419,7 @@ def simulate(exports=False, service=False, funding=None, dividends=True, sales=N
         f["col_egypt"][s] += q * (PC["rev_cash"] + PC["rev_retail"]) * price_factor
         f["col_egypt"][s + wh_lag] += q * PC["rev_wholesale"] * price_factor
         f["pay_variable"][s] -= q * (VAR_COST_PC - PC["ojo_fee"])
-        f["pay_variable"][s + wh_lag] -= q * PC["ojo_fee"] * price_factor     # OjOMoney's 2% paid when the B2B buyer pays
+        f["pay_variable"][s + wh_lag] -= q * PC["ojo_fee"] * price_factor     # sales commission paid when the sale is collected
     # ---- Exports (upside case only)
     if exports:
         for mkt, cfg in EXPORT.items():
@@ -552,9 +549,10 @@ NEED_RAW = -NEED_RAW
 CONTINGENCY = 0.10
 BUFFER = 150000
 BUDGET_SIZED = roundup(NEED_RAW * (1 + CONTINGENCY) + BUFFER)   # what the cash plan alone would ask for
-BUDGET = 650000                                                  # founder 18 Dec 2026: USD 650,000 for 30%
+BUDGET = 500000                                                  # founder 25 Dec 2026: USD 500,000 for 30%
+CASH_RESERVE = 80000                                             # founder 25 Dec 2026: always kept in the bank
 # Founder 19 Dec 2026: USD 56,000 in December 2026 (shown in January 2027) and the rest in early February 2027.
-INVEST_SCHEDULE = [(0, 56000), (1, BUDGET - 56000)]
+INVEST_SCHEDULE = [(0, 56000), (1, BUDGET - 56000)]   # USD 56,000 in December 2026, the rest in early February 2027
 FUNDING = dict(type="equity", amount=BUDGET, schedule=INVEST_SCHEDULE)
 SIM = simulate(funding=FUNDING)
 P_ = SIM["P"]
@@ -564,14 +562,15 @@ assert BUDGET >= CAPITAL_INCREASE_USD
 _setup_main = sum(s[1] for s in SETUP if not _svc(s[0]))
 _setup_svc = sum(s[1] for s in SETUP if _svc(s[0]))
 USE_OF_FUNDS = [
-    ["Set-up: capital-increase lawyer, registrations, deposits, warehouse, office furniture & computers, two company cars", _setup_main],
+    ["Set-up: capital-increase lawyer, registrations, deposits, warehouse, office furniture & computers, one company car", _setup_main],
     ["Registered capital increase to EGP 2,000,000 (paid in and kept in the company's bank account)", CAPITAL_INCREASE_USD],
-    ["Working capital and cash reserve: paying each container in full on delivery in 2027, running costs, cushion",
-     BUDGET - _setup_main - _setup_svc - CAPITAL_INCREASE_USD],
+    ["Working capital: paying each container in full on delivery in 2027 and the running costs",
+     BUDGET - _setup_main - _setup_svc - CAPITAL_INCREASE_USD - CASH_RESERVE],
+    ["Cash reserve always kept in the bank", CASH_RESERVE],
 ]
 USE_OF_FUNDS = [(n, round(v)) for n, v in USE_OF_FUNDS]
 
-# ---- OjOMoney (founder 19 Dec 2026): no shares; a service provider paid 2% of the B2B sales it signs
+# ---- Sales commission (founder 25 Dec 2026): 2.5% of B2B and B2C sales to the two sales executives
 OJO_FEE_TOTAL = sum(P_["ojo_fee"])
 
 # ---- Valuation (pre-money = value before the investor)
@@ -583,15 +582,22 @@ def shares(pre):
 SH = {"cost": shares(PRE_COST), "earn": shares(PRE_EARN), "rec": None}
 SHARE_REC = 0.30                                               # investor: 30% for the investment (founder, 18 Dec 2026)
 CAP_TABLE = [("Nour Al Agha / founding partner", 0.60), ("Mahmoud Sherif", 0.05), ("Mohamad Higazi", 0.05),
-             ("New investor", SHARE_REC)]                      # founder 19 Dec 2026: OjOMoney's 5% to Nour Al Agha
+             ("New investor", SHARE_REC)]                      # founder 19 Dec 2026
 assert abs(sum(v for _, v in CAP_TABLE) - 1) < 1e-9
 PRE_REC = BUDGET / SHARE_REC - BUDGET                          # company value before, implied by 30% for the investment
 SH["rec"] = dict(pre=PRE_REC, inv=SHARE_REC, founders=1 - SHARE_REC)
 TERMINAL_MULTIPLE = 5
 
-def equity_returns(share, inv=BUDGET, P=P_):
+# Founder 25 Dec 2026: the investor earns at least 20% on the investment by the end of Year 1. Where 30% of the
+# December 2027 payout falls short, the investor takes the 20% first and the partners share the rest of that payout.
+INV_Y1_MIN_RETURN = 0.20
+def investor_payouts(share, inv=BUDGET, P=P_, y1_min=True):
     divs = P["dividends_paid"]
-    cf = [-inv] + [share * divs[y] for y in range(5)]       # cf[1] = 2027 ... cf[5] = 2031 (paid each December)
+    out = [share * d for d in divs]
+    if y1_min: out[0] = max(out[0], min(INV_Y1_MIN_RETURN * inv, divs[0]))
+    return out
+def equity_returns(share, inv=BUDGET, P=P_):
+    cf = [-inv] + investor_payouts(share, inv, P, y1_min=(abs(share - SHARE_REC) < 1e-9))   # paid each December
     exit_v = share * TERMINAL_MULTIPLE * P["group_np"][4]
     cf[5] += exit_v
     return dict(cf=cf, irr=irr(cf), moic=sum(cf[1:]) / inv, exit=exit_v, divs=sum(cf[1:]) - exit_v)
@@ -669,13 +675,13 @@ MARKET_PRICES = [   # (class, product, capacity, EGP, seller, date)
     ("Hybrid inverter 50 kW", "Solis S6-EH3P50K-H", "50 kW 3-ph", 327967, "Ultra Solar Egypt", "27 Nov 2026"),
 ]
 INSTALL_DELIVERY_EGP = 14000
-PRICE_COMPARE = [   # (NORCO model, class, NORCO cash-client EGP, includes install?, market low, market high)
-    ("VE51100L 5.12 kWh", "5 kWh battery", 94750, True, 45000, 50650),
-    ("VE51200L 10.24 kWh", "10 kWh battery", 174250, True, 95260, 102355),
-    ("VE51314L 16.07 kWh", "15–16 kWh battery", 212200, True, 129500, 137000),
-    ("HEH-S6KB3-LV 6 kW", "Hybrid inverter 6–8 kW", 85250, True, 57778, 78345),
-    ("VEH-T20KA3-LV 20 kW", "Hybrid inverter 20 kW", 255700, True, 140556, 148000),
-    ("S6-EH3P50K-H 50 kW (not in current order)", "Hybrid inverter 50 kW", 495150, False, 327967, 327967),
+PRICE_COMPARE = [   # (NORCO model, class, NORCO cash-client EGP incl. 14% VAT, includes install?, market low, market high)
+    ("VE51100L 5.12 kWh", "5 kWh battery", round(PRICES_2027_USD["VW002"][0] * FX * 1.14), True, 45000, 50650),
+    ("VE51200L 10.24 kWh", "10 kWh battery", round(PRICES_2027_USD["VW003"][0] * FX * 1.14), True, 95260, 102355),
+    ("VE51314L 16.07 kWh", "15–16 kWh battery", round(PRICES_2027_USD["VW004"][0] * FX * 1.14), True, 129500, 137000),
+    ("HEH-S6KB3-LV 6 kW", "Hybrid inverter 6–8 kW", round(PRICES_2027_USD["VW006-01"][0] * FX * 1.14), True, 57778, 78345),
+    ("VEH-T20KA3-LV 20 kW", "Hybrid inverter 20 kW", round(PRICES_2027_USD["VW005-01"][0] * FX * 1.14), True, 140556, 148000),
+    ("S6-EH3P50K-H 50 kW (not in current order)", "Hybrid inverter 50 kW", round(PRICES_2027_USD["VW014"][0] * FX * 1.14), False, 327967, 327967),
 ]
 def compare_ratio(row):
     norco = row[2] - (INSTALL_DELIVERY_EGP if row[3] else 0)
@@ -685,48 +691,47 @@ def compare_ratio(row):
 _ratios = [compare_ratio(r)[1] for r in PRICE_COMPARE if "6 kW" not in r[0]]
 MARKET_RANGE = f"{min(_ratios):.1f}–{max(_ratios):.1f}×"
 
-# ============================================================ PRICE LIST (founder, 18 Dec 2026; EGP incl VAT)
-PRICE_LIST = [  # founder's new price list (18 Dec 2026), EGP incl. 14% VAT: (code, product, spec, cash, wholesale, retail, in current order)
-    ("VW001", "VT48100E-W", "5.12 kWh", 79350, 85350, 104700, False),
-    ("VW002", "VE51100L", "5.12 kWh", 94750, 101900, 125000, True),
-    ("VW003", "VE51200L", "10.24 kWh", 174250, 187450, 230000, True),
-    ("VW004", "VE51314L", "16.07 kWh", 212200, 228200, 280000, True),
-    ("VW005-01", "VEH-T20KA3-LV", "20kW / PV40kW", 255700, 275050, 300000, True),
-    ("VW005-02", "VEH-T5KA3-LV", "5kW / PV10kW", 178550, 192000, 209450, False),
-    ("VW005-03", "VEH-T6KA3-LV", "6kW / PV12kW", 183600, 197400, 215350, False),
-    ("VW005-04", "VEH-T8KA3-LV", "8kW / PV16kW", 194950, 209650, 228750, False),
-    ("VW005-05", "VEH-T10KA3-LV", "10kW / PV20kW", 202600, 217900, 237700, False),
-    ("VW005-06", "VEH-T12KA3-LV", "12kW / PV24kW", 224300, 241250, 263150, False),
-    ("VW005-07", "VEH-T15KA3-LV", "15kW / PV30kW", 224300, 241250, 263150, False),
-    ("VW005-08", "VEH-T17KA3-LV", "17kW / PV34kW", 255700, 275050, 300000, False),
-    ("VW006-01", "HEH-S6KB3-LV", "Hybrid 6kW", 85250, 91700, 100000, True),
-    ("VW006-02", "HEH-S8KB3-LV", "Hybrid 8kW", 112100, 120550, 131450, False),
-    ("VW006-03", "HEH-S10KB3-LV", "Hybrid 10kW", 133600, 143600, 156650, False),
-    ("VW023-01", "VEH-S5KA3-LV", "Hybrid 5kW / PV10kW", 114650, 123300, 134500, False),
-    ("VW023-02", "VEH-S6KA3-LV", "Hybrid 6kW / PV12kW", 115650, 124400, 135700, False),
-    ("VW023-03", "VEH-S8KA3-LV", "Hybrid 8kW / PV16kW", 163600, 176000, 191950, False),
-    ("VW007", "VEP500W", "RESCUBE 500W / 1kWh all-in-one", 22800, 26400, 30000, True),
-    ("VW008", "VEP1K20", "RESCUBE 1kW / 2kWh all-in-one", 51550, 57450, 68000, True),
-    ("VW009", "VCCU200-F05-SE", "64314, 20 kWh battery", 192750, 207300, 254400, False),
-    ("VW011", "VEC64314SE (5~13)", "", 21900, 23600, 28950, False),
-    ("VW012", "VEB 704-221KWh", "221 kWh", 3452850, 3713800, 4557800, False),
-    ("VW013", "VEB 832-261KWh", "261 kWh", 3962650, 4262100, 5230750, False),
-    ("VW014", "S6-EH3P50K-H", "50 kW", 495150, 532550, 580950, False),
-    ("VW015", "S6-EH3P125K10-NV-YD-H", "125 kW", 1102950, 1186300, 1294100, False),
-    ("VW016", "Integrated power system", "36 kW", 321950, 346200, 424900, False),
-    ("VW017", "GPS, Bluetooth, Gyro, LCD", "", 14900, 16000, 19600, False),
-    ("VW018", "VT48100E", "48V 100Ah", 72600, 78100, 95850, False),
-    ("VW019", "Outdoor cabinet-1", "", 361250, 388500, 476850, False),
-    ("VW020", "Outdoor cabinet-2", "", 338150, 363650, 446300, False),
-    ("VW021", "ZHS484KG-2", "4 kW", 23550, 25300, 31000, False),
-    ("VW022", "ZHS483KG", "3 kW", 24450, 26300, 32250, False),
+# ============================================================ PRICE LIST (founder, 25 Dec 2026; EGP at 65, before VAT)
+PRICE_LIST = [  # founder's "New Price2027" sheet (25 Dec 2026), EGP at 65 before VAT: (code, product, spec, cash, wholesale, retail, in current order)
+    ("VW002", "VE51100L", "5.12 kWh", round(PRICES_2027_USD["VW002"][0] * FX), round(PRICES_2027_USD["VW002"][1] * FX), round(PRICES_2027_USD["VW002"][2] * FX), True),
+    ("VW003", "VE51200L", "10.24 kWh", round(PRICES_2027_USD["VW003"][0] * FX), round(PRICES_2027_USD["VW003"][1] * FX), round(PRICES_2027_USD["VW003"][2] * FX), True),
+    ("VW004", "VE51314L", "16.07 kWh", round(PRICES_2027_USD["VW004"][0] * FX), round(PRICES_2027_USD["VW004"][1] * FX), round(PRICES_2027_USD["VW004"][2] * FX), True),
+    ("VW005-01", "VEH-T20KA3-LV", "20kW / PV40kW", round(PRICES_2027_USD["VW005-01"][0] * FX), round(PRICES_2027_USD["VW005-01"][1] * FX), round(PRICES_2027_USD["VW005-01"][2] * FX), True),
+    ("VW005-02", "VEH-T5KA3-LV", "5kW / PV10kW", round(PRICES_2027_USD["VW005-02"][0] * FX), round(PRICES_2027_USD["VW005-02"][1] * FX), round(PRICES_2027_USD["VW005-02"][2] * FX), False),
+    ("VW005-03", "VEH-T6KA3-LV", "6kW / PV12kW", round(PRICES_2027_USD["VW005-03"][0] * FX), round(PRICES_2027_USD["VW005-03"][1] * FX), round(PRICES_2027_USD["VW005-03"][2] * FX), False),
+    ("VW005-04", "VEH-T8KA3-LV", "8kW / PV16kW", round(PRICES_2027_USD["VW005-04"][0] * FX), round(PRICES_2027_USD["VW005-04"][1] * FX), round(PRICES_2027_USD["VW005-04"][2] * FX), False),
+    ("VW005-05", "VEH-T10KA3-LV", "10kW / PV20kW", round(PRICES_2027_USD["VW005-05"][0] * FX), round(PRICES_2027_USD["VW005-05"][1] * FX), round(PRICES_2027_USD["VW005-05"][2] * FX), False),
+    ("VW005-06", "VEH-T12KA3-LV", "12kW / PV24kW", round(PRICES_2027_USD["VW005-06"][0] * FX), round(PRICES_2027_USD["VW005-06"][1] * FX), round(PRICES_2027_USD["VW005-06"][2] * FX), False),
+    ("VW005-07", "VEH-T15KA3-LV", "15kW / PV30kW", round(PRICES_2027_USD["VW005-07"][0] * FX), round(PRICES_2027_USD["VW005-07"][1] * FX), round(PRICES_2027_USD["VW005-07"][2] * FX), False),
+    ("VW005-08", "VEH-T17KA3-LV", "17kW / PV34kW", round(PRICES_2027_USD["VW005-08"][0] * FX), round(PRICES_2027_USD["VW005-08"][1] * FX), round(PRICES_2027_USD["VW005-08"][2] * FX), False),
+    ("VW006-01", "HEH-S6KB3-LV", "Hybrid 6kW", round(PRICES_2027_USD["VW006-01"][0] * FX), round(PRICES_2027_USD["VW006-01"][1] * FX), round(PRICES_2027_USD["VW006-01"][2] * FX), True),
+    ("VW006-02", "HEH-S8KB3-LV", "Hybrid 8kW", round(PRICES_2027_USD["VW006-02"][0] * FX), round(PRICES_2027_USD["VW006-02"][1] * FX), round(PRICES_2027_USD["VW006-02"][2] * FX), False),
+    ("VW006-03", "HEH-S10KB3-LV", "Hybrid 10kW", round(PRICES_2027_USD["VW006-03"][0] * FX), round(PRICES_2027_USD["VW006-03"][1] * FX), round(PRICES_2027_USD["VW006-03"][2] * FX), False),
+    ("VW023-01", "VEH-S5KA3-LV", "Hybrid 5kW / PV10kW", round(PRICES_2027_USD["VW023-01"][0] * FX), round(PRICES_2027_USD["VW023-01"][1] * FX), round(PRICES_2027_USD["VW023-01"][2] * FX), False),
+    ("VW023-02", "VEH-S6KA3-LV", "Hybrid 6kW / PV12kW", round(PRICES_2027_USD["VW023-02"][0] * FX), round(PRICES_2027_USD["VW023-02"][1] * FX), round(PRICES_2027_USD["VW023-02"][2] * FX), False),
+    ("VW023-03", "VEH-S8KA3-LV", "Hybrid 8kW / PV16kW", round(PRICES_2027_USD["VW023-03"][0] * FX), round(PRICES_2027_USD["VW023-03"][1] * FX), round(PRICES_2027_USD["VW023-03"][2] * FX), False),
+    ("VW007", "VEP500W", "RESCUBE 500W / 1kWh all-in-one", round(PRICES_2027_USD["VW007"][0] * FX), round(PRICES_2027_USD["VW007"][1] * FX), round(PRICES_2027_USD["VW007"][2] * FX), True),
+    ("VW008", "VEP1K20", "RESCUBE 1kW / 2kWh all-in-one", round(PRICES_2027_USD["VW008"][0] * FX), round(PRICES_2027_USD["VW008"][1] * FX), round(PRICES_2027_USD["VW008"][2] * FX), True),
+    ("VW009", "VCCU200-F05-SE", "64314, 20 kWh battery", round(PRICES_2027_USD["VW009"][0] * FX), round(PRICES_2027_USD["VW009"][1] * FX), round(PRICES_2027_USD["VW009"][2] * FX), False),
+    ("VW011", "VEC64314SE (5~13)", "", round(PRICES_2027_USD["VW011"][0] * FX), round(PRICES_2027_USD["VW011"][1] * FX), round(PRICES_2027_USD["VW011"][2] * FX), False),
+    ("VW012", "VEB 704-221KWh", "221 kWh", round(PRICES_2027_USD["VW012"][0] * FX), round(PRICES_2027_USD["VW012"][1] * FX), round(PRICES_2027_USD["VW012"][2] * FX), False),
+    ("VW013", "VEB 832-261KWh", "261 kWh", round(PRICES_2027_USD["VW013"][0] * FX), round(PRICES_2027_USD["VW013"][1] * FX), round(PRICES_2027_USD["VW013"][2] * FX), False),
+    ("VW014", "S6-EH3P50K-H", "50 kW", round(PRICES_2027_USD["VW014"][0] * FX), round(PRICES_2027_USD["VW014"][1] * FX), round(PRICES_2027_USD["VW014"][2] * FX), False),
+    ("VW015", "S6-EH3P125K10-NV-YD-H", "125 kW", round(PRICES_2027_USD["VW015"][0] * FX), round(PRICES_2027_USD["VW015"][1] * FX), round(PRICES_2027_USD["VW015"][2] * FX), False),
+    ("VW016", "Integrated power system", "36 kW", round(PRICES_2027_USD["VW016"][0] * FX), round(PRICES_2027_USD["VW016"][1] * FX), round(PRICES_2027_USD["VW016"][2] * FX), False),
+    ("VW017", "GPS, Bluetooth, Gyro, LCD", "", round(PRICES_2027_USD["VW017"][0] * FX), round(PRICES_2027_USD["VW017"][1] * FX), round(PRICES_2027_USD["VW017"][2] * FX), False),
+    ("VW018", "VT48100E", "48V 100Ah", round(PRICES_2027_USD["VW018"][0] * FX), round(PRICES_2027_USD["VW018"][1] * FX), round(PRICES_2027_USD["VW018"][2] * FX), False),
+    ("VW019", "Outdoor cabinet-1", "", round(PRICES_2027_USD["VW019"][0] * FX), round(PRICES_2027_USD["VW019"][1] * FX), round(PRICES_2027_USD["VW019"][2] * FX), False),
+    ("VW020", "Outdoor cabinet-2", "", round(PRICES_2027_USD["VW020"][0] * FX), round(PRICES_2027_USD["VW020"][1] * FX), round(PRICES_2027_USD["VW020"][2] * FX), False),
+    ("VW021", "ZHS484KG-2", "4 kW", round(PRICES_2027_USD["VW021"][0] * FX), round(PRICES_2027_USD["VW021"][1] * FX), round(PRICES_2027_USD["VW021"][2] * FX), False),
+    ("VW022", "ZHS483KG", "3 kW", round(PRICES_2027_USD["VW022"][0] * FX), round(PRICES_2027_USD["VW022"][1] * FX), round(PRICES_2027_USD["VW022"][2] * FX), False),
 ]
 CHANNEL_MIX = [("Cash wholesale: retail chains & electrical showrooms", 0.65, 0.08),
                ("Wholesale (PDCs <=60 days)", 0.10, 0.12),
                ("NORCO retail (installed)", 0.25, 0.35)]
 
 
-STAFF_PLAN = [(r, month_label(st), (f"USD {sal:,}" if cur == "USD" else f"EGP {sal:,}"), hc) for r, st, sal, cur, hc, _ in STAFF]
+STAFF_PLAN = [(r, month_label(st), (f"USD {sal:,}" if cur == "USD" else f"EGP {sal:,}"), hc) for r, st, sal, cur, hc, *_ in STAFF]
 
 BRAND = {
     "navy": "#0f2942", "teal": "#0f6e6a", "gold": "#c8892a",
@@ -747,7 +752,7 @@ if __name__ == "__main__":
     print("Staff (k):", k(EGYPT_STAFF), "premises (k):", k(EGYPT_PREMISES), "setup", SETUP_TOTAL)
     print(f"Need {NEED_RAW:,.0f} (m{NEED_MONTH}) -> budget {BUDGET:,}; low cash {CASH_LOW:,.0f} m{CASH_LOW_M}")
     print("  Use of funds:", [(n[:30], v) for n, v in USE_OF_FUNDS])
-    print(f"  OjO fee 5yr {OJO_FEE_TOTAL:,.0f}; landed/cont {LANDED_PO:,.0f} duty {DUTY_PO:,.0f} handling {HANDLING_PO:,.0f} VAT {IMPORT_VAT_PO:,.0f}; rev/cont {PC['net_revenue']:,.0f}")
+    print(f"  Commission 5yr {OJO_FEE_TOTAL:,.0f}; landed/cont {LANDED_PO:,.0f} duty {DUTY_PO:,.0f} handling {HANDLING_PO:,.0f} VAT {IMPORT_VAT_PO:,.0f}; rev/cont {PC['net_revenue']:,.0f}")
     for key, s in SH.items():
         r = RET[key]; print(f"  [{key}] pre {s['pre']:,.0f} inv {s['inv']*100:.1f}% founders {s['founders']*100:.1f}%  IRR {r['irr']*100:.1f}% MOIC {r['moic']:.2f}")
     print("  dividends (k):", k(P_["dividends_paid"]), "cash YE (k):", k([SIM['cash'][12*y+11] for y in range(5)]))
@@ -775,7 +780,10 @@ assert PAYBACK_YEAR is not None and PAYBACK_YEAR <= PAYBACK_TARGET_YEAR, "paybac
 # Investor payback (founder 18 Dec 2026): the investor's share of profit after tax, paid out each December,
 # must return the full investment by Year 4 and then earn a profit.
 INV_CUM_RECEIPTS = [sum(RET_A["rec"]["cf"][1:y + 2]) for y in range(5)]    # cumulative to end of each year (2031 incl. exit)
-INV_CUM_PROFIT_SHARE = [SHARE_REC * sum(PA["dividends_paid"][:y + 1]) for y in range(5)]
+INV_PAYOUTS = investor_payouts(SHARE_REC, BUDGET_A, PA)
+INV_Y1_TOPUP = INV_PAYOUTS[0] - SHARE_REC * PA["dividends_paid"][0]      # taken from the partners' part of the 2027 payout
+assert INV_PAYOUTS[0] >= INV_Y1_MIN_RETURN * BUDGET_A - 1, "investor below 20% in Year 1"
+INV_CUM_PROFIT_SHARE = [sum(INV_PAYOUTS[:y + 1]) for y in range(5)]
 INV_PAYBACK_YEAR = next(y for y in range(5) if INV_CUM_PROFIT_SHARE[y] >= BUDGET_A)
 assert INV_PAYBACK_YEAR <= 3, "investor not repaid from profit share by Year 4"
 

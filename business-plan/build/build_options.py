@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Investor options paper: USD 650,000 for 30% of NORCO Egypt (A) or a fixed 20% a year (B). English and Arabic."""
+"""Investor options paper: USD 500,000 for 30% of NORCO Egypt (A) or a fixed 20% a year (B). English and Arabic."""
 import os, sys
 import matplotlib
 matplotlib.use("Agg")
@@ -23,7 +23,7 @@ YRS = ["2027", "2028", "2029", "2030", "2031"]
 B = M.BUDGET; INT = M.OPT_B_INTEREST
 A_CF, B_CF = M.OPT_A_CF, M.OPT_B_CF
 A_DIVS = M.RET_A["rec"]["divs"]
-SETUP = M.USE_OF_FUNDS[0][1]; CAPINC = M.USE_OF_FUNDS[1][1]; WORK = M.USE_OF_FUNDS[2][1]
+SETUP = M.USE_OF_FUNDS[0][1]; CAPINC = M.USE_OF_FUNDS[1][1]; WORK = M.USE_OF_FUNDS[2][1] + M.USE_OF_FUNDS[3][1]   # incl. the reserve
 CONT_COST = M.CIF_PC + M.IMPORT_PC + M.IMPORT_VAT_PC
 
 def build(lang):
@@ -152,7 +152,7 @@ def build(lang):
 # ============================================================ TEXTS
 a_irr, a_moic = M.RET_A["rec"]["irr"], M.RET_A["rec"]["moic"]
 EN_TEXT = dict(
-    title="USD 650,000: two ways to invest",
+    title=f"USD {K(B)}: two ways to invest",
     subtitle="Option A: 30% of NORCO Egypt   ·   Option B: a fixed 20% a year",
     intro=(f"The investor puts USD {K(B)} into NORCO Egypt: USD {K(M.INVEST_SCHEDULE[0][1])} in December 2026 and "
            f"USD {K(M.INVEST_SCHEDULE[1][1])} in early February 2027. The money is used in the same way in both options (Section 4). "
@@ -162,7 +162,7 @@ EN_TEXT = dict(
     summary_rows=[
         ["What the investor gets", f"30% of NORCO Egypt as new shares, for as long as the shares are held",
          f"USD {K(INT)} a year (20% of USD {K(B)}), plus the USD {K(B)} back at the end of Year 5"],
-        ["How it is paid", "30% of the profit paid out each December", f"USD {K(INT)} each December, 2027–2031, whatever the profit"],
+        ["How it is paid", f"At least 20% (USD {K(M.INV_PAYOUTS[0])}) in December 2027, then 30% of the profit paid out each December", f"USD {K(INT)} each December, 2027–2031, whatever the profit"],
         ["Received over five years", f"USD {K(A_DIVS)} of profit share, plus a 30% stake worth about USD {K(M.OPT_A_STAKE_VALUE)} at the end of 2031",
          f"USD {K(INT * 5)} of returns plus USD {K(B)} repaid: USD {K(sum(B_CF[1:]))}"],
         ["Total value after five years", f"About USD {K(sum(A_CF[1:]))} ({a_moic:.1f}× the money)", f"USD {K(sum(B_CF[1:]))} ({M.OPT_B_MOIC:.1f}× the money)"],
@@ -175,12 +175,13 @@ EN_TEXT = dict(
     h_years="2. What the investor receives, year by year",
     years_lead="Option A depends on the plan's profit; Option B is fixed. Cumulative means everything received up to the end of that year.",
     r_a_profit="A — 30% profit share paid", r_a_stake="A — value of the 30% stake (5 × 2031 profit)", r_a_cum="A — cumulative",
-    r_b_int="B — 20% a year", r_b_back="B — USD 650,000 repaid", r_b_cum="B — cumulative",
-    leg_a="Option A — 30% of the company", leg_b="Option B — 20% a year", chart_line="USD 650,000 invested",
+    r_b_int="B — 20% a year", r_b_back=f"B — USD {K(B)} repaid", r_b_cum="B — cumulative",
+    leg_a="Option A — 30% of the company", leg_b="Option B — 20% a year", chart_line=f"USD {K(B)} invested",
     chart_title="What the investor has received by the end of each year (USD)",
-    years_note=("Option A assumes each year's profit after tax is paid out in December (keeping USD 250,000 plus the next April's tax in the bank) "
+    years_note=(f"Option A assumes each year's profit after tax is paid out in December (keeping the USD {K(M.CASH_RESERVE)} reserve plus the next April's tax in the bank), "
+                f"with at least 20% to the investor in 2027 (USD {K(M.INV_Y1_TOPUP)} of it from the partners' part of that payout), "
                 "and values the 30% stake at five times 2031 profit. If profit is lower, Option A pays less; Option B is paid first in any case. "
-                "Under Option B the company still keeps cash above USD " + K(M.OPT_B_LOW) + " in every month and repays the USD 650,000 from its cash at the end of 2031."),
+                "Under Option B the company still keeps cash above USD " + K(M.OPT_B_LOW) + f" in every month and repays the USD {K(B)} from its cash at the end of 2031."),
     h_choose="3. Which option suits which investor",
     choose=[
         ("Option A — for growth. ", f"The investor shares in the company's success. On the plan's figures it returns about {a_moic:.1f} times the money over five years "
@@ -190,14 +191,14 @@ EN_TEXT = dict(
         ("For the company. ", "Option A brings in a partner and costs nothing if profits are low; Option B keeps 100% of the shares with the founders "
                               "but commits the company to fixed payments and a repayment in 2031."),
     ],
-    h_use="4. Where the USD 650,000 is used",
+    h_use=f"4. Where the USD {K(B)} is used",
     use_lead="The money is used the same way under both options:",
-    col_use="Use", use1="Set-up: lawyer and paperwork, registrations, deposits, warehouse equipment, office furniture and computers, two company cars, display screens, OjOMoney registration and after-sales system",
+    col_use="Use", use1="Set-up: lawyer and paperwork, registrations, deposits, warehouse equipment, office furniture and computers, one company car and display screens",
     use2="Capital increase to EGP 2,000,000, paid in and kept in the company's bank account (needed to import in NORCO Egypt's own name)",
-    use3=f"Working capital and cash reserve: in 2027 each container (about USD {K(CONT_COST)} with customs and import VAT) is paid in full on delivery, before it is sold; running costs until sales cover them",
+    use3=f"Working capital and the USD {K(M.CASH_RESERVE)} cash reserve kept in the bank: in 2027 each container (about USD {K(CONT_COST)} with customs and import VAT) is paid in full on delivery, before it is sold; running costs until sales cover them",
     use_tot="Total",
-    use_setup_items=("The two company cars (USD 140,000) are bought in February 2027, after the second payment. The first container is already paid "
-                     "by the founders (USD 501,616 invested so far), so the investor's money pays for the containers from March 2027."),
+    use_setup_items=("The company car (USD 85,000) is bought in February 2027, after the second payment. The first container is already paid "
+                     f"by the founders (USD {K(M.FOUNDERS_INVESTED)} invested so far), so the investor's money pays for the containers from March 2027."),
     use_note="Under Option B the money is a loan to the company, so the EGP 1,900,000 capital increase is subscribed by the existing partners from these funds; the use of the money is unchanged.",
     h_min="5. These are minimum sales",
     min_text=("The plan covers only residential and commercial customers: homes, shops, offices and small businesses, sold through Raya, "
@@ -207,7 +208,7 @@ EN_TEXT = dict(
     closing="All figures in US dollars at EGP 65 per dollar, from the NORCO Egypt business plan (December 2026). Final terms are subject to a signed agreement.",
 )
 AR_TEXT = dict(
-    title="650,000 دولار: طريقتان للاستثمار",
+    title=f"{K(B)} دولار: طريقتان للاستثمار",
     subtitle="الخيار (أ): 30% من نوركو مصر   ·   الخيار (ب): عائد ثابت 20% سنوياً",
     intro=(f"يضع المستثمر {K(B)} دولار في نوركو مصر: {K(M.INVEST_SCHEDULE[0][1])} دولار في ديسمبر 2026 و{K(M.INVEST_SCHEDULE[1][1])} دولار "
            "في أوائل فبراير 2027. وتُستخدم الأموال بالطريقة نفسها في الخيارين (القسم 4)، ويختلف فقط ما يحصل عليه المستثمر في المقابل. "
@@ -217,7 +218,7 @@ AR_TEXT = dict(
     summary_rows=[
         ["ما يحصل عليه المستثمر", "30% من نوركو مصر كأسهم جديدة، طوال فترة احتفاظه بها",
          f"{K(INT)} دولار سنوياً (20% من {K(B)} دولار)، ويُعاد إليه مبلغ {K(B)} دولار في نهاية السنة الخامسة"],
-        ["طريقة الدفع", "30% من الأرباح الموزعة كل ديسمبر", f"{K(INT)} دولار كل ديسمبر من 2027 إلى 2031، أياً كان الربح"],
+        ["طريقة الدفع", f"20% على الأقل ({K(M.INV_PAYOUTS[0])} دولار) في ديسمبر 2027، ثم 30% من الأرباح الموزعة كل ديسمبر", f"{K(INT)} دولار كل ديسمبر من 2027 إلى 2031، أياً كان الربح"],
         ["ما يحصل عليه خلال خمس سنوات", f"{K(A_DIVS)} دولار حصة أرباح، زائد حصة 30% تبلغ قيمتها نحو {K(M.OPT_A_STAKE_VALUE)} دولار في نهاية 2031",
          f"{K(INT * 5)} دولار عائد زائد {K(B)} دولار تُعاد: {K(sum(B_CF[1:]))} دولار"],
         ["القيمة الإجمالية بعد خمس سنوات", f"نحو {K(sum(A_CF[1:]))} دولار ({a_moic:.1f} ضعف المبلغ)", f"{K(sum(B_CF[1:]))} دولار ({M.OPT_B_MOIC:.1f} ضعف المبلغ)"],
@@ -230,12 +231,13 @@ AR_TEXT = dict(
     h_years="2. ما يحصل عليه المستثمر سنة بسنة",
     years_lead="يعتمد الخيار (أ) على ربح الخطة؛ والخيار (ب) ثابت. ويعني «التراكمي» كل ما تم استلامه حتى نهاية تلك السنة.",
     r_a_profit="(أ) — حصة 30% من الأرباح الموزعة", r_a_stake="(أ) — قيمة حصة 30% (5 × ربح 2031)", r_a_cum="(أ) — التراكمي",
-    r_b_int="(ب) — 20% سنوياً", r_b_back="(ب) — إعادة 650,000 دولار", r_b_cum="(ب) — التراكمي",
-    leg_a="الخيار (أ) — 30% من الشركة", leg_b="الخيار (ب) — 20% سنوياً", chart_line="650,000 دولار مستثمرة",
+    r_b_int="(ب) — 20% سنوياً", r_b_back=f"(ب) — إعادة {K(B)} دولار", r_b_cum="(ب) — التراكمي",
+    leg_a="الخيار (أ) — 30% من الشركة", leg_b="الخيار (ب) — 20% سنوياً", chart_line=f"{K(B)} دولار مستثمرة",
     chart_title="ما يحصل عليه المستثمر حتى نهاية كل سنة (دولار)",
-    years_note=("يفترض الخيار (أ) توزيع صافي ربح كل سنة في ديسمبر (مع الإبقاء على 250,000 دولار وضريبة أبريل التالي في البنك)، ويقيّم حصة 30% "
+    years_note=(f"يفترض الخيار (أ) توزيع صافي ربح كل سنة في ديسمبر (مع الإبقاء على الاحتياطي البالغ {K(M.CASH_RESERVE)} دولار وضريبة أبريل التالي في البنك)، "
+                f"مع حصول المستثمر على 20% على الأقل في 2027 (منها {K(M.INV_Y1_TOPUP)} دولار من نصيب الشركاء في توزيع تلك السنة)، ويقيّم حصة 30% "
                 "بخمسة أضعاف ربح 2031. وإذا انخفض الربح يدفع الخيار (أ) أقل؛ أما الخيار (ب) فيُدفع أولاً في كل الأحوال. وفي الخيار (ب) يبقى رصيد الشركة "
-                "النقدي فوق " + K(M.OPT_B_LOW) + " دولار في كل شهر، وتعيد الشركة مبلغ 650,000 دولار من رصيدها في نهاية 2031."),
+                "النقدي فوق " + K(M.OPT_B_LOW) + f" دولار في كل شهر، وتعيد الشركة مبلغ {K(B)} دولار من رصيدها في نهاية 2031."),
     h_choose="3. أي خيار يناسب أي مستثمر",
     choose=[
         ("الخيار (أ) — للنمو. ", f"يشارك المستثمر في نجاح الشركة. وبأرقام الخطة يعيد نحو {a_moic:.1f} ضعف المبلغ خلال خمس سنوات، "
@@ -245,15 +247,15 @@ AR_TEXT = dict(
         ("بالنسبة للشركة. ", "يجلب الخيار (أ) شريكاً ولا يكلّف شيئاً إذا انخفضت الأرباح؛ ويُبقي الخيار (ب) كامل الأسهم مع المؤسسين "
                               "لكنه يُلزم الشركة بدفعات ثابتة وبإعادة المبلغ في 2031."),
     ],
-    h_use="4. أين تُستخدم الـ 650,000 دولار",
+    h_use=f"4. أين تُستخدم الـ {K(B)} دولار",
     use_lead="تُستخدم الأموال بالطريقة نفسها في الخيارين:",
     col_use="الاستخدام",
-    use1="التأسيس: المحامي والأوراق، والتسجيلات، والتأمينات، ومعدات المستودع، وأثاث المكتب وأجهزة الكمبيوتر، وسيارتا الشركة، وشاشات العرض، وتسجيلات OjOMoney ونظام ما بعد البيع",
+    use1="التأسيس: المحامي والأوراق، والتسجيلات، والتأمينات، ومعدات المستودع، وأثاث المكتب وأجهزة الكمبيوتر، وسيارة الشركة، وشاشات العرض",
     use2="زيادة رأس المال إلى 2,000,000 جنيه، تُدفع وتبقى في حساب الشركة البنكي (لازمة للاستيراد باسم نوركو مصر)",
-    use3=f"رأس المال العامل والاحتياطي النقدي: في 2027 تُدفع كل حاوية (نحو {K(CONT_COST)} دولار شاملة الجمارك وضريبة القيمة المضافة على الواردات) بالكامل عند التسليم قبل بيعها؛ والتكاليف التشغيلية حتى تغطيها المبيعات",
+    use3=f"رأس المال العامل والاحتياطي النقدي البالغ {K(M.CASH_RESERVE)} دولار الذي يبقى في البنك: في 2027 تُدفع كل حاوية (نحو {K(CONT_COST)} دولار شاملة الجمارك وضريبة القيمة المضافة على الواردات) بالكامل عند التسليم قبل بيعها؛ والتكاليف التشغيلية حتى تغطيها المبيعات",
     use_tot="الإجمالي",
-    use_setup_items=("تُشترى سيارتا الشركة (140,000 دولار) في فبراير 2027 بعد الدفعة الثانية. والحاوية الأولى مدفوعة بالفعل من المؤسسين "
-                     "(501,616 دولار استُثمرت حتى الآن)، لذلك تموّل أموال المستثمر الحاويات اعتباراً من مارس 2027."),
+    use_setup_items=("تُشترى سيارة الشركة (85,000 دولار) في فبراير 2027 بعد الدفعة الثانية. والحاوية الأولى مدفوعة بالفعل من المؤسسين "
+                     f"({K(M.FOUNDERS_INVESTED)} دولار استُثمرت حتى الآن)، لذلك تموّل أموال المستثمر الحاويات اعتباراً من مارس 2027."),
     use_note="في الخيار (ب) تكون الأموال قرضاً للشركة، لذلك يكتتب الشركاء الحاليون في زيادة رأس المال البالغة 1,900,000 جنيه من هذه الأموال؛ ولا يتغير استخدام المبلغ.",
     h_min="5. هذه هي المبيعات في حدها الأدنى",
     min_text=("تغطي الخطة العملاء السكنيين والتجاريين فقط: المنازل والمحلات والمكاتب والشركات الصغيرة، عبر راية ومشتري الجملة ومعرض نوركو. "

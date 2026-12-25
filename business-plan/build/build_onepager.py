@@ -62,14 +62,14 @@ def build(lang):
     mkt = [m["tam"] for m in M.MARKET]
     c2 = grouped_bars([(T["mkt"], BLUE, mkt)], YRS, fmt=lambda v: f"${v/1e9:.1f}B")
     c3 = grouped_bars([(T["opt_a"], BLUE, M.OPT_A_CUM), (T["opt_b"], GOLD, M.OPT_B_CUM)], YRS, ref=M.BUDGET, ref_label=T["ref"], label_idx={4})
-    uof = [(T["u1"], BLUE, M.USE_OF_FUNDS[0][1]), (T["u2"], GOLD, M.USE_OF_FUNDS[1][1]), (T["u3"], GREEN, M.USE_OF_FUNDS[2][1])]
+    uof = [(T["u1"], BLUE, M.USE_OF_FUNDS[0][1]), (T["u2"], GOLD, M.USE_OF_FUNDS[1][1]), (T["u3"], GREEN, M.USE_OF_FUNDS[2][1] + M.USE_OF_FUNDS[3][1])]
     c4 = stacked_bar([uof[2], uof[0], uof[1]])
     mix = stacked_bar([(T["m1"], BLUE, 70), (T["m2"], GOLD, 20), (T["m3"], GREEN, 10)])
     def legend(items):
         return '<div class="lg">' + "".join(f'<span><i style="background:{c}"></i>{n}</span>' for n, c in items) + "</div>"
     def uof_keys():
         return '<div class="keys">' + "".join(f'<div><i style="background:{c}"></i><b>${v/1e3:,.0f}K</b> {n}</div>' for n, c, v in [uof[2], uof[0], uof[1]]) + "</div>"
-    kpis = [(f"${M.BUDGET/1e3:.0f}K", T["k1"]), (f"${sum(rev)/1e6:.1f}M", T["k2"]), (f"${sum(np_)/1e6:.1f}M", T["k3"]),
+    kpis = [(f"${M.BUDGET/1e3:.0f}K", T["k1"]), (f"{M.INV_PAYOUTS[0]/M.BUDGET*100:.0f}%", T["k2"]), (f"${sum(np_)/1e6:.1f}M", T["k3"]),
             (f"{M.RET_A['rec']['moic']:.1f}×", T["k4"]), (str(2027 + M.INV_PAYBACK_YEAR), T["k5"])]
     font = "'Cairo','Noto Sans Arabic',Tahoma,sans-serif" if AR else "'Inter','Helvetica Neue',Arial,sans-serif"
     fonts = ("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" if AR
@@ -119,16 +119,16 @@ TXT = {
     h1="Powering Egypt's homes and shops with Haier-group batteries",
     sub=f"Lithium batteries and inverters, installed and sold through Raya, wholesale buyers and our own showroom. "
         f"The founders have already invested ${M.FOUNDERS_INVESTED/1e3:,.0f}K; the first container is paid and on its way.",
-    k1="investment sought (Dec 2026 – Feb 2027)", k2="revenue over five years", k3="profit after tax over five years",
+    k1="investment sought (Dec 2026 – Feb 2027)", k2="paid to the investor in Year 1 (2027)", k3="profit after tax over five years",
     k4="money back over five years with 30% of the company", k5="investor repaid from the profit share",
     rev="Revenue", np="Profit after tax",
     c1h="Revenue and profit grow every year", c1p="USD, 2027–2031 · containers a year: " + ", ".join(f"{v:g}" for v in PA["cont_sold"]),
     mkt="Egypt battery market", c2h="A market growing about 18% a year",
     c2p=f"Egypt battery market, USD. NORCO's segment (home & business storage) grows from ${mk0['sam']/1e6:.0f}M to ${mk4['sam']/1e6:.0f}M; NORCO needs only {mk0['share_sam']*100:.0f}–{mk4['share_sam']*100:.0f}% of it.",
-    opt_a="A: 30% of the company", opt_b="B: fixed 20% a year", ref="$650K invested",
-    c3h="Two ways to invest $650,000", c3p=f"What the investor has received by the end of each year. A: about {A['irr']*100:.0f}% a year and keeps 30% after 2031 (2031 includes the stake at 5× profit). B: $130K a year and the $650K back in 2031.",
-    u1="set-up, incl. two cars", u2="capital increase (stays in the bank)", u3="containers & working capital",
-    c4h="Where the $650,000 goes", c4p="Every 2027 container is paid in full on delivery.",
+    opt_a="A: 30% of the company", opt_b="B: fixed 20% a year", ref=f"${M.BUDGET/1e3:,.0f}K invested",
+    c3h=f"Two ways to invest ${M.BUDGET:,.0f}", c3p=f"What the investor has received by the end of each year. A: at least 20% (${M.INV_PAYOUTS[0]/1e3:,.0f}K) in 2027, about {A['irr']*100:.0f}% a year, and keeps 30% after 2031 (2031 includes the stake at 5× profit). B: ${M.OPT_B_INTEREST/1e3:,.0f}K a year and the ${M.BUDGET/1e3:,.0f}K back in 2031.",
+    u1="set-up, incl. one car", u2="capital increase (stays in the bank)", u3=f"containers, working capital & ${M.CASH_RESERVE/1e3:,.0f}K reserve",
+    c4h=f"Where the ${M.BUDGET:,.0f} goes", c4p="Every 2027 container is paid in full on delivery.",
     m1="Raya — cash on delivery", m2="Wholesale — 60 days", m3="Retail — cash",
     c5h="90% of sales are paid in cash", c5p="Share of units by channel.",
     foot=("<b>These are minimum sales.</b> The plan counts only residential and commercial customers — homes, shops and offices. "
@@ -139,16 +139,16 @@ TXT = {
     h1="طاقة موثوقة لمنازل ومحلات مصر من مجموعة هاير",
     sub=f"بطاريات ليثيوم وإنفرترات مع التركيب، تُباع عبر راية ومشتري الجملة ومعرضنا. "
         f"استثمر المؤسسون بالفعل {M.FOUNDERS_INVESTED/1e3:,.0f} ألف دولار، والحاوية الأولى مدفوعة وفي الطريق.",
-    k1="الاستثمار المطلوب (ديسمبر 2026 – فبراير 2027)", k2="الإيرادات خلال خمس سنوات", k3="صافي الربح خلال خمس سنوات",
+    k1="الاستثمار المطلوب (ديسمبر 2026 – فبراير 2027)", k2="تُدفع للمستثمر في السنة الأولى (2027)", k3="صافي الربح خلال خمس سنوات",
     k4="ضعف المبلغ خلال خمس سنوات مقابل 30% من الشركة", k5="استرداد المستثمر من حصة الأرباح",
     rev="الإيرادات", np="صافي الربح",
     c1h="الإيرادات والأرباح تنمو كل عام", c1p="بالدولار، 2027–2031 · الحاويات سنوياً: " + "، ".join(f"{v:g}" for v in PA["cont_sold"]),
     mkt="سوق البطاريات في مصر", c2h="سوق ينمو نحو 18% سنوياً",
     c2p=f"سوق البطاريات في مصر بالدولار. وتنمو شريحة نوركو (تخزين المنازل والشركات) من {mk0['sam']/1e6:.0f} إلى {mk4['sam']/1e6:.0f} مليون دولار، ولا تحتاج نوركو إلا إلى {mk0['share_sam']*100:.0f}–{mk4['share_sam']*100:.0f}% منها.",
-    opt_a="(أ): 30% من الشركة", opt_b="(ب): 20% سنوياً ثابتة", ref="650 ألف دولار مستثمرة",
-    c3h="طريقتان لاستثمار 650,000 دولار", c3p=f"ما يحصل عليه المستثمر حتى نهاية كل سنة. (أ): نحو {A['irr']*100:.0f}% سنوياً ويحتفظ بحصة 30% بعد 2031 (تشمل 2031 قيمة الحصة بخمسة أضعاف الربح). (ب): 130 ألف دولار سنوياً واسترداد 650 ألف دولار في 2031.",
-    u1="التأسيس، شاملاً سيارتين", u2="زيادة رأس المال (تبقى في البنك)", u3="الحاويات ورأس المال العامل",
-    c4h="أين تذهب الـ 650,000 دولار", c4p="تُدفع كل حاوية في 2027 بالكامل عند التسليم.",
+    opt_a="(أ): 30% من الشركة", opt_b="(ب): 20% سنوياً ثابتة", ref=f"{M.BUDGET/1e3:,.0f} ألف دولار مستثمرة",
+    c3h=f"طريقتان لاستثمار {M.BUDGET:,.0f} دولار", c3p=f"ما يحصل عليه المستثمر حتى نهاية كل سنة. (أ): 20% على الأقل ({M.INV_PAYOUTS[0]/1e3:,.0f} ألف دولار) في 2027، ونحو {A['irr']*100:.0f}% سنوياً، ويحتفظ بحصة 30% بعد 2031 (تشمل 2031 قيمة الحصة بخمسة أضعاف الربح). (ب): {M.OPT_B_INTEREST/1e3:,.0f} ألف دولار سنوياً واسترداد {M.BUDGET/1e3:,.0f} ألف دولار في 2031.",
+    u1="التأسيس، شاملاً سيارة واحدة", u2="زيادة رأس المال (تبقى في البنك)", u3=f"الحاويات ورأس المال العامل واحتياطي {M.CASH_RESERVE/1e3:,.0f} ألف دولار",
+    c4h=f"أين تذهب الـ {M.BUDGET:,.0f} دولار", c4p="تُدفع كل حاوية في 2027 بالكامل عند التسليم.",
     m1="راية — نقداً عند التسليم", m2="الجملة — 60 يوماً", m3="التجزئة — نقداً",
     c5h="90% من المبيعات تُدفع نقداً", c5p="حصة الوحدات حسب القناة.",
     foot=("<b>هذه هي المبيعات في حدها الأدنى.</b> تحتسب الخطة العملاء السكنيين والتجاريين فقط — المنازل والمحلات والمكاتب. "

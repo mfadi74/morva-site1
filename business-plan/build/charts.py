@@ -98,7 +98,7 @@ def chart_waterfall():
     O = M.ORD
     steps = [("Net revenue", O["net_revenue"], "total"), ("Landed cost", -O["landed_cogs"], "neg"),
              ("Install &\ndelivery", -(O["installation"] + O["delivery"]), "neg"),
-             ("OjOMoney\n2% B2B", -O["ojo_fee"], "neg"), ("Opex", -O["egypt_opex_2mo"], "neg"),
+             ("Sales\ncommission", -O["ojo_fee"], "neg"), ("Opex", -O["egypt_opex_2mo"], "neg"),
              ("Egypt profit\nbefore tax", O["egypt_np_pretax"], "total")]
     fig, ax = plt.subplots(figsize=(9, 4.4)); run = 0
     for i, (lab, v, kind) in enumerate(steps):
@@ -125,12 +125,13 @@ def chart_cash():
     ax.plot(months, raw, color=B["orange"], lw=2, label="No outside money (profits kept)", zorder=3)
     ax.plot(months, M.SIM_A["cash"][:n], color=B["teal"], lw=2.4, label=f"With the {mm(M.BUDGET_A)} investment, after profit payouts", zorder=4)
     lo = min(raw); lom = raw.index(lo) + 1
-    ax.annotate(f"Lowest point −{m(-lo)} (month {lom})", xy=(lom, lo), xytext=(lom + 1.5, lo - 150_000),
+    ax.annotate(f"Lowest point {'−' if lo < 0 else ''}{m(abs(lo))} (month {lom})", xy=(lom, lo), xytext=(lom + 1.5, lo - 150_000),
                 fontsize=9.5, color=B["orange"], arrowprops=dict(arrowstyle="-", color=B["orange"], lw=0.8))
     style(ax); ax.yaxis.set_major_formatter(neg_fmt()); ax.set_xlabel("Month (1 = Jan 2027)")
-    ax.set_xlim(1, n); ax.set_ylim(min(raw) * 1.6, max(M.SIM_A["cash"][:n] + raw) * 1.25)
-    ax.yaxis.set_major_locator(MultipleLocator(1_000_000))
-    title(ax, f"Without outside money cash would dip to −{m(M.NEED_A_RAW)}; with the investment it stays positive",
+    ax.set_xlim(1, n); ax.set_ylim(min(min(raw) * 1.6, -250_000), max(M.SIM_A["cash"][:n] + raw) * 1.25)
+    ax.yaxis.set_major_locator(MultipleLocator(500_000))
+    title(ax, (f"Without outside money cash would dip to −{m(M.NEED_A_RAW)}; with the investment it stays positive" if M.NEED_A_RAW > 0
+               else f"Each container pays for the next; with the investment cash stays above {m(M.CASH_A_LOW)}"),
           "NORCO Egypt cash by month · first shipment already paid · 2027 containers paid in full on delivery; from 2028 20% at order, 80% on arrival")
     ax.legend(loc="upper left", frameon=False, fontsize=9.5)
     save(fig, "cash_curve.png")
@@ -140,7 +141,7 @@ def chart_use_of_funds():
     rows = M.USE_OF_FUNDS[::-1]
     fig, ax = plt.subplots(figsize=(9, 3.9))
     labels = [r[0].split(" (")[0].split(":")[0].split(" for the")[0].split(",")[0] for r in rows]
-    labels = [("Set-up: lawyer, registrations, premises, cars" if l.startswith("Set-up") else l) for l in labels]; vals = [r[1] for r in rows]
+    labels = [("Set-up: lawyer, registrations, premises, car" if l.startswith("Set-up") else l) for l in labels]; vals = [r[1] for r in rows]
     cols = [B["grid"] if "Contingency" in l else (B["navy"] if "Working" in l else B["teal"]) for l in labels]
     ax.barh(labels, vals, color=cols, height=0.6, zorder=3)
     for i, v in enumerate(vals):
