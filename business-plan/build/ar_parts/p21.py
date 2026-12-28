@@ -1,0 +1,2 @@
+# -*- coding: utf-8 -*-
+T = {"⟦0⟧% of units through Raya (⟦1⟧ branches, cash on delivery); ⟦2⟧% wholesale to dealers, electrical showrooms and B⟦3⟧B clients on ⟦4⟧-day credit; ⟦5⟧% retail at NORCO's ⟦6⟧th October showroom. Seven staff, with the accountant in-house; installation by a contractor per job.": "⟦0⟧% من الوحدات عبر راية (⟦1⟧ فرعاً، نقداً عند التسليم)؛ و⟦2⟧% جملة للتجار ومعارض الأدوات الكهربائية وعملاء B⟦3⟧B بائتمان ⟦4⟧ يوماً؛ و⟦5⟧% تجزئة في معرض نوركو بمدينة ⟦6⟧ أكتوبر. سبعة موظفين، والمحاسب من داخل الشركة؛ والتركيب عبر مقاول بالقطعة."}

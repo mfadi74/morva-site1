@@ -83,7 +83,7 @@ BODY = f"""
       <b style="color:#fff">${PA['group_revenue'][0]/1e6:.1f}M to ${PA['group_revenue'][4]/1e6:.1f}M a year</b> and earning
       <b style="color:#fff">${sum(PA['group_np'])/1e6:.1f}M after tax</b> over five years. The investor receives at least
       {M.INV_Y1_MIN_RETURN*100:.0f}% (${M.INV_PAYOUTS[0]/1e3:,.0f}K) in December 2027, and the 30% profit share repays the
-      ${M.BUDGET_A/1e3:,.0f}K by {2027 + M.INV_PAYBACK_YEAR}, within four years.</p>
+      ${M.BUDGET_A/1e3:,.0f}K by the end of {2027 + M.INV_PAYBACK_YEAR}, within three years.</p>
       <div class="askbox">
         <div>
           <div class="lbl">The investment &middot; Dec 2026 – Feb 2027</div>
@@ -110,7 +110,7 @@ BODY = f"""
     <div class="kpi"><div class="v num">${sum(PA['group_revenue'])/1e6:.1f}M</div><div class="l">5-yr revenue</div></div>
     <div class="kpi"><div class="v num">${sum(PA['group_np'])/1e6:.1f}M</div><div class="l">5-yr net profit</div></div>
     <div class="kpi"><div class="v num">{M.INV_PAYOUTS[0]/M.BUDGET_A*100:.0f}%</div><div class="l">paid to the investor in Year 1</div></div>
-    <div class="kpi"><div class="v num">{2027 + M.INV_PAYBACK_YEAR}</div><div class="l">investor repaid from profit share (Year 4)</div></div>
+    <div class="kpi"><div class="v num">{2027 + M.INV_PAYBACK_YEAR}</div><div class="l">investor repaid from profit share (Year 3)</div></div>
   </div>
 
   <section class="band">
@@ -123,10 +123,10 @@ BODY = f"""
           social media and after-sales system, the 6th October showroom and licences. That money counts in the company's value.</p></div>
         <div class="item"><div class="h"><b>Retail</b> chains</div>
           <p>70% through Raya (62 branches, cash on delivery), 20% wholesale to dealers, showrooms and B2B clients on
-          60-day credit, 10% retail. A team of eight with an in-house accountant; installation by a contractor.</p></div>
+          60-day credit, 10% retail. A team of seven with an in-house accountant; installation by a contractor.</p></div>
         <div class="item"><div class="h"><b>Low</b> import costs</div>
           <p>From the second container NORCO imports in its own name: 5% duty on batteries, 0% on inverters, 1.5% handling,
-          VAT recovered. A container every two months: one at a time, two from November 2028, three from November 2030.</p></div>
+          VAT recovered. A container every two months: one at a time, two from July 2028, three from July 2029.</p></div>
       </div>
       <div class="tscroll"><table class="t"><tr><th>Already invested by the founders</th><th>USD</th></tr>{preop_rows}</table></div>
       <div class="figrid" style="margin-top:22px">
@@ -203,7 +203,7 @@ BODY = f"""
       <div class="eyebrow">The numbers</div>
       <h2 class="sec">Five-year plan</h2>
       <div class="tscroll"><table class="t"><tr><th>USD</th>{''.join(f'<th>{y}</th>' for y in M.YEARS)}</tr>{pl_rows}</table></div>
-      <p class="note">Figures in US dollars at EGP 65 per dollar. Valuation and shares are subject to a signed shareholders' agreement.</p>
+      <p class="note">Figures in US dollars at EGP 62 per dollar. Valuation and shares are subject to a signed shareholders' agreement.</p>
     </div>
   </section>
 

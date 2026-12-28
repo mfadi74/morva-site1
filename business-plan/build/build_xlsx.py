@@ -72,7 +72,7 @@ def yrsum(cat, y, f=FA):
 # ============================================================ 1. README
 ws = wb.active; ws.title = "ReadMe"
 title(ws, "NORCO — Haier Energy / Vestwoods Investor Model (v10)",
-      "5-year plan, January 2027 – December 2031 · Egypt · USD at FX 65 EGP/USD · single source: build/model.py")
+      "5-year plan, January 2027 – December 2031 · Egypt · USD at FX 62 EGP/USD · single source: build/model.py")
 r = 4
 for a, b in [
     ("Built on", "Founder's v11 pricing & cost model (01/12/2026) — prices, landed cost, channels, running costs"),
@@ -80,16 +80,16 @@ for a, b in [
     ("The investment", f"USD {M.BUDGET_A:,} for new shares in NORCO Egypt: USD {M.INVEST_SCHEDULE[0][1]:,} in December 2026 and USD {M.INVEST_SCHEDULE[1][1]:,} in early February 2027 (it also pays in the EGP {M.CAPITAL_INCREASE_EGP:,} capital increase and the EGP {M.LAWYER_EGP:,} lawyer & paperwork)"),
     ("Already invested", f"USD {M.FOUNDERS_INVESTED:,} by the founders (see Invested Capital)"),
     ("Sales commission", "2.5% of B2B and B2C (wholesale and retail) sales to the two sales executives; Raya sales carry no commission"),
-    ("Supplier", f"NORCO Egypt buys at an agreed FOB price (USD {round(M.SUPPLY_PRICE_PO):,} a container; CIF USD {round(M.SUPPLY_PRICE_PO + M.FREIGHT_PO):,} with freight); 2027 paid in full on delivery; from 2028 20% at order and 80% 60 days later"),
+    ("Supplier", f"NORCO Egypt buys at an agreed FOB price (USD {round(M.SUPPLY_PRICE_PO):,} a container; CIF USD {round(M.SUPPLY_PRICE_PO + M.FREIGHT_PO):,} with freight); 2027 paid in full on delivery; from 2028 20% at order and 80% 90 days later"),
 ]:
     cell(ws, f"A{r}", a, F(10, True, NAVY), L); ws.merge_cells(f"B{r}:H{r}"); cell(ws, f"B{r}", b, F(10), L)
     ws.row_dimensions[r].height = 30; r += 1
 r += 1; cell(ws, f"A{r}", "Points to confirm", F(11, True, GOLD), L); r += 1
 r = note_rows(ws, r, [
     f"Market check: NORCO's battery and 20 kW inverter prices (new price list) are about {M.MARKET_RANGE} comparable products sold in Egypt (see Market Prices); the Sensitivity sheet shows the effect of lower prices.",
-    "Prices from the New Price2027 sheet are before VAT: 14% VAT is added on top when NORCO sells (founder, 25 Dec 2026).",
+    "Prices are the founder's 2027 price list (28 Dec 2026), including 14% VAT; sales are counted before VAT (price ÷ 1.14).",
     "The warehouse rent is an estimate until the lease is signed. Installed prices are assumed to include installation and delivery as in v11.",
-    "Supplier terms from 2028 (20% at order, 80% 60 days later) must be in the signed supply agreement.",
+    "Supplier terms from 2028 (20% at order, 80% 90 days later) must be in the signed supply agreement.",
     "Customs duty of 5% assumes the all-in-one units are classed as batteries; inverters at 0%.",
 ])
 widths(ws, {"A": 22, **{c: 14 for c in "BCDEFGH"}})
@@ -100,21 +100,22 @@ title(ws, "Key Assumptions", "Blue = founder inputs. Sources: v11 (Dec 2026), fo
 hdr(ws, 4, ["Parameter", "Value", "Source / note"]); ws.merge_cells("C4:H4")
 A = [
     ("Plan start", M.PLAN_START, "Founder: investor pays USD 56,000 in December 2026 and the rest in early February 2027", None),
-    ("Planning exchange rate (EGP per USD)", M.FX, "v11 — includes a buffer over bank rate (~54)", "0.00"),
-    ("Containers, Jan 2027 – Sep 2028", "1 arriving every 2 months", "Founder: first (already paid) mid-January 2027, then March, May, July, September, November…", None),
-    ("Containers, Nov 2028 – Sep 2030", "2 arriving every 2 months", "Founder, 18–19 Dec 2026", None),
-    ("Containers, from Nov 2030", "3 arriving every 2 months", "Founder, 18–19 Dec 2026", None),
+    ("Planning exchange rate (EGP per USD)", M.FX, "Founder's 2027 price list (28 Dec 2026)", "0.00"),
+    ("Containers, Jan 2027 – May 2028", "1 arriving every 2 months", "Founder: first (already paid) mid-January 2027, then March, May, July, September, November…", None),
+    ("Containers, Jul 2028 – May 2029", "2 arriving every 2 months", "Founder 28 Dec 2026: more sales from mid-2028", None),
+    ("Containers, Jul 2029 – May 2031", "3 arriving every 2 months", "Founder 28 Dec 2026", None),
+    ("Containers, from Jul 2031", "4 arriving every 2 months", "Growth continues", None),
     ("Containers a year", " / ".join(f"{v:g}" for v in M.PA["cont_sold"]), "Whole containers; each sold over the two months after it arrives", None),
     ("Units per container", 372, "v11 — same product mix in each container", "#,##0"),
     ("FOB cost per container (supplier price)", round(M.SUPPLY_PRICE_PO), "Prices kept as they are (cannot be negotiated)", USD),
     ("Sea freight & insurance per container", round(M.FREIGHT_PO), "v11", USD),
     ("CIF cost per container", round(M.SUPPLY_PRICE_PO + M.FREIGHT_PO), "FOB cost + sea freight & insurance", USD),
-    ("Customs duty — batteries / inverters", "5% / 0%", f"Founder 19 Dec 2026; batteries are {M.BATTERY_FOB_SHARE*100:.0f}% of the FOB value", None),
-    ("Handling / VAT", "1.5% / 14%", "Founder 19 Dec 2026; import VAT recovered against sales VAT", None),
+    ("Customs duty — batteries / inverters", "5% / 0%", "Founder's price sheet: on the declared value, 32% of FOB", None),
+    ("Handling / VAT", "1.5% / 14%", "Handling on 32% of FOB; import VAT recovered against sales VAT", None),
     ("Importing company fee", "5% — not used", "Only if NORCO imports through another company; not needed after the first container", None),
     ("Egypt import costs per container", round(M.IMPORT_PC), "Customs duty + handling (VAT recovered)", USD),
     ("Supplier terms, 2027", "Paid in full on delivery", "Founder 19 Dec 2026: no credit in Year 1", None),
-    ("Supplier terms, from 2028", "20% at order + 80% 60 days later", "Founder 19 Dec 2026 — to be signed", None),
+    ("Supplier terms, from 2028", "20% at order + 80% 90 days later", "Founder 28 Dec 2026 — to be signed", None),
     ("Raya / wholesale / retail (share of units)", "70% / 20% / 10%", "Founder 19 Dec 2026; Raya buys at the cash-wholesale price", None),
     ("Payment", "Raya and retail cash; wholesale 60 days", "Founder 19 Dec 2026", None),
     ("Sales commission", M.SALES_COMMISSION, "Founder 25 Dec 2026: 2.5% of B2B and B2C sales to the sales executives", PCT),
@@ -152,7 +153,6 @@ _cap_meta = [
         ("Nov 2026", "FOB cost", "Stock"), ("Nov 2026", "1 container", "Freight"), ("Dec 2026", "incl. VAT", "Import costs"),
         ("Dec 2026", "", "Import costs"), ("2026", "one-time", "Other"),
         ("2026", "", "Software"), ("2026", "NORCO + Haier Energy", "Marketing"), ("2026", "", "Software"),
-        ("Aug–Dec 2026", "EGP 50,000", "Rent"),
         ("Aug–Dec 2026", "5 × USD 4,000", "Salaries"), ("2026", "EGP 20,000", "Legal — Egypt")]
 assert len(_cap_meta) == len(M.FOUNDERS_CAPITAL) - 1, "one date/category row per founders' capital item"
 for (name, v), (dt, orig, cat) in zip(M.FOUNDERS_CAPITAL[1:], _cap_meta):
@@ -212,7 +212,7 @@ widths(ws, {"A": 66, "B": 14, **{c: 11 for c in "CDEFGH"}})
 
 # ============================================================ 4b. SALES & ORDER PLAN
 ws = wb.create_sheet("Sales & Orders")
-title(ws, "Egypt Sales and Container Plan", "Founder: a container arrives every 2 months — the first (already paid) mid-January 2027, then March, May, July… One at a time to Sep 2028, two from Nov 2028, three from Nov 2030; each sold over its two months.")
+title(ws, "Egypt Sales and Container Plan", "Founder: a container arrives every 2 months — the first (already paid) mid-January 2027, then March, May, July… One at a time to May 2028, two from Jul 2028, three from Jul 2029, four from Jul 2031; each sold over its two months.")
 hdr(ws, 4, ["Month", "Containers sold", "Containers arriving", "Stock at month end", "Units sold"])
 r = 5; stock = 0.0; orders = M.PA["orders"]
 for mth in range(24):
@@ -237,7 +237,7 @@ widths(ws, {"A": 22, "B": 16, "C": 18, "D": 18, "E": 14})
 
 # ============================================================ 5. PRICE LIST
 ws = wb.create_sheet("Price List")
-title(ws, "Vestwoods Price List — Egypt (EGP at 65, before VAT)", "Founder's 2027 price list (New Price2027 sheet, Dec 2026). Installed prices assumed to include EGP 12,500 installation and EGP 1,500 delivery, as in v11.")
+title(ws, "Vestwoods Price List — Egypt (EGP at 62, including VAT)", "Founder's 2027 price list (28 Dec 2026): cost x 1.15 (cash wholesale), x 1.05 (wholesale), x 1.25 (retail), then 14% VAT. Installed prices include installation.")
 hdr(ws, 4, ["Code", "Product", "Spec", "Cash wholesale", "Wholesale", "Retail", "In current order", "USD cash"])
 r = 5
 for code, prod, spec, cash, whole, retail, ino in M.PRICE_LIST:
@@ -271,14 +271,14 @@ for row in M.PRICE_COMPARE:
 r += 1
 r = note_rows(ws, r, [
     "Market prices are for the box only; NORCO prices include installation and delivery. Even after removing EGP 14,000 for installation and delivery, most NORCO battery prices are well above the market.",
-    "NORCO's landed cost for the 5.12 kWh battery (USD 1,122 ≈ EGP 72,900) is already above the market selling price (~EGP 50,000). Supplier prices cannot be negotiated, so NORCO competes on brand, installation, availability through Raya and instalments.",
+    f"NORCO's landed cost for the 5.12 kWh battery (USD {M.LANDED_5KWH_USD:,.0f} ≈ EGP {M.LANDED_5KWH_USD*M.FX:,.0f}, with installation) is already above the market selling price (~EGP 50,000). Supplier prices cannot be negotiated, so NORCO competes on brand, installation, availability through Raya and instalments.",
     "The 6 kW hybrid inverter is priced in line with the market.",
 ])
 widths(ws, {"A": 24, "B": 26, "C": 15, "D": 16, "E": 18, "F": 13, "G": 14, "H": 4})
 
 # ============================================================ 7. UNIT ECONOMICS
 ws = wb.create_sheet("Unit Economics")
-title(ws, "Economics per Container — Egypt (372 units)", "Founder's v17 cost model and December 2026 price list. USD at FX 65.")
+title(ws, "Economics per Container — Egypt (372 units)", "Founder's v17 cost model and December 2026 price list. USD at FX 62.")
 hdr(ws, 4, ["Line", "Per container (USD)", "Per unit (USD)", "% of net revenue"])
 O = M.ORD; unit = O["units"]
 lines = [("Revenue — Raya at the cash-wholesale price (70% of units, cash)", O["rev_cash"], 0), ("Revenue — wholesale (20%, 60-day credit)", O["rev_wholesale"], 0),
@@ -331,7 +331,7 @@ widths(ws, {"A": 44, **{c: 15 for c in "BCDEF"}})
 
 # ============================================================ 9. STAFF PLAN
 ws = wb.create_sheet("Staff Plan")
-title(ws, "Staffing Plan", "Per founder (25 Dec 2026): eight people from January 2027. Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance, except the office boy.")
+title(ws, "Staffing Plan", "Per founder (28 Dec 2026): seven people from January 2027. Management in USD (total cost); Egypt salaries in EGP plus 18.75% social insurance, except the office boy.")
 hdr(ws, 4, ["Role", "Start", "Monthly gross", *[f"Y{i+1}" for i in range(5)]])
 r = 5; first = r
 for role, start, sal, hc in M.STAFF_PLAN:
@@ -352,7 +352,7 @@ widths(ws, {"A": 48, "B": 10, "C": 14, **{c: 8 for c in "DEFGH"}})
 # ============================================================ 9b. OPERATING COSTS (monthly running costs)
 ws = wb.create_sheet("Operating Costs")
 title(ws, "Monthly Running Costs — showrooms, warehouse, office and other costs (NORCO Egypt)",
-      "Checked against v11 'Opex' and Investor Model V4 'Monthly P&L Year 1'. EGP a month; USD at FX 65. Salaries are on the Staff Plan sheet.")
+      "Checked against v11 'Opex' and Investor Model V4 'Monthly P&L Year 1'. EGP a month; USD at FX 62. Salaries are on the Staff Plan sheet.")
 hdr(ws, 4, ["Cost line", "EGP / month", "Starts month (1 = Jan 2027)", "USD / month", *[f"Y{i+1} USD" for i in range(5)], "Source", "V4 had (a month)"])
 r = 5; first = r
 for name, egp, st, src, v4 in M.OPEX_LINES:
@@ -423,8 +423,7 @@ put(r, "gc", "Gross contribution", formula=lambda c: f"={c}{ROW['rev']}+SUM({c}{
 put(r, "ox", "Egypt staff (incl. social insurance)", [-x for x in M.EGYPT_STAFF]); r += 1
 put(r, "ox2", "Showroom, warehouse, office, car & social media", formula=lambda c: f"=-'Operating Costs'!{OPX_COL[c]}{OPX_TOT}"); r += 1
 put(r, "mk", "Marketing", [-x for x in PA["marketing"]]); r += 1
-put(r, "one", "One-off: capital-increase lawyer & paperwork, registrations", [-x for x in PA["one_off"]]); r += 1
-put(r, "dep", "Depreciation", [-x for x in PA["depreciation"]]); r += 1
+put(r, "dep", "One-time costs spread over 36 months (set-up, lawyer, car, equipment)", [-x for x in PA["depreciation"]]); r += 1
 put(r, "ebt", "Egypt profit before tax", formula=lambda c: f"=SUM({c}{ROW['gc']}:{c}{ROW['dep']})", lvl=1); r += 1
 put(r, "tax", "Egypt corporate tax (22.5%)", formula=lambda c: f"=-MAX({c}{ROW['ebt']},0)*{M.TAX_EGYPT}"); r += 1
 put(r, "np", "EGYPT NET PROFIT", formula=lambda c: f"={c}{ROW['ebt']}+{c}{ROW['tax']}", lvl=2); r += 2
@@ -480,7 +479,7 @@ cash_sheet(ws, FA, list(range(12)), lambda cat, m: FA[cat][m], "CLOSING CASH")
 widths(ws, {"A": 42, **{get_column_letter(i): 11 for i in range(2, 14)}}); ws.freeze_panes = "B5"
 
 ws = wb.create_sheet("5Y Cash Flow")
-title(ws, "Five-Year Cash Flow — with the investment", "Annual. 2027 containers paid in full on delivery; from 2028 20% at order and 80% 60 days later.")
+title(ws, "Five-Year Cash Flow — with the investment", "Annual. 2027 containers paid in full on delivery; from 2028 20% at order and 80% 90 days later.")
 hdr(ws, 4, ["USD", *YL])
 cash_sheet(ws, FA, list(range(5)), lambda cat, y: yrsum(cat, y), "CLOSING CASH")
 widths(ws, {"A": 42, **{c: 15 for c in "BCDEF"}}); ws.freeze_panes = "B5"
@@ -493,7 +492,7 @@ hdr(ws, 4, ["Item", "USD", "Note"]); ws.merge_cells("C4:H4")
 r = 5
 for a, v, n in [("New investment", M.BUDGET_A, "Dec 2026 – Feb 2027; includes the EGP 1.9M capital increase"),
                 ("Already invested by the founders", f"={INV_TOTAL_REF}", "Invested Capital sheet"),
-                ("Net profit, Year 2 (after tax)", round(PA["group_np"][1]), "One container every two months, two from November")]:
+                ("Net profit, Year 2 (after tax)", round(PA["group_np"][1]), "One container every two months, two from July")]:
     cell(ws, f"A{r}", a, F(10, True), L, border=True); cell(ws, f"B{r}", v, F(10, True, NAVY), R, fmt=USD, border=True)
     ws.merge_cells(f"C{r}:H{r}"); cell(ws, f"C{r}", n, F(9, False, MUTED), L, border=True); r += 1
 inv_r, fnd_r, np_r = 5, 6, 7
@@ -597,7 +596,7 @@ widths(ws, {"A": 70, **{c: 15 for c in "BCDEFGHIJKL"}})
 
 # ============================================================ 18. DASHBOARD
 ws = wb.create_sheet("Dashboard")
-title(ws, "Dashboard — Investment Committee", "Headline numbers with the investment. USD at FX 65.")
+title(ws, "Dashboard — Investment Committee", "Headline numbers with the investment. USD at FX 62.")
 kpis = [
     ("5-year revenue (Egypt)", f"${sum(PA['group_revenue'])/1e6:,.1f}M"),
     ("5-year net profit after tax", f"${sum(PA['group_np'])/1e6:,.1f}M"),

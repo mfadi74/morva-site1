@@ -25,7 +25,7 @@ import math
 import numpy as np
 
 # ============================================================ CORE INPUTS (v11)
-FX = 65.0
+FX = 62.0                                  # founder 26 Dec 2026: EGP 62 per USD (price list)
 TAX_EGYPT = 0.225
 TAX_UAE = 0.09
 YEARS = ["2027", "2028", "2029", "2030", "2031"]
@@ -104,15 +104,40 @@ IMPORT_VAT_PO = VAT_RATE * (CUSTOMS_PO + DUTY_PO)   # recoverable import VAT
 MIX = (0.70, 0.20, 0.10)
 # Founder 25 Dec 2026: selling prices from the "New Price2027" sheet (USD; Raya = wholesale cash, wholesale, retail),
 # before VAT: founder 25 Dec 2026, 14% VAT is added on top of the sheet prices; container mix unchanged (372 units).
-PRICES_2027_USD = {"VW002": (1383.28, 1480.11, 1850.14), "VW003": (2222.44, 2378.01, 2972.51), "VW004": (2665.77, 2852.37, 3565.46), "VW005-01": (3345.49, 3579.67, 4474.59), "VW005-02": (2356.23, 2521.16, 3151.46), "VW005-03": (2420.67, 2590.12, 3237.65), "VW005-04": (2566.97, 2746.66, 3433.32), "VW005-05": (2664.5, 2851.02, 3563.77), "VW005-06": (2943.17, 3149.19, 3936.48), "VW005-07": (2943.17, 3149.19, 3936.48), "VW005-08": (3345.49, 3579.67, 4474.59), "VW006-01": (931.56, 996.77, 1245.96), "VW006-02": (1203.26, 1287.48, 1609.35), "VW006-03": (1420.96, 1520.43, 1900.54), "VW023-01": (1229.38, 1315.44, 1644.3), "VW023-02": (1239.83, 1326.62, 1658.27), "VW023-03": (1725.75, 1846.55, 2308.19), "VW007": (407.1, 435.6, 544.5), "VW008": (734.85, 786.29, 982.86), "VW009": (2491.6, 2666.01, 3332.52), "VW011": (397.6, 425.44, 531.8), "VW012": (43499.59, 46544.56, 58180.7), "VW013": (49912.04, 53405.88, 66757.35), "VW014": (6469.64, 6922.51, 8653.14), "VW015": (14208.17, 15202.74, 19003.43), "VW016": (4116.48, 4404.64, 5505.8), "VW017": (308.54, 330.14, 412.68), "VW018": (1034.89, 1107.33, 1384.17), "VW019": (4611.27, 4934.06, 6167.58), "VW020": (4320.34, 4622.76, 5778.45), "VW021": (417.4, 446.61, 558.27), "VW022": (429.27, 459.32, 574.15)}
+PRICES_2027_USD = None   # set below from PRICE_SHEET_2027 (customer prices including VAT)
 QTY_PER_CONTAINER = {k: q // 3 for k, q in ORDER_QTY.items()}
-_FULL = tuple(sum(q * PRICES_2027_USD[c][i] for c, q in QTY_PER_CONTAINER.items()) for i in range(3))  # 100% in a channel
 OJO_FEE_RATE = 0.0             # founder 25 Dec 2026: OjOMoney removed completely
 SALES_COMMISSION = 0.025       # founder 25 Dec 2026: the B2B and B2C sales executives earn 2.5% of the sales they bring
+# ---- Founder 26 Dec 2026: price list and cost build from "Vestwoods_Quantity_full_product_prices251226.xlsx".
+#      "Year 2027" sheet: every container from March 2027. "1st Shipment" sheet: the January 2027 container.
+#      Cost per unit = supplier FOB (China cost x 1.30) + USD 25 freight + duty (5% of 32% of FOB, batteries only)
+#      + handling (1.5% of 32% of FOB) + installation (EGP 12,500 at 55 per system, half per installed unit).
+#      Cash wholesale = (cost + running costs) x 1.15 + VAT (14% of COGS); wholesale = x 1.05; retail = x 1.25.
+PRICE_SHEET_2027 = {"VW001": {"fob": 616.0, "sup": 800.8, "frt": 25.0, "duty": 9.856, "hdl": 2.9568, "cogs": 838.6128, "inst": 113.636363636364, "run": 101.331800858179, "tl": 1053.58096449454, "vat": 27.5968, "cash_ex": 1239.21490916872, "whole_ex": 1301.17565462716, "retail_ex": 1626.46956828395, "cash": 1385.10819645235, "whole": 1455.74344627496, "retail": 1826.5785078437, "egp": 113247.86748631}, "VW002": {"fob": 717.2, "sup": 932.36, "frt": 25.0, "duty": 11.4752, "hdl": 3.44256, "cogs": 972.27776, "inst": 113.636363636364, "run": 117.482891216491, "tl": 1203.39701485285, "vat": 32.13056, "cash_ex": 1416.03712708078, "whole_ex": 1486.83898343482, "retail_ex": 1858.54872929353, "cash": 1582.15176487209, "whole": 1662.8658811157, "retail": 2086.61499139462, "egp": 129370.129466467}, "VW003": {"fob": 1144.0, "sup": 1487.2, "frt": 25.0, "duty": 18.304, "hdl": 5.4912, "cogs": 1535.9952, "inst": 113.636363636364, "run": 185.598359249369, "tl": 1835.22992288573, "vat": 51.2512, "cash_ex": 2161.76561131859, "whole_ex": 2269.85389188452, "retail_ex": 2837.31736485565, "cash": 2413.1615969032, "whole": 2536.38223674836, "retail": 3183.29059593545, "egp": 197364.016947998}, "VW004": {"fob": 1509.2, "sup": 1961.96, "frt": 25.0, "duty": 24.1472, "hdl": 7.24416, "cogs": 2018.35136, "inst": 113.636363636364, "run": 243.882728803276, "tl": 2375.87045243964, "vat": 67.61216, "cash_ex": 2799.86318030559, "whole_ex": 2939.85633932086, "retail_ex": 3674.82042415108, "cash": 3124.23186554837, "whole": 3283.82406682579, "retail": 4121.68312353223, "egp": 255544.353658998}, "VW005-01": {"fob": 1939.3, "sup": 2521.09, "frt": 25.0, "duty": 0.0, "hdl": 9.30864, "cogs": 2555.39864, "inst": 113.636363636364, "run": 308.7755709211, "tl": 2977.81057455746, "vat": 86.88064, "cash_ex": 3511.36280074108, "whole_ex": 3686.93094077814, "retail_ex": 4608.66367597267, "cash": 3916.07295284483, "whole": 4116.22063248708, "retail": 5166.99595060885, "egp": 320353.748937748}, "VW005-02": {"fob": 1314.5, "sup": 1708.85, "frt": 25.0, "duty": 0.0, "hdl": 6.3096, "cogs": 1740.1596, "inst": 113.636363636364, "run": 210.268083254452, "tl": 2064.06404689082, "vat": 58.8896, "cash_ex": 2432.56325392444, "whole_ex": 2554.19141662066, "retail_ex": 3192.73927077582, "cash": 2714.23250947386, "whole": 2852.88861494755, "retail": 3580.83316868444, "egp": 222011.656458435}, "VW005-03": {"fob": 1355.2, "sup": 1761.76, "frt": 25.0, "duty": 0.0, "hdl": 6.50496, "cogs": 1793.26496, "inst": 113.636363636364, "run": 216.684944246822, "tl": 2123.58626788319, "vat": 60.71296, "cash_ex": 2502.83716806566, "whole_ex": 2627.97902646895, "retail_ex": 3284.97378308618, "cash": 2792.52141159486, "whole": 2935.1831301746, "retail": 3684.15715271825, "egp": 228417.743468531}, "VW005-04": {"fob": 1447.6, "sup": 1881.88, "frt": 25.0, "duty": 0.0, "hdl": 6.94848, "cogs": 1913.82848, "inst": 113.636363636364, "run": 231.252952986256, "tl": 2258.71779662262, "vat": 64.85248, "cash_ex": 2662.37794611601, "whole_ex": 2795.49684342181, "retail_ex": 3494.37105427727, "cash": 2970.25837857225, "whole": 3122.01392150087, "retail": 3918.73052187608, "egp": 242961.292356317}, "VW005-05": {"fob": 1509.2, "sup": 1961.96, "frt": 25.0, "duty": 0.0, "hdl": 7.24416, "cogs": 1994.20416, "inst": 113.636363636364, "run": 240.964958812545, "tl": 2348.80548244891, "vat": 67.61216, "cash_ex": 2768.73846481624, "whole_ex": 2907.17538805706, "retail_ex": 3633.96923507132, "cash": 3088.74968989052, "whole": 3246.56778238504, "retail": 4075.11276798131, "egp": 252656.991614841}, "VW005-06": {"fob": 1685.2, "sup": 2190.76, "frt": 25.0, "duty": 0.0, "hdl": 8.08896, "cogs": 2223.84896, "inst": 113.636363636364, "run": 268.713546887657, "tl": 2606.19887052402, "vat": 75.49696, "cash_ex": 3072.62566110262, "whole_ex": 3226.25694415776, "retail_ex": 4032.82118019719, "cash": 3427.29629365699, "whole": 3602.43595633984, "retail": 4521.9191854248, "egp": 280358.989496338}, "VW005-07": {"fob": 1685.2, "sup": 2190.76, "frt": 25.0, "duty": 0.0, "hdl": 8.08896, "cogs": 2223.84896, "inst": 113.636363636364, "run": 268.713546887657, "tl": 2606.19887052402, "vat": 75.49696, "cash_ex": 3072.62566110262, "whole_ex": 3226.25694415776, "retail_ex": 4032.82118019719, "cash": 3427.29629365699, "whole": 3602.43595633984, "retail": 4521.9191854248, "egp": 280358.989496338}, "VW005-08": {"fob": 1939.3, "sup": 2521.09, "frt": 25.0, "duty": 0.0, "hdl": 9.30864, "cogs": 2555.39864, "inst": 113.636363636364, "run": 308.7755709211, "tl": 2977.81057455746, "vat": 86.88064, "cash_ex": 3511.36280074108, "whole_ex": 3686.93094077814, "retail_ex": 4608.66367597267, "cash": 3916.07295284483, "whole": 4116.22063248708, "retail": 5166.99595060885, "egp": 320353.748937748}, "VW006-01": {"fob": 414.7, "sup": 539.11, "frt": 25.0, "duty": 0.0, "hdl": 1.99056, "cogs": 566.10056, "inst": 113.636363636364, "run": 68.403426720441, "tl": 748.140350356805, "vat": 18.57856, "cash_ex": 878.939962910325, "whole_ex": 922.886961055842, "retail_ex": 1153.6087013198, "cash": 983.412997717771, "whole": 1033.51257560366, "retail": 1296.53535950457, "egp": 80385.1922892836}, "VW006-02": {"fob": 586.3, "sup": 762.19, "frt": 25.0, "duty": 0.0, "hdl": 2.81424, "cogs": 790.00424, "inst": 113.636363636364, "run": 95.4583000936754, "tl": 999.098903730039, "vat": 26.26624, "cash_ex": 1175.22997928954, "whole_ex": 1233.99147825402, "retail_ex": 1542.48934781753, "cash": 1313.49593639008, "whole": 1380.48404520959, "retail": 1732.17161651198, "egp": 107394.640223743}, "VW006-03": {"fob": 723.8, "sup": 940.94, "frt": 25.0, "duty": 0.0, "hdl": 3.47424, "cogs": 969.41424, "inst": 113.636363636364, "run": 117.136884527357, "tl": 1200.18748816372, "vat": 32.42624, "cash_ex": 1412.64185138828, "whole_ex": 1483.27394395769, "retail_ex": 1854.09242994712, "cash": 1577.98547058264, "whole": 1658.50605611177, "retail": 2081.23913013971, "egp": 129036.826068662}, "VW023-01": {"fob": 602.8, "sup": 783.64, "frt": 25.0, "duty": 0.0, "hdl": 2.89344, "cogs": 811.53344, "inst": 113.636363636364, "run": 98.0597302257172, "tl": 1023.22953386208, "vat": 27.00544, "cash_ex": 1203.71940394139, "whole_ex": 1263.90537413846, "retail_ex": 1579.88171767308, "cash": 1345.23468049319, "whole": 1413.84668651785, "retail": 1774.05971814731, "egp": 109991.702525133}, "VW023-02": {"fob": 609.4, "sup": 792.22, "frt": 25.0, "duty": 0.0, "hdl": 2.92512, "cogs": 820.14512, "inst": 113.636363636364, "run": 99.1003022785339, "tl": 1032.8817859149, "vat": 27.30112, "cash_ex": 1215.11517380213, "whole_ex": 1275.87093249224, "retail_ex": 1594.8386656153, "cash": 1357.93017813443, "whole": 1427.19174304115, "retail": 1790.81495880144, "egp": 111030.527445689}, "VW023-03": {"fob": 916.3, "sup": 1191.19, "frt": 25.0, "duty": 0.0, "hdl": 4.39824, "cogs": 1220.58824, "inst": 113.636363636364, "run": 147.486902734511, "tl": 1481.71150637087, "vat": 41.05024, "cash_ex": 1745.01847232651, "whole_ex": 1832.26939594283, "retail_ex": 2290.33674492854, "cash": 1948.27081845222, "whole": 2047.73687137483, "retail": 2569.93364921853, "egp": 159335.886251549}, "VW007": {"fob": 176.0, "sup": 228.8, "frt": 25.0, "duty": 0.0, "hdl": 0.8448, "cogs": 254.6448, "inst": 0.0, "run": 30.7694041435701, "tl": 285.41420414357, "vat": 7.8848, "cash_ex": 336.111134765106, "whole_ex": 352.916691503361, "retail_ex": 441.145864379201, "cash": 375.28189363222, "whole": 394.440228313831, "retail": 495.021485392289, "egp": 30691.3320943219}, "VW008": {"fob": 379.0, "sup": 492.7, "frt": 25.0, "duty": 0.0, "hdl": 1.8192, "cogs": 519.5192, "inst": 0.0, "run": 62.7748778892961, "tl": 582.294077889296, "vat": 16.9792, "cash_ex": 686.617389572691, "whole_ex": 720.948259051325, "retail_ex": 901.185323814157, "cash": 765.764624112867, "whole": 804.901815318511, "retail": 1010.37206914814, "egp": 62643.0682871846}, "VW009": {"fob": 1400.0, "sup": 1820.0, "frt": 25.0, "duty": 22.4, "hdl": 6.72, "cogs": 1874.12, "inst": 0.0, "run": 226.454872408734, "tl": 2100.57487240873, "vat": 62.72, "cash_ex": 2478.38110327004, "whole_ex": 2602.30015843355, "retail_ex": 3252.87519804193, "cash": 2762.63445772785, "whole": 2903.90218061424, "retail": 3645.5577257678, "egp": 226024.578997604}, "VW011": {"fob": 160.0, "sup": 208.0, "frt": 25.0, "duty": 2.56, "hdl": 0.768, "cogs": 236.328, "inst": 0.0, "run": 28.5561367930609, "tl": 264.884136793061, "vat": 7.168, "cash_ex": 311.78475731202, "whole_ex": 327.373995177621, "retail_ex": 409.217493972026, "cash": 348.266623335703, "whole": 366.038354502488, "retail": 459.33994312811, "egp": 28479.0764739428}, "VW012": {"fob": 27300.0, "sup": 35490.0, "frt": 25.0, "duty": 436.8, "hdl": 131.04, "cogs": 36082.84, "inst": 0.0, "run": 4359.98491470384, "tl": 40442.8249147038, "vat": 1223.04, "cash_ex": 47732.2886519094, "whole_ex": 50118.9030845049, "retail_ex": 62648.6288556311, "cash": 53191.7690631767, "whole": 55912.5095163356, "retail": 70196.3968954195, "egp": 4352176.60751601}, "VW013": {"fob": 31350.0, "sup": 40755.0, "frt": 25.0, "duty": 501.6, "hdl": 150.48, "cogs": 41432.08, "inst": 0.0, "run": 5006.34772054536, "tl": 46438.4277205454, "vat": 1404.48, "cash_ex": 54808.6718786272, "whole_ex": 57549.1054725585, "retail_ex": 71936.3818406981, "cash": 61077.405941635, "whole": 64201.5002387167, "retail": 80602.9952983959, "egp": 4997385.70850055}, "VW014": {"fob": 3995.0, "sup": 5193.5, "frt": 25.0, "duty": 0.0, "hdl": 19.176, "cogs": 5237.676, "inst": 0.0, "run": 632.882232887056, "tl": 5870.55823288706, "vat": 178.976, "cash_ex": 6930.11796782011, "whole_ex": 7276.62386621112, "retail_ex": 9095.7798327639, "cash": 7721.35848331493, "whole": 8116.37520748068, "retail": 10190.2130093508, "egp": 631793.206579752}, "VW015": {"fob": 8800.0, "sup": 11440.0, "frt": 25.0, "duty": 0.0, "hdl": 42.24, "cogs": 11507.24, "inst": 0.0, "run": 1390.45021982407, "tl": 12897.6902198241, "vat": 394.24, "cash_ex": 15226.5837527977, "whole_ex": 15987.9129404376, "retail_ex": 19984.891175547, "cash": 16964.0654781893, "whole": 17831.9807520988, "retail": 22388.5359401235, "egp": 1388089.22828766}, "VW016": {"fob": 2426.25, "sup": 3154.125, "frt": 25.0, "duty": 38.82, "hdl": 11.646, "cogs": 3229.591, "inst": 0.0, "run": 390.240015493883, "tl": 3619.83101549388, "vat": 108.696, "cash_ex": 4271.50166781797, "whole_ex": 4485.07675120886, "retail_ex": 5606.34593901108, "cash": 4760.81590131248, "whole": 5004.29149637811, "retail": 6282.53837047263, "egp": 389517.378969303}, "VW017": {"fob": 103.75, "sup": 134.875, "frt": 25.0, "duty": 1.66, "hdl": 0.498, "cogs": 162.033, "inst": 0.0, "run": 19.5788756008177, "tl": 181.611875600818, "vat": 4.648, "cash_ex": 213.50165694094, "whole_ex": 224.176739787987, "retail_ex": 280.220924734984, "cash": 238.743888912672, "whole": 250.913483358306, "retail": 314.803854197882, "egp": 19517.8389602687}, "VW018": {"fob": 562.5, "sup": 731.25, "frt": 25.0, "duty": 9.0, "hdl": 2.7, "cogs": 767.95, "inst": 0.0, "run": 92.7934279908903, "tl": 860.74342799089, "vat": 25.2, "cash_ex": 1015.05494218952, "whole_ex": 1065.807689299, "retail_ex": 1332.25961162375, "cash": 1131.96263409606, "whole": 1189.82076580086, "retail": 1493.57595725108, "egp": 92601.7093495667}, "VW019": {"fob": 2738.75, "sup": 3560.375, "frt": 25.0, "duty": 43.82, "hdl": 13.146, "cogs": 3642.341, "inst": 0.0, "run": 440.113688784123, "tl": 4082.45468878412, "vat": 122.696, "cash_ex": 4817.51889210174, "whole_ex": 5058.39483670683, "retail_ex": 6322.99354588354, "cash": 5369.27553699599, "whole": 5643.87411384578, "retail": 7085.51664230723, "egp": 439302.031823048}, "VW020": {"fob": 2555.0, "sup": 3321.5, "frt": 25.0, "duty": 40.88, "hdl": 12.264, "cogs": 3399.644, "inst": 0.0, "run": 410.787968889462, "tl": 3810.43196888946, "vat": 114.464, "cash_ex": 4496.46076422288, "whole_ex": 4721.28380243403, "retail_ex": 5901.60475304253, "cash": 5011.50127121408, "whole": 5267.79953477479, "retail": 6613.36541846849, "egp": 410028.655945046}, "VW021": {"fob": 172.5, "sup": 224.25, "frt": 25.0, "duty": 2.76, "hdl": 0.828, "cogs": 252.838, "inst": 0.0, "run": 30.5510837246705, "tl": 283.389083724671, "vat": 7.728, "cash_ex": 333.625446283371, "whole_ex": 350.30671859754, "retail_ex": 437.883398246925, "cash": 372.605008763043, "whole": 391.621659201195, "retail": 491.459074001494, "egp": 30470.4625880926}, "VW022": {"fob": 180.0, "sup": 234.0, "frt": 25.0, "duty": 2.88, "hdl": 0.864, "cogs": 262.744, "inst": 0.0, "run": 31.7480518836363, "tl": 294.492051883636, "vat": 8.064, "cash_ex": 346.729859666182, "whole_ex": 364.066352649491, "retail_ex": 455.082940811863, "cash": 387.208040019447, "whole": 406.971642020419, "retail": 510.730552525524, "egp": 31665.2942565825}}
+PRICE_SHEET_FIRST = {"VW002": {"q": 70.0, "fob": 700.0, "sup": 910.0, "frt": 25.0, "duty": 22.4, "hdl": 0.0, "cogs": 957.4, "inst": 113.636363636364, "run": 57.8425860788322, "tl": 1128.8789497152, "vat": 31.36, "cash_ex": 1329.57079217248, "whole_ex": 1396.0493317811, "retail_ex": 1745.06166472637, "cash": 1515.710703076627, "whole": 1591.49623823045, "retail": 1989.37029778807}, "VW003": {"q": 24.0, "fob": 1230.0, "sup": 1599.0, "frt": 25.0, "duty": 39.36, "hdl": 0.0, "cogs": 1663.36, "inst": 113.636363636364, "run": 100.494092312603, "tl": 1877.49045594897, "vat": 55.104, "cash_ex": 2214.21802434131, "whole_ex": 2324.92892555838, "retail_ex": 2906.16115694797, "cash": 2524.208547749093, "whole": 2650.41897513655, "retail": 3313.02371892069}, "VW004": {"q": 32.0, "fob": 1510.0, "sup": 1963.0, "frt": 25.0, "duty": 48.32, "hdl": 0.0, "cogs": 2036.32, "inst": 113.636363636364, "run": 123.026963530444, "tl": 2272.98332716681, "vat": 67.648, "cash_ex": 2681.57882624183, "whole_ex": 2815.65776755392, "retail_ex": 3519.5722094424, "cash": 3056.999861915686, "whole": 3209.84985501147, "retail": 4012.31231876434}, "VW005-01": {"q": 24.0, "fob": 1895.0, "sup": 2463.5, "frt": 25.0, "duty": 60.64, "hdl": 0.0, "cogs": 2549.14, "inst": 113.636363636364, "run": 154.009661454976, "tl": 2816.78602509134, "vat": 84.896, "cash_ex": 3324.19992885504, "whole_ex": 3490.40992529779, "retail_ex": 4363.01240662224, "cash": 3789.587918894745, "whole": 3979.06731483948, "retail": 4973.83414354935}, "VW006-01": {"q": 102.0, "fob": 410.0, "sup": 533.0, "frt": 25.0, "duty": 13.12, "hdl": 0.0, "cogs": 571.12, "inst": 113.636363636364, "run": 34.5049694603537, "tl": 719.261333096717, "vat": 18.368, "cash_ex": 845.518533061225, "whole_ex": 887.794459714286, "retail_ex": 1109.74307464286, "cash": 963.8911276897963, "whole": 1012.08568407429, "retail": 1265.10710509286}, "VW007": {"q": 40.0, "fob": 166.0, "sup": 215.8, "frt": 25.0, "duty": 5.312, "hdl": 0.0, "cogs": 246.112, "inst": 0.0, "run": 14.8691816848063, "tl": 260.981181684806, "vat": 7.4368, "cash_ex": 307.565158937527, "whole_ex": 322.943416884404, "retail_ex": 403.679271105505, "cash": 350.62428118878074, "whole": 368.15549524822, "retail": 460.194369060275}, "VW008": {"q": 80.0, "fob": 373.0, "sup": 484.9, "frt": 25.0, "duty": 11.936, "hdl": 0.0, "cogs": 521.836, "inst": 0.0, "run": 31.5274114779961, "tl": 553.363411477996, "vat": 16.7104, "cash_ex": 653.078323199696, "whole_ex": 685.73223935968, "retail_ex": 857.1652991996, "cash": 744.5092884476534, "whole": 781.734752870035, "retail": 977.168441087545}}
+CONTAINER_QTY = {"VW002": 70, "VW003": 24, "VW004": 32, "VW005-01": 24, "VW006-01": 102, "VW007": 40, "VW008": 80}
+def _net_price(row, i):
+    """Sales before VAT = the sheet's customer price including VAT / 1.14 (founder's sheet, 28 Dec 2026)."""
+    return (row["cash"], row["whole"], row["retail"])[i] / (1 + VAT_RATE)
+def _container(sheet, qty):
+    t = lambda f: sum(q * sheet[c][f] for c, q in qty.items())
+    full = tuple(sum(q * _net_price(sheet[c], i) for c, q in qty.items()) for i in range(3))
+    return dict(supply=t("sup"), freight=t("frt"), duty=t("duty"), handling=t("hdl") if "hdl" in next(iter(sheet.values())) else 0.0,
+                install=t("inst"), fob_china=t("fob"), full=full)
+_C27 = _container(PRICE_SHEET_2027, CONTAINER_QTY)
+SUPPLY_PRICE_PO = _C27["supply"]; FREIGHT_PO = _C27["freight"]; CUSTOMS_PO = SUPPLY_PRICE_PO + FREIGHT_PO
+DUTY_PO = _C27["duty"]; HANDLING_PO = _C27["handling"]; IMPORTER_PO = 0.0
+IMPORT_PO = DUTY_PO + HANDLING_PO; LANDED_PO = CUSTOMS_PO + IMPORT_PO
+IMPORT_VAT_PO = VAT_RATE * (0.32 * _C27["fob_china"] + DUTY_PO)      # on the declared customs value (32% of FOB)
+_FULL = _C27["full"]
+PRICES_2027_USD = {c: (r["cash"], r["whole"], r["retail"]) for c, r in PRICE_SHEET_2027.items() if r["fob"] > 0}   # incl. VAT
+LANDED_5KWH_USD = PRICE_SHEET_2027["VW002"]["cogs"] + PRICE_SHEET_2027["VW002"]["inst"]   # VE51100L landed + installation
+INSTALL_PO = _C27["install"]
+DELIVERY_PO = V17["delivery"] * 65 / FX                               # EGP 1,500 per delivered unit (v17)
 ORD = {"units": V17["units"], "units_cash": MIX[0] * V17["units"], "units_wholesale": MIX[1] * V17["units"],
        "units_retail": MIX[2] * V17["units"], "rev_cash": MIX[0] * _FULL[0], "rev_wholesale": MIX[1] * _FULL[1],
        "rev_retail": MIX[2] * _FULL[2], "landed_cogs": LANDED_PO,
-       "landed_value": LANDED_PO, "installation": V17["installation"], "delivery": V17["delivery"],
+       "landed_value": LANDED_PO, "installation": INSTALL_PO, "delivery": DELIVERY_PO,
        "aftersales": 0.0, "egypt_opex_2mo": V17["opex_2mo"], "uae_markup": 0.0}
 ORD["net_revenue"] = ORD["rev_cash"] + ORD["rev_wholesale"] + ORD["rev_retail"]
 ORD["ojo_fee"] = SALES_COMMISSION * (ORD["rev_wholesale"] + ORD["rev_retail"])   # sales commission (B2B + B2C)
@@ -121,6 +146,14 @@ ORD["gross_contrib"] = (ORD["net_revenue"] - ORD["landed_cogs"] - ORD["installat
 ORD["egypt_np_pretax"] = ORD["gross_contrib"] - ORD["egypt_opex_2mo"]
 ORD["group_pretax"] = ORD["egypt_np_pretax"]
 PC = dict(ORD)                                        # per container
+_CF = _container(PRICE_SHEET_FIRST, {c: int(PRICE_SHEET_FIRST[c]["q"]) for c in PRICE_SHEET_FIRST})
+PC1 = dict(PC)                                        # the January 2027 container, at the 1st Shipment prices
+PC1["rev_cash"], PC1["rev_wholesale"], PC1["rev_retail"] = (MIX[i] * _CF["full"][i] for i in range(3))
+PC1["net_revenue"] = PC1["rev_cash"] + PC1["rev_wholesale"] + PC1["rev_retail"]
+PC1["landed_cogs"] = 325806 + 9300 + 50000 + 5000     # what the founders paid: FOB, freight, customs incl. VAT, handling
+PC1["installation"] = _CF["install"]
+PC1["ojo_fee"] = SALES_COMMISSION * (PC1["rev_wholesale"] + PC1["rev_retail"])
+PC1["gross_contrib"] = PC1["net_revenue"] - PC1["landed_cogs"] - PC1["installation"] - PC1["delivery"] - PC1["ojo_fee"]
 CIF_PC        = SUPPLY_PRICE_PO + FREIGHT_PO          # paid to the supplier and the shipping line
 IMPORT_PC     = IMPORT_PO
 IMPORT_VAT_PC = IMPORT_VAT_PO
@@ -138,11 +171,10 @@ PRE_OP = [  # from Investor Model V4 'Pre-Op Investment' (already spent)
     ("Additional setup & equipment", "Jun 2026", "EGP 50,000", 1000, "Equipment"),
     ("Legal & licensing — Egypt company registration", "Jul 2025", "EGP 87,000", 1740, "Legal — Egypt"),
     ("Legal & licensing — import permits Egypt", "Jun 2026", "EGP 80,000", 1600, "Legal — Egypt"),
-    ("Showroom rent — pre-operations (2 months)", "Jun–Jul 2026", "EGP 20,000", 400, "Rent"),
+    ("Showroom rent — pre-operations", "Jun–Dec 2026", "EGP 70,000", 1320, "Rent"),
     ("Sales representative — 2 months pre-launch", "Jun–Jul 2026", "2 × USD 500", 1000, "Salaries"),
-    ("Pre-launch trading stock (bought & sold in showroom)", "Jun–Jul 2026", "EGP 31,948.50", 603, "Inventory"),
     ("Company branding, logo & stationery", "2025", "USD 300", 300, "Marketing"),
-    ("Corporate website — norcotrading.com", "2025", "USD 300", 300, "Marketing"),
+    ("Corporate website — norcotrading.com", "2025–2026", "USD 1,800", 1800, "Marketing"),
 ]
 PRE_OP_TOTAL = sum(r[3] for r in PRE_OP)                       # 14,517
 FIRST_ORDER_CIF = 259920                                       # CIF Egypt (PO NORCO-IC-2026-001)
@@ -150,15 +182,14 @@ FIRST_ORDER_FREIGHT = 9300                                     # one container, 
 FIRST_ORDER_UAE_PRICE = round((FIRST_ORDER_CIF - FIRST_ORDER_FREIGHT) * (1 + SUPPLY_MARGIN))  # supply price: China cost x 1.30
 FIRST_ORDER_USD = FIRST_ORDER_UAE_PRICE
 FIRST_ORDER_CUSTOMS = 50000                                    # customs incl. VAT, first shipment (founder 20/12/2026: 70,000; AR1 review: 50,000)
-FIRST_ORDER_HANDLING = 10000                                   # clearance & handling, first shipment (founder 20/12/2026)
+FIRST_ORDER_HANDLING = 5000                                    # clearance & handling, first shipment (founder 20/12/2026)
 OTHER_ONE_TIME_PAID = 20000                                    # other one-time costs already paid (founder 20/12/2026)
 CRM_COST = 40000                                               # CRM developed by NOR CO UAE, owned by NORCO (founder 19 Dec 2026)
 SOCIAL_SETUP = 10000                                           # social media set-up, NORCO and Haier Energy (founder 19 Dec 2026)
 AFTERSALES_SYSTEM = 5000                                       # after-sales system set-up (founder 19 Dec 2026)
 SINCE_AUG = [  # founder 17/12/2026: spent Aug-Dec 2026, after the pre-operation table
-    ("Showroom rent, Aug–Dec 2026", "EGP 50,000", round(50000 / FX)),
     ("Manager salary, Aug–Dec 2026", "5 × USD 4,000", 20000),
-    ("Licence registrations", "EGP 20,000", round(20000 / FX)),
+    ("Licence registrations — change of address", "EGP 20,000", 308),
 ]
 FOUNDERS_CAPITAL = [
     ("Pre-operation costs (showroom, licences, branding — table above)", PRE_OP_TOTAL),
@@ -196,7 +227,7 @@ CREDIT_FROM = 0                      # founder 19 Dec 2026: NOR CO UAE supplies 
 
 # Founder 18 Dec 2026 (second update): containers sold per two months, by quarter of each plan year.
 # Year 1: 1; Year 2: 1, and 2 in the last quarter; Year 3: 2; Year 4: 2, and 3 in the last quarter; Year 5: 3.
-SALES_PER_2M_BY_QUARTER = [[1, 1, 1, 1], [1, 1, 1, 2], [2, 2, 2, 2], [2, 2, 2, 3], [3, 3, 3, 3]]
+SALES_PER_2M_BY_QUARTER = [[1, 1, 1, 1], [1, 1, 2, 2], [2, 2, 3, 3], [3, 3, 3, 3], [3, 3, 4, 4]]   # founder 28 Dec 2026: more from mid-2028
 
 # Founder 19 Dec 2026: a container arrives every two months — the first (already paid, on the way) in mid-January
 # 2027, then March, May, July, September, November and so on. Each arrival is sold over its two months.
@@ -257,7 +288,6 @@ SEP = 8                                                       # month index of S
 # role, start month index, monthly salary, currency, headcount Y1..Y5, service team?
 STAFF = [  # founder 25 Dec 2026: eight people (role, start, salary, currency, headcount, service, social insurance)
     ("Chief Executive Officer (CEO)", 0, 5000, "USD", [1, 1, 1, 1, 1], False, False),
-    ("Financial Officer", 0, 4000, "USD", [1, 1, 1, 1, 1], False, False),
     ("Operations Manager", 0, 2500, "USD", [1, 1, 1, 1, 1], False, False),
     ("Sales executive — B2B (plus 2.5% of the sales he brings)", 0, 15000, "EGP", [1, 1, 1, 1, 1], False, True),
     ("Sales executive — B2C (plus 2.5% of the sales he brings)", 0, 15000, "EGP", [1, 1, 1, 1, 1], False, True),
@@ -335,6 +365,7 @@ SETUP_TOTAL = sum(s[1] for s in SETUP)
 def _svc(name): return any(w in name.lower() for w in ("van", "tools", "spare"))
 CAPEX_LATER = [0, 10000, 20000, 25000, 10000]
 DEPR_YEARS = 5
+ONE_TIME_YEARS = 3                                   # founder 28 Dec 2026: one-time costs spread over 36 months
 
 MARKETING_Y1 = [   # Year-1 marketing budget (USD) — channel plan: retail chains & electrical showrooms
     ("Display & demo units in partner branches (Raya Mega Stores, B.TECH flagships)", 20000),
@@ -399,7 +430,7 @@ def simulate(exports=False, service=False, funding=None, dividends=True, sales=N
 
     def pay_cif(t, amount):
         if t // 12 >= credit_from:
-            f["pay_supplier"][t - 2] -= CREDIT_DOWN * amount
+            f["pay_supplier"][t - 3] -= CREDIT_DOWN * amount
             f["pay_supplier"][t] -= (1 - CREDIT_DOWN) * amount
         else:
             f["pay_supplier"][t] -= amount
@@ -416,8 +447,9 @@ def simulate(exports=False, service=False, funding=None, dividends=True, sales=N
     for s in range(months):
         q = sales[s]; sold[s] = q
         sold_cash_units[s] = q * PC["units_cash"]; sold_ret_units[s] = q * PC["units_retail"]
-        f["col_egypt"][s] += q * (PC["rev_cash"] + PC["rev_retail"]) * price_factor
-        f["col_egypt"][s + wh_lag] += q * PC["rev_wholesale"] * price_factor
+        pc = PC1 if s < 2 else PC                                       # Jan–Feb 2027: the first shipment
+        f["col_egypt"][s] += q * (pc["rev_cash"] + pc["rev_retail"]) * price_factor
+        f["col_egypt"][s + wh_lag] += q * pc["rev_wholesale"] * price_factor
         f["pay_variable"][s] -= q * (VAR_COST_PC - PC["ojo_fee"])
         f["pay_variable"][s + wh_lag] -= q * PC["ojo_fee"] * price_factor     # sales commission paid when the sale is collected
     # ---- Exports (upside case only)
@@ -442,8 +474,7 @@ def simulate(exports=False, service=False, funding=None, dividends=True, sales=N
         if _svc(name) and not service: continue
         f["capex"][mm] -= amt
         if "spare" in name.lower() or "deposit" in name.lower(): spare += amt
-        elif "lawyer" in name.lower() or "registration" in name.lower(): expensed += amt
-        else: capex_y[0] += amt
+        else: capex_y[0] += amt          # founder 28 Dec 2026: every one-time cost spread over 36 months
     for y in range(1, 5):
         amt = CAPEX_LATER[y] if service else CAPEX_LATER[y] * 0.4
         f["capex"][y * 12 + 2] -= amt; capex_y[y] += amt
@@ -453,12 +484,14 @@ def simulate(exports=False, service=False, funding=None, dividends=True, sales=N
     cont_sold = [yr(sold, y) for y in range(5)]
     P = {"cont_sold": cont_sold, "cont_ordered": [yr(orders, y) for y in range(5)], "orders": orders[:months],
          "units": [round(c * UNITS_PER_CONTAINER) for c in cont_sold]}
+    f1 = sum(sold[:2])                                                  # first-shipment containers sold (Jan–Feb 2027)
+    adj = lambda key: [(f1 * (PC1[key] - PC[key]) if y == 0 else 0.0) for y in range(5)]
     for key in ("rev_cash", "rev_wholesale", "rev_retail", "net_revenue"):
-        P[key] = [c * PC[key] * price_factor for c in cont_sold]
-    P["landed_cogs"] = [c * PC["landed_cogs"] for c in cont_sold]
-    P["install_delivery"] = [c * (PC["installation"] + PC["delivery"]) for c in cont_sold]
+        P[key] = [(c * PC[key] + adj(key)[y]) * price_factor for y, c in enumerate(cont_sold)]
+    P["landed_cogs"] = [c * PC["landed_cogs"] + adj("landed_cogs")[y] for y, c in enumerate(cont_sold)]
+    P["install_delivery"] = [c * (PC["installation"] + PC["delivery"]) + adj("installation")[y] for y, c in enumerate(cont_sold)]
     P["aftersales_prov"] = [0.0] * 5
-    P["ojo_fee"] = [c * PC["ojo_fee"] * price_factor for c in cont_sold]
+    P["ojo_fee"] = [(c * PC["ojo_fee"] + adj("ojo_fee")[y]) * price_factor for y, c in enumerate(cont_sold)]
     P["gross_contrib"] = [P["net_revenue"][y] - P["landed_cogs"][y] - P["install_delivery"][y]
                           - P["ojo_fee"][y] for y in range(5)]
     cum_cash = [sum(sold_cash_units[:y * 12]) for y in range(5)]
@@ -476,7 +509,7 @@ def simulate(exports=False, service=False, funding=None, dividends=True, sales=N
             f["service_rev"][y * 12 + m] += P["service_rev"][y] / 12
             f["opex_service"][y * 12 + m] -= P["service_cost"][y] / 12
     P["one_off"] = [expensed, 0, 0, 0, 0]
-    P["depreciation"] = [sum(capex_y[:y + 1]) / DEPR_YEARS for y in range(5)]
+    P["depreciation"] = [sum(capex_y[k] for k in range(max(0, y - ONE_TIME_YEARS + 1), y + 1)) / ONE_TIME_YEARS for y in range(5)]
     P["capex"] = [capex_y[0] + spare + expensed] + capex_y[1:]
     P["egypt_staff"] = EGYPT_STAFF[:]; P["egypt_premises"] = EGYPT_PREMISES[:]
     P["egypt_opex"] = EGYPT_CORE_OPEX[:]; P["marketing"] = MARKETING[:]
@@ -676,12 +709,12 @@ MARKET_PRICES = [   # (class, product, capacity, EGP, seller, date)
 ]
 INSTALL_DELIVERY_EGP = 14000
 PRICE_COMPARE = [   # (NORCO model, class, NORCO cash-client EGP incl. 14% VAT, includes install?, market low, market high)
-    ("VE51100L 5.12 kWh", "5 kWh battery", round(PRICES_2027_USD["VW002"][0] * FX * 1.14), True, 45000, 50650),
-    ("VE51200L 10.24 kWh", "10 kWh battery", round(PRICES_2027_USD["VW003"][0] * FX * 1.14), True, 95260, 102355),
-    ("VE51314L 16.07 kWh", "15–16 kWh battery", round(PRICES_2027_USD["VW004"][0] * FX * 1.14), True, 129500, 137000),
-    ("HEH-S6KB3-LV 6 kW", "Hybrid inverter 6–8 kW", round(PRICES_2027_USD["VW006-01"][0] * FX * 1.14), True, 57778, 78345),
-    ("VEH-T20KA3-LV 20 kW", "Hybrid inverter 20 kW", round(PRICES_2027_USD["VW005-01"][0] * FX * 1.14), True, 140556, 148000),
-    ("S6-EH3P50K-H 50 kW (not in current order)", "Hybrid inverter 50 kW", round(PRICES_2027_USD["VW014"][0] * FX * 1.14), False, 327967, 327967),
+    ("VE51100L 5.12 kWh", "5 kWh battery", round(PRICES_2027_USD["VW002"][0] * FX), True, 45000, 50650),
+    ("VE51200L 10.24 kWh", "10 kWh battery", round(PRICES_2027_USD["VW003"][0] * FX), True, 95260, 102355),
+    ("VE51314L 16.07 kWh", "15–16 kWh battery", round(PRICES_2027_USD["VW004"][0] * FX), True, 129500, 137000),
+    ("HEH-S6KB3-LV 6 kW", "Hybrid inverter 6–8 kW", round(PRICES_2027_USD["VW006-01"][0] * FX), True, 57778, 78345),
+    ("VEH-T20KA3-LV 20 kW", "Hybrid inverter 20 kW", round(PRICES_2027_USD["VW005-01"][0] * FX), True, 140556, 148000),
+    ("S6-EH3P50K-H 50 kW (not in current order)", "Hybrid inverter 50 kW", round(PRICES_2027_USD["VW014"][0] * FX), False, 327967, 327967),
 ]
 def compare_ratio(row):
     norco = row[2] - (INSTALL_DELIVERY_EGP if row[3] else 0)
@@ -691,8 +724,9 @@ def compare_ratio(row):
 _ratios = [compare_ratio(r)[1] for r in PRICE_COMPARE if "6 kW" not in r[0]]
 MARKET_RANGE = f"{min(_ratios):.1f}–{max(_ratios):.1f}×"
 
-# ============================================================ PRICE LIST (founder, 25 Dec 2026; EGP at 65, before VAT)
-PRICE_LIST = [  # founder's "New Price2027" sheet (25 Dec 2026), EGP at 65 before VAT: (code, product, spec, cash, wholesale, retail, in current order)
+# ============================================================ PRICE LIST (founder, 28 Dec 2026; EGP at 62, including VAT)
+PRICE_LIST = [  # founder's price sheet "Year 2027" (28 Dec 2026), EGP at 62 including 14% VAT: (code, product, spec, cash, wholesale, retail, in current order)
+    ("VW001", "VT48100E-W", "5.12 kWh", round(PRICES_2027_USD["VW001"][0] * FX), round(PRICES_2027_USD["VW001"][1] * FX), round(PRICES_2027_USD["VW001"][2] * FX), False),
     ("VW002", "VE51100L", "5.12 kWh", round(PRICES_2027_USD["VW002"][0] * FX), round(PRICES_2027_USD["VW002"][1] * FX), round(PRICES_2027_USD["VW002"][2] * FX), True),
     ("VW003", "VE51200L", "10.24 kWh", round(PRICES_2027_USD["VW003"][0] * FX), round(PRICES_2027_USD["VW003"][1] * FX), round(PRICES_2027_USD["VW003"][2] * FX), True),
     ("VW004", "VE51314L", "16.07 kWh", round(PRICES_2027_USD["VW004"][0] * FX), round(PRICES_2027_USD["VW004"][1] * FX), round(PRICES_2027_USD["VW004"][2] * FX), True),
@@ -785,7 +819,7 @@ INV_Y1_TOPUP = INV_PAYOUTS[0] - SHARE_REC * PA["dividends_paid"][0]      # taken
 assert INV_PAYOUTS[0] >= INV_Y1_MIN_RETURN * BUDGET_A - 1, "investor below 20% in Year 1"
 INV_CUM_PROFIT_SHARE = [sum(INV_PAYOUTS[:y + 1]) for y in range(5)]
 INV_PAYBACK_YEAR = next(y for y in range(5) if INV_CUM_PROFIT_SHARE[y] >= BUDGET_A)
-assert INV_PAYBACK_YEAR <= 3, "investor not repaid from profit share by Year 4"
+assert INV_PAYBACK_YEAR <= 2, "investor not repaid from profit share by the end of 2029"
 
 # ============================================================ OPTION B (founder 21 Dec 2026): fixed 20% a year instead of shares
 OPT_B_RATE = 0.20

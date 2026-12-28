@@ -205,7 +205,7 @@ EN_TEXT = dict(
               "wholesale buyers and NORCO's own showroom. It does not include industrial customers or telecom sites, which are an additional "
               "line of sales for NORCO with larger systems. The sales and profit below are therefore the minimum the company expects."),
     r_cont="Containers sold", r_rev="Net revenue (USD)", r_np="Net profit after tax (USD)",
-    closing="All figures in US dollars at EGP 65 per dollar, from the NORCO Egypt business plan (December 2026). Final terms are subject to a signed agreement.",
+    closing="All figures in US dollars at EGP 62 per dollar, from the NORCO Egypt business plan (December 2026). Final terms are subject to a signed agreement.",
 )
 AR_TEXT = dict(
     title=f"{K(B)} دولار: طريقتان للاستثمار",
@@ -262,7 +262,7 @@ AR_TEXT = dict(
               "ولا تشمل العملاء الصناعيين ولا مواقع الاتصالات، وهي خط مبيعات إضافي لنوركو بأنظمة أكبر. لذلك فإن المبيعات والأرباح أدناه "
               "هي الحد الأدنى الذي تتوقعه الشركة."),
     r_cont="الحاويات المباعة", r_rev="صافي الإيرادات (دولار)", r_np="صافي الربح بعد الضرائب (دولار)",
-    closing="جميع الأرقام بالدولار الأمريكي بسعر 65 جنيهاً للدولار، من خطة عمل نوركو مصر (ديسمبر 2026). والشروط النهائية رهن اتفاق موقّع.",
+    closing="جميع الأرقام بالدولار الأمريكي بسعر 62 جنيهاً للدولار، من خطة عمل نوركو مصر (ديسمبر 2026). والشروط النهائية رهن اتفاق موقّع.",
 )
 
 if __name__ == "__main__":

@@ -185,7 +185,7 @@ p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format
 run(p, "The investment", 15, True, WHITE)
 for line in (f"USD {K(M.BUDGET_A)} (December 2026 – February 2027) for {P0(M.SHARE_REC)} of NORCO Egypt (new shares)",
              f"Founders have already invested USD {K(M.FOUNDERS_INVESTED)}",
-             f"Investor repaid in full from the 30% profit share by {2027 + M.INV_PAYBACK_YEAR} (Year 4), then in profit"):
+             f"Investor repaid in full from the 30% profit share by the end of {2027 + M.INV_PAYBACK_YEAR} (Year 3), then in profit"):
     pp = c.add_paragraph(); pp.alignment = WD_ALIGN_PARAGRAPH.CENTER; pp.paragraph_format.space_after = Pt(0)
     run(pp, line, 10.5, False, RGBColor(0xFF, 0xF4, 0xDF))
 para(space_after=18)
@@ -215,7 +215,7 @@ for t_, d in [
                     f"solar capacity is set to nearly triple to 10 GW by 2031. NORCO targets {P(M.MARKET[0]['share_sam'])} of home and "
                     f"business storage in 2027 and {P(M.MARKET[4]['share_sam'])} by 2031."),
     ("How NORCO sells. ", "70% of units through Raya (62 branches, cash on delivery); 20% wholesale to dealers, electrical showrooms and "
-                         "B2B clients on 60-day credit; 10% retail at NORCO's 6th October showroom. Eight staff, with the accountant in-house; installation by a contractor per job."),
+                         "B2B clients on 60-day credit; 10% retail at NORCO's 6th October showroom. Seven staff, with the accountant in-house; installation by a contractor per job."),
     ("What is already done. ", f"USD {K(M.FOUNDERS_INVESTED)} invested by the founders: the first container of stock is paid and "
                                "on its way (arriving mid-January 2027), the showroom is trading, the CRM and social media are set up and the company is licensed."),
     ("The numbers. ", f"Sales of USD {PA['group_revenue'][0]/1e6:.1f} million in 2027 rising to USD {PA['group_revenue'][4]/1e6:.1f} million "
@@ -225,9 +225,9 @@ for t_, d in [
                  f"cash above USD {K(M.CASH_A_LOW)} in every month."),
     ("20% in Year 1. ", f"The investor receives at least USD {K(M.INV_PAYOUTS[0])} in December 2027, {P0(M.INV_PAYOUTS[0] / M.BUDGET_A)} of the investment, "
                        "from the first year's profit."),
-    ("Investor repaid by Year 4. ", f"The investor's {P0(M.SHARE_REC)} share of profit after tax, paid out each December, adds up to "
-                  f"USD {K(M.INV_CUM_PROFIT_SHARE[3])} by the end of 2030: the full USD {K(M.BUDGET_A)} is returned in Year 4 and the investor "
-                  f"is USD {K(M.INV_CUM_PROFIT_SHARE[3] - M.BUDGET_A)} in profit before the stake is sold."),
+    ("Investor repaid by the end of 2029. ", f"The investor's {P0(M.SHARE_REC)} share of profit after tax, paid out each December, adds up to "
+                  f"USD {K(M.INV_CUM_PROFIT_SHARE[2])} by the end of 2029: the full USD {K(M.BUDGET_A)} is returned in Year 3 and the investor "
+                  f"is USD {K(M.INV_CUM_PROFIT_SHARE[2] - M.BUDGET_A)} in profit, with two more years of profit share and the stake still to come."),
     ("The return. ", f"A {P0(M.SHARE_REC)} share of profits paid each year, plus the value of the stake: about {RA['irr']*100:.0f}% a year "
                     f"and {RA['moic']:.1f}× the money over five years if the plan is met."),
 ]:
@@ -255,12 +255,12 @@ kpi_band([(KK(M.FOUNDERS_INVESTED), "ALREADY INVESTED BY FOUNDERS"), (KK(M.BUDGE
 h2("Why invest")
 bullet([("The founders invested first. ", True), (f"USD {K(M.FOUNDERS_INVESTED)} is already in, {P0(M.FOUNDERS_INVESTED/(M.FOUNDERS_INVESTED+M.BUDGET_A))} "
         "of all the money behind this plan. The first container of stock is paid for and arrives in mid-January 2027.", False)])
-bullet([("A lean team. ", True), ("Eight people (CEO, financial officer, operations manager, a B2B and a B2C sales executive, an accountant, a driver and an office boy). Installation and delivery "
+bullet([("A lean team. ", True), ("Seven people (CEO, operations manager, a B2B and a B2C sales executive, an accountant, a driver and an office boy). Installation and delivery "
         "are done by a contractor paid per job; the two sales executives earn 2.5% of the sales they bring. A container arrives every two months: "
-        "one at a time in 2027, two from November 2028 and three from November 2030.", False)])
-bullet([("Investor repaid within four years. ", True), (f"Profit is paid out every December. The investor's {P0(M.SHARE_REC)} share comes to "
-        + ", ".join(f"USD {K(M.INV_PAYOUTS[y])} in {2027 + y}" for y in range(4))
-        + f": USD {K(M.INV_CUM_PROFIT_SHARE[3])} by the end of 2030, more than the USD {K(M.BUDGET_A)} invested.", False)])
+        "one at a time until mid-2028, two from July 2028 and three from July 2029.", False)])
+bullet([("Investor repaid within three years. ", True), (f"Profit is paid out every December. The investor's {P0(M.SHARE_REC)} share comes to "
+        + ", ".join(f"USD {K(M.INV_PAYOUTS[y])} in {2027 + y}" for y in range(3))
+        + f": USD {K(M.INV_CUM_PROFIT_SHARE[2])} by the end of 2029, more than the USD {K(M.BUDGET_A)} invested.", False)])
 bullet([("Profit on every container. ", True), (f"Each container sold earns about USD {K(M.PC['gross_contrib'])} after installation, "
         "delivery and import costs; Year 1 is profitable after all running costs.", False)])
 bullet([("Paid quickly. ", True), ("70% of units go to Raya at the cash-wholesale price, paid on delivery; 10% are retail sales paid in cash; only the 20% sold wholesale is on 60-day credit.", False)])
@@ -385,8 +385,8 @@ for r_ in M.PRICE_COMPARE:
 table(["NORCO product", "NORCO cash (incl. VAT)", "Less install", "Market range", "Ratio"], rows,
       widths=[2.4, 1.0, 1.0, 1.5, 0.7], align_right_from=1, font_size=8.5)
 h2("5.2 What this means")
-para(f"NORCO's landed cost for the 5.12 kWh battery is USD 1,122 "
-     "(about EGP 72,900), which is already above the price other brands sell at (about EGP 50,000). Only the 6 kW "
+para(f"NORCO's landed cost for the 5.12 kWh battery, with installation, is USD {K(M.LANDED_5KWH_USD)} "
+     f"(about EGP {K(M.LANDED_5KWH_USD * M.FX)}), which is already above the price other brands sell at (about EGP 50,000). Only the 6 kW "
      "hybrid inverter is priced in line with the market. Installation, delivery, a Haier-group brand and warranty handled "
      "locally justify some premium, especially for buyers who want a complete, working system.", space_after=6)
 h2("5.3 Actions before scaling")
@@ -403,8 +403,9 @@ for b in [
 # 6. PRODUCTS & CHANNELS
 # =====================================================================
 h1("6", "Products, Pricing & Sales Channels")
-para("NORCO's 2027 price list (founder, December 2026: the New Price2027 sheet), in EGP at EGP 65 per dollar, before 14% VAT. Installed prices are assumed to "
-     "include EGP 12,500 installation and EGP 1,500 delivery.", space_after=6)
+para("NORCO's 2027 price list (founder, December 2026), in EGP at EGP 62 per dollar, including 14% VAT. Each price is built from the full cost "
+     "(supplier FOB price, freight, duty, handling, installation and running costs): cash wholesale is 15% above cost, wholesale 5% above cash wholesale "
+     "and retail 25% above wholesale. Installed prices include installation.", space_after=6)
 table(["Code", "Product", "Spec", "Cash wholesale", "Wholesale", "Retail"],
       [[c_, p_, s_, K(a), K(b), K(r__)] for c_, p_, s_, a, b, r__, ino in M.PRICE_LIST],
       widths=[0.8, 1.5, 1.45, 0.95, 0.95, 0.95], align_right_from=3, font_size=7.5)
@@ -417,7 +418,7 @@ h2("7.1 Strategy")
 para("NORCO sells mainly through Egypt's established electronics and electrical retail networks instead of building its own "
      "showroom chain. The retailer owns the customer, the shop floor and the instalment offer; NORCO supplies the stock at the "
      "cash-wholesale price, delivers and installs every system through its installation contractor, and handles warranty with "
-     "Vestwoods. This keeps NORCO's team to eight people and puts Haier Energy batteries in front of buyers in malls and high "
+     "Vestwoods. This keeps NORCO's team to seven people and puts Haier Energy batteries in front of buyers in malls and high "
      "streets across Egypt from the first months.", space_after=4)
 para("“Power your home. Own your energy.”  —  «احمِ بيتك من انقطاع الكهرباء»", 11, True, TEAL, space_after=6)
 h2("7.2 Target partners")
@@ -438,7 +439,7 @@ _v2 = next(r_ for r_ in M.PRICE_LIST if r_[0] == "VW002")
 mg = (_v2[5] / _v2[3] - 1)
 for t_, d in [
     ("Margin: ", f"partners buy at the cash-wholesale price and sell at NORCO's retail list price, about {P0(mg)} above it "
-                 f"(e.g. VE51100L 5.12 kWh: EGP {_v2[3]:,} to EGP {_v2[5]:,} before VAT)."),
+                 f"(e.g. VE51100L 5.12 kWh: EGP {_v2[3]:,} to EGP {_v2[5]:,} including VAT)."),
     ("Display and training: ", "a demo unit and point-of-sale material in each partner branch; training for branch sales staff with a "
                                "simple sizing guide (which battery for which home)."),
     ("Fast stock: ", "replenishment from the 6th October warehouse within 48 hours in Greater Cairo."),
@@ -504,19 +505,19 @@ table(["", *YH], [
 ], widths=W5, font_size=9)
 para("Founder's plan: the first container (already paid) is on its way and arrives in mid-January 2027. After that a container "
      "arrives every two months — March, May, July, September and November 2027, then January, March and so on. Each is sold over "
-     "its two months. One container arrives at a time until September 2028, two from November 2028 and three from November 2030. "
+     "its two months. One container arrives at a time until May 2028, two from July 2028, three from July 2029 and four from July 2031. "
      "Containers a year: " + ", ".join(f"{v:g} in {2027 + i}" for i, v in enumerate(PA["cont_sold"])) + ".", space_after=6)
 table(["Step", "What happens", "Timing"], [
     ["1. Order", "NORCO Egypt orders from its supplier at the FOB price (prices kept as they are)", "Every two months"],
     ["2. Shipping", f"China to Alexandria; USD {K(M.FREIGHT_PO)} freight and insurance per container", "About two months"],
-    ["3. Customs", f"Duty {P0(M.DUTY_BATTERY)} on batteries, 0% on inverters; handling {P(M.HANDLING_RATE)}; VAT {P0(M.VAT_RATE)} (recovered); NORCO imports in its own name", "On arrival"],
+    ["3. Customs", f"Duty {P0(M.DUTY_BATTERY)} on batteries, 0% on inverters, and handling {P(M.HANDLING_RATE)}, on the declared value (32% of FOB); VAT {P0(M.VAT_RATE)} (recovered); NORCO imports in its own name", "On arrival"],
     ["4. Sales", f"{P0(M.MIX[0])} Raya (cash), {P0(M.MIX[1])} wholesale (60 days), {P0(M.MIX[2])} retail (cash); installed and delivered by the contractor", "Two months"],
     ["5. Next container", "Money from sales pays for the next container", "Every two months"],
 ], widths=[1.1, 4.4, 1.1], align_right_from=9, font_size=9)
 h2("Supplier terms")
 table(["Period", "Terms", "Effect on cash"], [
     ["2027 (Year 1)", "Each container paid in full on delivery — no credit", "Paid from the investment and from sales of the previous container"],
-    ["From 2028 (Year 2)", f"{P0(M.CREDIT_DOWN)} down payment at order, {P0(1 - M.CREDIT_DOWN)} 60 days later, on arrival", "Smaller payment on arrival"],
+    ["From 2028 (Year 2)", f"{P0(M.CREDIT_DOWN)} down payment at order, {P0(1 - M.CREDIT_DOWN)} 90 days later, on arrival", "Smaller payment on arrival"],
     ["Freight and Egypt import costs", "Paid when the goods ship and clear customs", "Included in the cash plan"],
 ], widths=[1.3, 2.8, 2.5], align_right_from=9, font_size=9)
 para(f"Each container costs USD {K(M.LANDED_PER_ORDER)} landed: FOB cost USD {K(M.SUPPLY_PRICE_PO)} plus freight USD {K(M.FREIGHT_PO)} "
@@ -548,7 +549,7 @@ table(["Role", "Start", "Monthly gross", "Y1", "Y2", "Y3", "Y4", "Y5"],
       [["Total headcount", "", "", *[str(sum(r_[3][i] for r_ in M.STAFF_PLAN)) for i in range(5)]],
        ["Annual staff cost (USD 000)", "", "", *[f"{v/1000:,.0f}" for v in M.STAFF_COST_TOTAL]]],
       widths=[2.6, 0.6, 0.95, 0.49, 0.49, 0.49, 0.49, 0.49], align_right_from=3, total_row=True, font_size=8.5)
-para("Eight people from January 2027: the CEO, financial officer and operations manager, a B2B and a B2C sales executive, an accountant, a driver and an office boy. The company has one car (Section 10.1). Raya and the other retailers provide the shop floor, an installation "
+para("Seven people from January 2027: the CEO and operations manager, a B2B and a B2C sales executive, an accountant, a driver and an office boy. The company has one car (Section 10.1). Raya and the other retailers provide the shop floor, an installation "
      "contractor installs and delivers, and the office boy keeps the premises clean (no cleaning company). The two sales executives earn 2.5% of the B2B and B2C (wholesale and retail) "
      "sales they bring, paid when the sale is collected; Raya sales carry no commission. "
      "Management salaries are in USD or the equivalent in local currency and treated as total cost; Egypt salaries include 18.75% employer social insurance, except the office boy's. Installation is "
@@ -592,8 +593,7 @@ pl = [
     ["Staff (incl. social insurance)", *[_p(v) for v in PA["egypt_staff"]]],
     ["Showroom, warehouse, office, car & social media", *[_p(v) for v in M.EGYPT_PREMISES]],
     ["Marketing", *[_p(v) for v in PA["marketing"]]],
-    ["One-off: lawyer, registrations, go-to-market", *[_p(v) for v in PA["one_off"]]],
-    ["Depreciation (set-up, car, equipment)", *[_p(v) for v in PA["depreciation"]]],
+    ["One-time costs spread over 36 months (set-up, lawyer, car, equipment)", *[_p(v) for v in PA["depreciation"]]],
     ["Profit before tax", *[neg(v) for v in PA["egypt_ebt"]]],
     ["Corporate tax (22.5%)", *[_p(v) for v in PA["egypt_tax"]]],
     ["Net profit after tax", *[neg(v) for v in PA["egypt_np"]]],
@@ -639,7 +639,7 @@ table(["USD", *YH], rows, widths=W5, total_row=True, font_size=8.5)
 para(f"Each year's profit after tax is paid to the owners in December of the same year, keeping the USD {K(M.CASH_RESERVE)} reserve in the bank plus the tax "
      "due the following April. "
      f"The investment arrives as USD {K(M.INVEST_SCHEDULE[0][1])} in December 2026 (shown in January 2027) and USD {K(M.INVEST_SCHEDULE[1][1])} in early February 2027. "
-     f"2027 containers are paid in full on delivery; from 2028 {P0(M.CREDIT_DOWN)} is paid at order and {P0(1 - M.CREDIT_DOWN)} 60 days later.", 9, False, MUTED, italic=True)
+     f"2027 containers are paid in full on delivery; from 2028 {P0(M.CREDIT_DOWN)} is paid at order and {P0(1 - M.CREDIT_DOWN)} 90 days later.", 9, False, MUTED, italic=True)
 
 # =====================================================================
 # 12. THE INVESTMENT NEEDED
@@ -698,7 +698,7 @@ table(["Risk", "Impact", "How it is managed"], [
     ["Egyptian pound weakens", "High", "Planning rate 65 vs bank ~54; prices reviewed with each order"],
     ["Investor's February payment late", "High", f"Only USD {K(M.INVEST_SCHEDULE[0][1])} arrives in December; the car is bought only after the February payment"],
     ["Raya takes less than 70% or asks for credit", "High", f"Raya ({P0(M.MIX[0])} of units) pays cash on delivery; others 60 days; longer terms only within the cash plan"],
-    ["Sales slower than planned", "Medium", "A container every two months, each paid from the last one's sales; lean fixed costs (8 staff)"],
+    ["Sales slower than planned", "Medium", "A container every two months, each paid from the last one's sales; lean fixed costs (7 staff)"],
     ["Capital increase or import certificate delayed", "Medium", f"First investor payment in December 2026; an importing company would add {P0(M.IMPORTER_FEE)} until the certificate is issued"],
     ["Late payment by wholesale buyers", "Medium", f"Wholesale only {P0(M.MIX[1])} of units; 60-day credit"],
     ["Supplier or quality problems", "Medium", "Haier Energy group supplier; warranty claims to Vestwoods through NORCO's after-sales system"],
@@ -714,11 +714,11 @@ table(["When", "Milestone"], [
     ["December 2026", f"Investor signs and pays USD {K(M.INVEST_SCHEDULE[0][1])}; capital increased to EGP 2,000,000; import certificate filed"],
     ["Jan – Feb 2027", f"First container arrives mid-January and is sold; investor pays the remaining USD {K(M.INVEST_SCHEDULE[1][1])} in early February"],
     ["Mar – Nov 2027", "A container every two months (March, May, July, September, November), each paid in full on delivery; Raya listings"],
-    ["Dec 2027", "First profit paid out; supplier credit from 2028: 20% at order, 80% 60 days later"],
-    ["2028", "One container every two months, two from November (7 in the year)"],
-    ["2029", "Two containers every two months (12 in the year)"],
-    [f"{2027 + M.INV_PAYBACK_YEAR}", f"The investor's profit share passes the USD {K(M.BUDGET_A)} invested (repaid in Year 4); three containers from November (13 in the year)"],
-    ["2031", "Three containers every two months (18 in the year)"],
+    ["Dec 2027", "First profit paid out; supplier credit from 2028: 20% at order, 80% 90 days later"],
+    ["2028", f"One container every two months, two from July ({PA['cont_sold'][1]:g} in the year)"],
+    [f"{2027 + M.INV_PAYBACK_YEAR}", f"Two containers every two months, three from July ({PA['cont_sold'][2]:g} in the year); the investor's profit share passes the USD {K(M.BUDGET_A)} invested"],
+    ["2030", f"Three containers every two months ({PA['cont_sold'][3]:g} in the year)"],
+    ["2031", f"Three containers every two months, four from July ({PA['cont_sold'][4]:g} in the year)"],
 ], widths=[1.5, 5.1], align_right_from=9, font_size=9)
 
 if AR:

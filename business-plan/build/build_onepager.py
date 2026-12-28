@@ -133,7 +133,7 @@ TXT = {
     c5h="90% of sales are paid in cash", c5p="Share of units by channel.",
     foot=("<b>These are minimum sales.</b> The plan counts only residential and commercial customers — homes, shops and offices. "
           "Industrial customers and telecom sites are an additional line of sales, not included in these figures."),
-    fine="USD at EGP 65 per dollar · NORCO Egypt business plan, December 2026 · terms subject to a signed agreement"),
+    fine="USD at EGP 62 per dollar · NORCO Egypt business plan, December 2026 · terms subject to a signed agreement"),
  "ar": dict(
     title_tag="نوركو مصر — صفحة المستثمر", brand="نوركو مصر · Haier Energy / Vestwoods",
     h1="طاقة موثوقة لمنازل ومحلات مصر من مجموعة هاير",
@@ -153,7 +153,7 @@ TXT = {
     c5h="90% من المبيعات تُدفع نقداً", c5p="حصة الوحدات حسب القناة.",
     foot=("<b>هذه هي المبيعات في حدها الأدنى.</b> تحتسب الخطة العملاء السكنيين والتجاريين فقط — المنازل والمحلات والمكاتب. "
           "أما العملاء الصناعيون ومواقع الاتصالات فهم خط مبيعات إضافي غير مدرج في هذه الأرقام."),
-    fine="بالدولار بسعر 65 جنيهاً للدولار · خطة عمل نوركو مصر، ديسمبر 2026 · الشروط رهن اتفاق موقّع"),
+    fine="بالدولار بسعر 62 جنيهاً للدولار · خطة عمل نوركو مصر، ديسمبر 2026 · الشروط رهن اتفاق موقّع"),
 }
 
 if __name__ == "__main__":
